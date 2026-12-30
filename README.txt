@@ -8,12 +8,33 @@ DeskNest 是 macOS 桌面寵物，內建 Sanko 和 Yaya，一次顯示一隻。
 適用於 macOS 13 或更新版本，包含 Apple 晶片與 Intel 執行檔。
 這是本機簽署的開發版，未經 Apple 公證。
 
-初次使用
+安裝與首次開啟
 
-1. 解壓縮 ZIP，將完整的 DeskNest.app 拖入「應用程式」資料夾再開啟。
-2. 選擇「正體中文」或 English，點選 Sanko 或 Yaya，然後按「開始使用」。
-3. 寵物會出現在主螢幕右下角的小窩裡。按選單列頭像或在鳥身上按右鍵開啟選單。
-   DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
+解壓縮 ZIP，將 DeskNest.app 拖入「應用程式」資料夾，再按兩下開啟。
+如果 macOS 只詢問是否要打開從網際網路下載的 App，確認來源後按「打開」。
+看到寵物選擇畫面後，請直接跳到「選擇寵物」。
+
+如果 macOS 無法驗證 DeskNest
+
+首次開啟時，macOS 可能會提示無法驗證開發者，或無法檢查 DeskNest
+是否含有惡意軟體。請先確認下載來源可信且檔案未遭竄改，再依下列步驟操作。
+如果警告指出 App 已損壞、含有惡意軟體或會損害電腦，請勿開啟。
+
+1. 關閉警告視窗，從「蘋果」選單開啟「系統設定」。
+2. 點選「隱私權與安全性」，向下捲動至「安全性」，找到 DeskNest。
+3. 按「強制打開」。如果只看到「打開」，請先按「打開」，再按「強制打開」。
+4. 確認提示中的 App 是 DeskNest，再依畫面指示允許開啟。
+   若系統要求，請輸入 Mac 登入密碼。
+
+「強制打開」按鈕在嘗試開啟後約一小時內有效。若找不到按鈕，
+請再按兩下 DeskNest.app，然後回到「隱私權與安全性」查看。
+核准後，通常就能直接按兩下開啟這個版本。
+
+選擇寵物
+
+選擇「正體中文」或 English，點選 Sanko 或 Yaya，然後按「開始使用」。
+寵物會出現在主螢幕右下角的小窩裡。按選單列頭像或在鳥身上按右鍵開啟選單。
+DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 與寵物互動
 
@@ -46,9 +67,39 @@ English
 DeskNest is a menu bar app for macOS 13 or later on Apple silicon and Intel.
 This development build is signed locally and has not been notarized by Apple.
 
-Unzip the archive and move DeskNest.app into Applications. Open it and choose
-English or 正體中文. Select one pet and click Start DeskNest. Your pet starts
-in the nest at the lower right of the main display. There is no Dock icon.
+Install and open DeskNest
+
+Unzip the archive, drag DeskNest.app into Applications and double-click it.
+If macOS simply asks whether to open an app downloaded from the internet,
+check the source and click Open. If the pet picker appears, skip to
+"Choose your pet" below.
+
+If macOS cannot verify DeskNest
+
+On first launch, macOS may say it cannot verify the developer or check
+DeskNest for malware. Follow these steps only if you trust the download
+source and are sure the file has not been altered. If macOS says the app
+is damaged, contains malware or will harm your Mac, do not open it.
+
+1. Dismiss the alert and choose System Settings from the Apple menu.
+2. Select Privacy & Security. Scroll down to Security and find DeskNest.
+3. Click Open Anyway. If your version of macOS shows Open first, click
+   it to reveal Open Anyway.
+4. Check that the prompt names DeskNest, then confirm that you want to
+   open it. Enter your Mac login password if prompted.
+
+Open Anyway is usually available for about an hour after you try to open
+the app. If the button is missing, double-click DeskNest.app again and
+return to Privacy & Security. Once approved, this version should open
+normally with a double-click.
+
+Choose your pet
+
+Choose English or 正體中文, select Sanko or Yaya and click Start DeskNest.
+Your pet starts in the nest at the lower right of the main display.
+There is no Dock icon.
+
+Interacting with your pet
 
 Click the menu bar portrait or right-click the bird for controls. Click the
 bird to jump or drag to move. Clicks pass through the nest. Uncheck Show Nest
