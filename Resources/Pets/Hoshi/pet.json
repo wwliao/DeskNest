@@ -6,6 +6,7 @@
   "tint": "purple",
   "cardOffset": 12,
   "motion": {
+    "verticalRun": true,
     "enterLeft": 0,
     "enterRight": 0,
     "exit": 2,
@@ -21,9 +22,61 @@
   },
   "tail": {
     "count": 5,
-    "rest": {"image": 0, "rect": [-30, 47, 114, 71]},
     "strips": {
-      "jumping": [
+      "sway": [
+        {"image": 0, "rect": [-26, 47, 110, 59]},
+        {"image": 0, "rect": [-18, 47, 102, 56]},
+        {"image": 0, "rect": [-10, 47, 94, 53]},
+        {"image": 0, "rect": [-2, 47, 86, 50]},
+        {"image": 0, "rect": [6, 47, 78, 47]},
+        {"image": 0, "rect": [14, 47, 70, 44]},
+        {"image": 0, "rect": [22, 47, 62, 41]},
+        {"image": 0, "rect": [30, 47, 54, 38]},
+        {"image": 0, "rect": [38, 47, 46, 35]},
+        {"image": 0, "rect": [46, 47, 38, 32]},
+        null,
+        {"image": 1, "rect": [108, 47, 38, 32]},
+        {"image": 1, "rect": [108, 47, 46, 35]},
+        {"image": 1, "rect": [108, 47, 54, 38]},
+        {"image": 1, "rect": [108, 47, 62, 41]},
+        {"image": 1, "rect": [108, 47, 70, 44]},
+        {"image": 1, "rect": [108, 47, 78, 47]},
+        {"image": 1, "rect": [108, 47, 86, 50]},
+        {"image": 1, "rect": [108, 47, 94, 53]},
+        {"image": 1, "rect": [108, 47, 102, 56]},
+        {"image": 1, "rect": [108, 47, 110, 59]}
+      ],
+      "look-row-9": [
+        null,
+        {"image": 0, "rect": [30, 47, 54, 36]},
+        {"image": 0, "rect": [3, 47, 81, 48]},
+        {"image": 0, "rect": [-21, 47, 105, 60]},
+        {"image": 0, "rect": [-36, 47, 120, 71]},
+        {"image": 0, "rect": [-21, 47, 105, 72]},
+        {"image": 0, "rect": [3, 47, 81, 63]},
+        {"image": 0, "rect": [30, 47, 54, 49]}
+      ],
+      "look-row-10": [
+        null,
+        {"image": 1, "rect": [108, 47, 54, 49]},
+        {"image": 1, "rect": [108, 47, 81, 63]},
+        {"image": 1, "rect": [108, 47, 105, 72]},
+        {"image": 1, "rect": [108, 47, 120, 71]},
+        {"image": 1, "rect": [108, 47, 105, 60]},
+        {"image": 1, "rect": [108, 47, 81, 48]},
+        {"image": 1, "rect": [108, 47, 54, 36]}
+      ],
+      "landing-left": [
+        {"image": 1, "rect": [108, 57, 110, 49]},
+        {"image": 1, "rect": [108, 73, 76, 31]},
+        null
+      ],
+      "landing-right": [
+        {"image": 0, "rect": [-26, 57, 110, 49]},
+        {"image": 0, "rect": [8, 73, 76, 31]},
+        null
+      ],
+      "follow-hop": [
         {"image": 0, "rect": [-30, 47, 114, 71]},
         {"image": 2, "rect": [-44, 42, 128, 71]},
         {"image": 3, "rect": [-50, 47, 134, 71]},

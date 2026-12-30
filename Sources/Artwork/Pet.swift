@@ -46,6 +46,7 @@ struct Pet: Decodable, Identifiable, Hashable {
 }
 
 struct MotionProfile: Decodable {
+    let verticalRun: Bool?
     let enterLeft, enterRight, exit, lead, trail: Int
     let peaks: [Int]
     let leadTime, trailTime, minPause, maxPause: Double

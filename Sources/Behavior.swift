@@ -35,8 +35,21 @@ enum PetSize: String, Codable, CaseIterable {
 
 struct Cell: Equatable, Hashable {
     let row: Int, col: Int
-    init(_ row: Int, _ col: Int) { self.row = row; self.col = col }
+    // Traveling hops can reuse the jump body with a different tail.
+    enum JumpTail: String, CaseIterable {
+        case left = "landing-left", right = "landing-right", follow = "follow-hop"
+        var columns: ClosedRange<Int> { self == .follow ? 0...4 : 1...3 }
+    }
+    let jumpTail: JumpTail?
+    init(_ row: Int, _ col: Int, jumpTail: JumpTail? = nil) {
+        self.row = row
+        self.col = col
+        self.jumpTail = jumpTail
+    }
     static let neutral = Cell(0, 6)
+    static let swayRow = 11
+    static let frontRunRow = 12
+    static let swayRadius = 10
     static func gaze(_ heading: Int) -> Cell {
         let i = (heading % 16 + 16) % 16
         return Cell(9 + i / 8, i % 8)
@@ -83,14 +96,17 @@ private struct RelaxMotion {
     private var glanceAt = 0.0
     private var tiltAt = 0.0
     private var waveAt = 0.0
+    private var swayAt = Double.infinity
+    private let canSway: Bool
     private var readyAt = 0.0
     private var lastTick = 0.0
     private var poses: [(cell: Cell, until: Double)] = []
     private var resting = Cell.neutral
 
     private let profile: MotionProfile
-    init(profile: MotionProfile, random: any RandomNumberGenerator) {
+    init(profile: MotionProfile, canSway: Bool, random: any RandomNumberGenerator) {
         self.profile = profile
+        self.canSway = canSway
         self.random = Source(generator: random)
     }
 
@@ -103,6 +119,7 @@ private struct RelaxMotion {
         glanceAt = now + Double.random(in: 2.8...5.2, using: &random)
         tiltAt = now + Double.random(in: 7...15, using: &random)
         waveAt = now + Double.random(in: 15...25, using: &random)
+        if canSway { swayAt = now + Double.random(in: 6...12, using: &random) }
     }
 
     private mutating func hold(_ cell: Cell, for duration: Double) {
@@ -144,6 +161,18 @@ private struct RelaxMotion {
         resting = .neutral
     }
 
+    private mutating func sway() {
+        // One sine cycle slows at the tips and passes smoothly behind the body.
+        let direction = Bool.random(using: &random) ? 1.0 : -1.0
+        let ticks = 84
+        for tick in 0..<ticks {
+            let phase = Double(tick) * 2 * .pi / Double(ticks)
+            let offset = Int((direction * Double(Cell.swayRadius) * sin(phase)).rounded())
+            hold(Cell(Cell.swayRow, Cell.swayRadius + offset), for: 1.0 / 30)
+        }
+        resting = .neutral
+    }
+
     private mutating func wave() {
         // Wave strips start and end with the wing down. Sweep twice before settling.
         let beat = Double.random(in: 0.12...0.15, using: &random)
@@ -163,7 +192,7 @@ private struct RelaxMotion {
         if now - lastTick > 2 { reset(at: now) }
         lastTick = now
         if let pose = poses.first(where: { now < $0.until }) { return pose.cell }
-        let due = min(blinkAt, glanceAt, tiltAt, waveAt)
+        let due = min(blinkAt, glanceAt, tiltAt, waveAt, swayAt)
         guard now >= readyAt, now >= due else { return resting }
 
         // Let the oldest pending gesture go first. Never interrupt one in progress.
@@ -178,6 +207,9 @@ private struct RelaxMotion {
         } else if due == tiltAt {
             tiltAt = now + Double.random(in: 12...24, using: &random)
             tilt()
+        } else if due == swayAt {
+            swayAt = now + Double.random(in: 16...28, using: &random)
+            sway()
         } else {
             waveAt = now + Double.random(in: 35...65, using: &random)
             wave()
@@ -219,8 +251,23 @@ struct Behavior {
         let start: Double, duration: Double
         let kind: Kind
 
+        enum Approach { case side, vertical, directHop }
+        var approach: Approach = .side
+
+        func verticalStride(at now: Double) -> Cell {
+            // Finish whole strides so both feet push off before the hop.
+            let runningTime = duration - Behavior.landingTime
+            let cycles = max(1, (runningTime / 0.52).rounded())
+            let frame = Int(max(0, now - start) * cycles * 8 / runningTime)
+            return Cell(Cell.frontRunRow, frame % 8)
+        }
+
         func runFrame(at now: Double) -> Cell {
-            Cell(to.x >= from.x ? 1 : 2, Int(max(0, now - start) / 0.105) % 8)
+            switch approach {
+            case .side: return Cell(to.x >= from.x ? 1 : 2, Int(max(0, now - start) / 0.105) % 8)
+            case .vertical: return verticalStride(at: now)
+            case .directHop: return Cell(4, 0)
+            }
         }
     }
 
@@ -228,7 +275,7 @@ struct Behavior {
          delay: Double? = 5.5, random: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
         self.pet = pet
         self.autoRelaxDelay = delay
-        self.relaxed = RelaxMotion(profile: pet.motion, random: random)
+        self.relaxed = RelaxMotion(profile: pet.motion, canSway: pet.tail?.hasSway == true, random: random)
         self.mode = mode
         self.center = center
         self.size = size
@@ -274,14 +321,28 @@ struct Behavior {
         cell = Cell(4, 0)
     }
 
+    private func hopFrame(_ col: Int, _ variant: Cell.JumpTail) -> Cell {
+        let available = pet.tail?.strips[variant.rawValue] != nil
+        return Cell(4, col, jumpTail: available ? variant : nil)
+    }
+
     // A return has a fixed destination. Only Follow stops short of its target.
     private static let landingTime = 0.36
     mutating func runHome(to perch: CGPoint, now: Double) {
         reset(now)
-        // Aim for 500 points per second. Allow a few strides even on a short return.
-        let travelTime = center.distance(to: perch) / 500
-        let duration = min(3.5, max(0.68, travelTime + Self.landingTime / 2))
-        let run = Trip(from: center, to: perch, start: now, duration: duration, kind: .home)
+        // Pick the approach from the full route, not the last few points of travel.
+        let distance = center.distance(to: perch)
+        let approach: Trip.Approach
+        if abs(perch.x - center.x) > distance * 0.5 {
+            approach = .side
+        } else if pet.motion.verticalRun == true && distance > size.height * 0.75 {
+            approach = .vertical
+        } else {
+            approach = .directHop
+        }
+        let minimum = approach == .vertical ? 0.5 + Self.landingTime : 0.68
+        let duration = min(3.5, max(minimum, distance / 500 + Self.landingTime / 2))
+        let run = Trip(from: center, to: perch, start: now, duration: duration, kind: .home, approach: approach)
         trip = run
         cell = run.runFrame(at: now)
     }
@@ -308,13 +369,21 @@ struct Behavior {
         let landing = Self.landingTime
         let travelTime = run.duration - landing / 2
         let progress: Double
-        if remaining > landing {
+        if run.approach == .directHop {
+            // Short returns and pets without vertical strides use one hop.
+            let t = elapsed / run.duration
+            progress = t * t * (3 - 2 * t)
+            let edge = min(elapsed, remaining)
+            let pose = edge < 0.06 ? 0 : (edge < 0.18 ? 1 : 2)
+            cell = Cell(4, elapsed < remaining ? pose : 4 - pose)
+        } else if remaining > landing {
             progress = elapsed / travelTime
             cell = run.runFrame(at: now)
         } else {
             let phase = 1 - remaining / landing
             progress = 1 - remaining * remaining / (2 * landing * travelTime)
-            cell = Cell(4, 1 + min(2, Int(phase * 3)))
+            let col = 1 + min(2, Int(phase * 3))
+            cell = run.approach == .vertical ? Cell(4, col) : hopFrame(col, run.to.x < run.from.x ? .left : .right)
         }
         let point = run.from.toward(run.to, by: progress)
         center = Workspace.clamp(point, size: size, in: Workspace.nearest(point, in: screens))
@@ -366,7 +435,7 @@ struct Behavior {
                 nextStep = now + 0.38
                 return nil
             }
-            if t.kind == .hop { return Cell(4, min(4, Int(fraction * 5))) }
+            if t.kind == .hop { return hopFrame(min(4, Int(fraction * 5)), .follow) }
             return t.runFrame(at: now)
         }
         guard now >= nextStep else { return nil }
@@ -382,7 +451,7 @@ struct Behavior {
         let duration = hop ? 0.64 : max(0.62, length / 390)
         let step = Trip(from: center, to: destination, start: now, duration: duration, kind: hop ? .hop : .run)
         trip = step
-        return hop ? Cell(4, 0) : step.runFrame(at: now)
+        return hop ? hopFrame(0, .follow) : step.runFrame(at: now)
     }
 
     mutating func tick(now: Double, cursor: CGPoint, screens: [CGRect]) {

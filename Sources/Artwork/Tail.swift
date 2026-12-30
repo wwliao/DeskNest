@@ -11,11 +11,24 @@ struct TailPlan: Decodable {
     let rest: Placement?
     let strips: [String: [Placement?]]
 
+    var jumpTails: [Cell.JumpTail] {
+        Cell.JumpTail.allCases.filter { strips[$0.rawValue] != nil }
+    }
+    var hasSway: Bool { strips["sway"] != nil }
+
     func load(in folder: URL) throws -> [Cell: Tail] {
         let url = folder.appendingPathComponent("tail.png")
         let sheet = try SpriteBook.png(url)
-        let layout = SpriteBook.strips
-        guard count > 0, count <= layout.reduce(0, { $0 + $1.count }), sheet.width % count == 0,
+        var layout = SpriteBook.strips.map { strip in
+            (name: strip.name, cells: (0..<strip.count).map { Cell(strip.row, $0) })
+        }
+        for variant in jumpTails {
+            layout.append((variant.rawValue, variant.columns.map { Cell(4, $0, jumpTail: variant) }))
+        }
+        if hasSway {
+            layout.append(("sway", (0...(2 * Cell.swayRadius)).map { Cell(Cell.swayRow, $0) }))
+        }
+        guard count > 0, count <= layout.reduce(0, { $0 + $1.cells.count }), sheet.width % count == 0,
               Set(strips.keys).isSubset(of: layout.map(\.name)) else {
             throw ArtworkError(url, "Invalid tail strip or frame count")
         }
@@ -26,8 +39,8 @@ struct TailPlan: Decodable {
         }
         var tails = [Cell: Tail]()
         for strip in layout {
-            let placements = strips[strip.name] ?? Array(repeating: rest, count: strip.count)
-            guard placements.count == strip.count else {
+            let placements = strips[strip.name] ?? Array(repeating: rest, count: strip.cells.count)
+            guard placements.count == strip.cells.count else {
                 throw ArtworkError(url, "Wrong number of placements for \(strip.name)")
             }
             for (column, placement) in placements.enumerated() {
@@ -45,7 +58,7 @@ struct TailPlan: Decodable {
                       CGFloat(picture.height) >= rect.height * SpriteBook.density else {
                     throw ArtworkError(url, "Unreachable or undersized tail in \(strip.name) column \(column)")
                 }
-                tails[Cell(strip.row, column)] = Tail(picture: picture, placement: rect, mask: mask)
+                tails[strip.cells[column]] = Tail(picture: picture, placement: rect, mask: mask)
             }
         }
         return tails

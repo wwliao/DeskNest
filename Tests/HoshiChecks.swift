@@ -119,7 +119,43 @@ extension Checks {
               "continuous lower wing outline in \(cell)")
     }
 
+    private static func checkHoshiLanding(_ book: SpriteBook) {
+        let screen = CGRect(x: 0, y: 0, width: 1200, height: 800)
+        let target = CGPoint(x: 600, y: 300)
+        for size in PetSize.allCases {
+            for side in [-1, 1] {
+                let nest = Nest(preferences: nil, pets: [.hoshi], screens: [screen], now: 0)
+                nest.select(.hoshi, now: 0)
+                nest.resize(size, now: 0)
+                nest.moveNest(to: target, cursor: target, now: 0, released: true)
+                let perch = nest.model!.center
+                let start = CGPoint(x: perch.x + CGFloat(side) * 290, y: perch.y)
+                nest.drag(to: start, cursor: start, now: 0)
+                nest.returnToNest(now: 0)
+                var widths = [CGFloat]()
+                for tick in 0...60 {
+                    nest.tick(now: Double(tick) / 30, cursor: target)
+                    let bird = nest.model!
+                    let tail = book[bird.cell].tail
+                    if nest.atHome {
+                        check(bird.center == perch && tail == nil, "land with the tail hidden")
+                        break
+                    }
+                    if let tail {
+                        check((tail.placement.midX < 96) == (side < 0), "tail stays behind Hoshi throughout the return")
+                    }
+                    let width = tail?.placement.width ?? 0
+                    if widths.last != width { widths.append(width) }
+                }
+                check(nest.atHome && widths.count == 4 && widths.last == 0 &&
+                      zip(widths, widths.dropFirst()).allSatisfy { $0 > $1 },
+                      "tail folds progressively from the last stride to touchdown")
+            }
+        }
+    }
+
     static func checkHoshi(_ book: SpriteBook, root: URL) throws {
+        checkHoshiLanding(book)
         let tsuki = try Pet.tsuki.load(from: root)
         let rest = book[.neutral]
         func footprint(_ pose: SpriteBook.Sprite) -> (top: Int, floor: Int, area: Int) {
@@ -131,6 +167,12 @@ extension Checks {
         check(a.floor == b.floor && a.top == b.top, "Hoshi and Tsuki share a floor and crest height")
         for (cell, pose) in book.frames {
             let base = tsuki[cell]
+            if cell.row == Cell.frontRunRow {
+                check(pose.tail == nil && footprint(base).floor == footprint(pose).floor,
+                      "front strides match without long tail feathers")
+                check(sameEyes(base.picture, pose.picture, before: 240), "matching eyes in front strides")
+                continue
+            }
             // Follow the jump lift so the belly and eye checks never overlap.
             let bellyTop = cell.row == 4 ? [250, 218, 186, 218, 250][cell.col] : 250
             checkBellyOutline(pose.picture, cell, from: bellyTop)
@@ -156,10 +198,36 @@ extension Checks {
             check(sameEyes(base.picture, pose.picture, before: bellyTop),
                   "Hoshi keeps the same pupils and catchlights \(cell)")
         }
-        check(book.frames.count == 51, "only desktop poses and neutral")
-        for heading in 0..<16 {
-            let pose = book[.gaze(heading)]
-            check(pose.tail?.placement == rest.tail?.placement, "watching the pointer keeps the tail still")
+        check(book.frames.count == 59, "only desktop poses and neutral")
+        for (cell, pose) in book.frames where [0, 3, 8].contains(cell.row) {
+            check(pose.tail == nil, "front-facing gestures keep the tail tucked in \(cell)")
+        }
+        check(book.sway.count == 2 * Cell.swayRadius + 1, "Hoshi has a full Relax tail sweep")
+        for (index, sprite) in book.sway.enumerated() {
+            check(sprite.picture === rest.picture && sprite.mask == rest.mask, "sway only moves the tail")
+            if index == Cell.swayRadius {
+                check(sprite.tail == nil, "tail passes behind the body")
+            } else {
+                check((sprite.tail!.placement.midX < 96) == (index < Cell.swayRadius), "sway direction")
+            }
+        }
+        // Sweep from vertical to horizontal in all four quadrants.
+        for vertical in [0, 8] {
+            check(book[.gaze(vertical)].tail == nil, "vertical gaze tucks the feathers behind Hoshi")
+            for step in [-1, 1] {
+                var reach: CGFloat = 0
+                for offset in 1...4 {
+                    let heading = (vertical + step * offset + 16) % 16
+                    let tail = book[.gaze(heading)].tail!
+                    let frame = tail.placement
+                    let looksRight = heading < 8
+                    let rootX = looksRight ? frame.maxX : frame.minX
+                    check(rootX == (looksRight ? 84 : 108) && frame.minY == 47,
+                          "tail stays rooted opposite gaze \(heading)")
+                    check(frame.width > reach, "tail extends toward profile \(heading)")
+                    reach = frame.width
+                }
+            }
         }
         for col in 0..<8 {
             let right = book[Cell(1, col)], left = book[Cell(2, col)]
@@ -169,22 +237,23 @@ extension Checks {
         }
         // Measure actual feather pixels relative to the root. Moving the
         // entire layer with the body must not pass as a change in angle.
+        let takeoff = book[Cell(4, 0, jumpTail: .follow)].tail!.placement
         let tips: [Int] = (0..<5).map { col in
-            let tail = book[Cell(4, col)].tail!
+            let tail = book[Cell(4, col, jumpTail: .follow)].tail!
             let frame = tail.placement
             let angle: CGFloat = [0, 14, 26, 12, 0][col]
             let inset = ceil(72 * sin(angle * .pi / 180))
-            let lift = frame.minY + inset - rest.tail!.placement.minY
-            check(frame.maxX == rest.tail!.placement.maxX &&
-                  abs(lift - CGFloat(b.floor - footprint(book[Cell(4, col)]).floor)) <= 1,
-                  "jump tail root follows the rump")
+            let lift = frame.minY + inset - takeoff.minY
+            check(frame.maxX == takeoff.maxX &&
+                  abs(lift - CGFloat(b.floor - footprint(book[Cell(4, col, jumpTail: .follow)]).floor)) <= 1,
+                  "Follow hop tail root follows the rump")
             let image = tail.picture
             let data = image.dataProvider!.data! as Data
             let border = (0..<image.width * image.height).filter { pixel in
                 let x = pixel % image.width, y = pixel / image.width
                 return x == 0 || x == image.width - 1 || y == 0 || y == image.height - 1
             }
-            check(border.allSatisfy { data[4 * $0 + 3] <= 40 }, "uncropped jump tail")
+            check(border.allSatisfy { data[4 * $0 + 3] <= 40 }, "uncropped Follow hop tail")
             let tip = (0..<Int(frame.height)).last { y in
                 let p = CGPoint(x: frame.minX + frame.width * 0.1, y: frame.minY + CGFloat(y))
                 return tail.contains(p, in: frame)
@@ -197,8 +266,8 @@ extension Checks {
         for option in PetSize.allCases {
             let size = option.dimensions
             let screen = CGRect(x: -1440, y: -240, width: 1440, height: 900)
-            for pose in book.frames.values {
-                guard let tail = pose.tail else { fatalError("Missing Hoshi tail") }
+            for pose in Array(book.frames.values) + book.sway + book.hops.values {
+                guard let tail = pose.tail else { continue }
                 for x in [screen.minX, screen.midX, screen.maxX - size.width] {
                     let body = CGRect(origin: CGPoint(x: x, y: screen.minY), size: size)
                     let panel = pose.panelFrame(for: body)

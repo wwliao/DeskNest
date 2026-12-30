@@ -19,7 +19,12 @@ final class SpriteBook {
         }
     }
     let frames: [Cell: Sprite]
-    subscript(_ cell: Cell) -> Sprite { frames[cell]! }
+    let hops: [Cell: Sprite]
+    let sway: [Sprite]
+    subscript(_ cell: Cell) -> Sprite {
+        if cell.jumpTail != nil { return hops[cell]! }
+        return cell.row == Cell.swayRow ? sway[cell.col] : frames[cell]!
+    }
 
     let menuBarIcon: NSImage
 
@@ -55,7 +60,11 @@ final class SpriteBook {
 
         let tails = try pet.tail?.load(in: folder) ?? [:]
         var poses = [Cell: Sprite]()
-        for strip in Self.strips {
+        var strips = Self.strips
+        if pet.motion.verticalRun == true {
+            strips.append(("running-front", Cell.frontRunRow, 8))
+        }
+        for strip in strips {
             let url = folder.appendingPathComponent("Poses/\(strip.name).png")
             let sheet = try Self.png(url)
             guard sheet.width == strip.count * Self.width, sheet.height == Self.height else {
@@ -70,6 +79,20 @@ final class SpriteBook {
         }
         poses[.neutral] = poses[Cell(0, 0)]
         frames = poses
+        var variants = [Cell: Sprite]()
+        for variant in pet.tail?.jumpTails ?? [] {
+            for col in variant.columns {
+                let body = poses[Cell(4, col)]!
+                let key = Cell(4, col, jumpTail: variant)
+                variants[key] = Sprite(picture: body.picture, mask: body.mask, tail: tails[key])
+            }
+        }
+        hops = variants
+        // The tail-only strip reuses the neutral body and its hit mask.
+        let front = poses[.neutral]!
+        sway = pet.tail?.hasSway == true ? (0...(2 * Cell.swayRadius)).map {
+            Sprite(picture: front.picture, mask: front.mask, tail: tails[Cell(Cell.swayRow, $0)])
+        } : []
     }
 
     static func png(_ url: URL) throws -> CGImage {

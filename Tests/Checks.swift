@@ -43,7 +43,8 @@ struct Checks {
             bird.tick(now: now, cursor: step % 2 == 0 ? .zero : center, screens: screens)
             still.tick(now: now, cursor: center, screens: screens)
             check(bird.cell == still.cell && bird.center == center, "Relax ignores cursor movements")
-            check(book.frames[bird.cell] != nil, "Relax frame exists")
+            check(bird.cell.row == Cell.swayRow ? book.sway.indices.contains(bird.cell.col) :
+                  book.frames[bird.cell] != nil, "Relax frame exists")
             frames.append(bird.cell)
         }
         // Inspect what would actually appear on screen at the app's 30 Hz.
@@ -63,7 +64,17 @@ struct Checks {
             cells.reduce(into: [Cell]()) { if $0.last != $1 { $0.append($1) } }
         }
         var holds = Set<Int>(), tilts = 0, waves = [Int]()
+        var sways = [Int]()
         for segment in frames.split(whereSeparator: { $0.row == 0 }) where segment.endIndex < frames.endIndex {
+            if segment.first?.row == Cell.swayRow {
+                let reach = segment.map { $0.col - Cell.swayRadius }
+                check(segment.allSatisfy { $0.row == Cell.swayRow } && (83...85).contains(segment.count),
+                      "one slow tail sweep without interrupting other gestures")
+                check(reach.first == 0 && reach.min() == -Cell.swayRadius && reach.max() == Cell.swayRadius &&
+                      zip(reach, reach.dropFirst()).allSatisfy { abs($0 - $1) <= 1 }, "smooth sway on both sides")
+                sways.append(segment.startIndex)
+                continue
+            }
             if segment.first?.row == 3 {
                 let expected = [0, 1, 2, 1, 2, 1, 3].map { Cell(3, $0) }
                 check(distinctPoses(segment) == expected, "two sweeps in a complete wave")
@@ -85,6 +96,8 @@ struct Checks {
                 holds.insert(count)
             }
         }
+        check(kind.tail?.hasSway == true ? (8...19).contains(sways.count) : sways.isEmpty,
+              "only pets with a sway strip occasionally sweep their tails")
         check(holds.count > 5 && tilts > 0 && tilts < 25, "variable glances and occasional tilts")
         let intervals = zip(waves, waves.dropFirst()).map { $1 - $0 }
         check((4...9).contains(waves.count) && Set(intervals).count > 1, "occasional waves with varied spacing")
@@ -113,13 +126,21 @@ struct Checks {
 
             // Automatic and manual Relax share the same sequence until the pointer moves.
             var manual = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 10.5, random: TestRandom())
-            var checkedWave = false
+            var checkedWave = false, checkedSway = false
             for frame in 0...900 {
                 let now = 10.5 + Double(frame) / 30
                 pet.tick(now: now, cursor: near, screens: screens)
                 manual.tick(now: now, cursor: far, screens: screens)
                 check(pet.mode == selected && pet.activeMode == .relax, "temporary Relax after 5.5 seconds")
                 check(pet.cell == manual.cell && pet.center == center, "same motion as manual Relax")
+                if !checkedSway && pet.cell.row == Cell.swayRow && pet.cell.col == 0 {
+                    var waking = pet
+                    let eyes = CGPoint(x: center.x, y: center.y + kind.eyeOffset * size.height / 208)
+                    waking.tick(now: now + 1.0/30, cursor: eyes, screens: screens)
+                    check(waking.activeMode == selected && waking.cell == .neutral,
+                          "pointer at the eyes immediately tucks a swaying tail")
+                    checkedSway = true
+                }
                 if !checkedWave && pet.cell == Cell(3, 2) {
                     var waking = pet
                     waking.tick(now: now + 1.0/30, cursor: CGPoint(x: near.x + 1, y: near.y), screens: screens)
@@ -128,6 +149,7 @@ struct Checks {
                 }
             }
             check(checkedWave, "Auto Relax reaches a wave")
+            check(checkedSway == (kind.tail?.hasSway == true), "Auto Relax uses the optional sway")
 
             pet.tick(now: 41, cursor: far, screens: screens)
             check(pet.activeMode == selected, "wake on first pointer change")
@@ -145,6 +167,69 @@ struct Checks {
             check(pet.mode == .relax && pet.activeMode == .relax && !pet.isTraveling, "manual Relax stays selected")
         }
         print("PASS  Automatic Relax, same-tick wake, repeated idle periods and manual override")
+    }
+
+    private static func checkVerticalReturn(_ pet: Pet, book: SpriteBook) {
+        let screen = CGRect(x: 0, y: 0, width: 1200, height: 1000)
+        let target = CGPoint(x: 600, y: 430)
+        if pet.motion.verticalRun == true {
+            // Measure the contact points on each half of the body, independently of the bob.
+            let strides = (0..<8).map { book[Cell(Cell.frontRunRow, $0)] }
+            func foot(_ frame: Int, _ half: Int) -> Int {
+                let mask = strides[frame].mask
+                return mask.indices.last { $0 % 192 / 96 == half && mask[$0] >= 128 }! / 192
+            }
+            for (frame, sprite) in strides.enumerated() {
+                let belly = sprite.mask.indices.last { $0 % 192 == 96 && sprite.mask[$0] >= 128 }! / 192
+                for half in 0...1 {
+                    let tip = foot(frame, half)
+                    check(tip >= belly + 5, "\(pet.id) toes clear the belly in front stride \(frame)")
+                    let columns = (half * 96)..<(half * 96 + 96)
+                    for y in belly...tip {
+                        check(columns.contains { sprite.mask[y * 192 + $0] >= 128 },
+                              "\(pet.id) ankle stays connected in front stride \(frame)")
+                    }
+                }
+            }
+            check(foot(0, 0) - foot(0, 1) >= 8 && foot(4, 1) - foot(4, 0) >= 8,
+                  "opposite feet reach the ground half a stride apart")
+            check(foot(0, 0) - foot(3, 0) >= 8 && foot(4, 1) - foot(7, 1) >= 8,
+                  "both legs lift during a vertical stride")
+        }
+        for size in PetSize.allCases {
+            for dy in [-240, -40, 40, 240] {
+                for dx in abs(dy) == 40 ? [0] : [0, -1, 1, -138, 138, -140, 140] {
+                    let nest = Nest(preferences: nil, pets: [pet], screens: [screen], now: 0)
+                    nest.select(pet, now: 0)
+                    nest.resize(size, now: 0)
+                    nest.moveNest(to: target, cursor: target, now: 0, released: true)
+                    let perch = nest.model!.center
+                    let start = CGPoint(x: perch.x + CGFloat(dx), y: perch.y + CGFloat(dy))
+                    nest.drag(to: start, cursor: start, now: 0)
+                    nest.returnToNest(now: 0)
+                    if abs(dx) == 140 {
+                        check(nest.model!.cell.row == (dx < 0 ? 1 : 2), "outside 30 degrees keep the side run")
+                        continue
+                    }
+                    var poses = Set<Cell>()
+                    for tick in 0...60 {
+                        let bird = nest.model!
+                        if nest.atHome { break }
+                        check((bird.cell.row == Cell.frontRunRow || bird.cell.row == 4) && bird.cell.jumpTail == nil,
+                              "vertical returns stay front-facing in both directions until touchdown")
+                        if pet == .hoshi { check(book[bird.cell].tail == nil, "no lateral tail on vertical returns") }
+                        check(!nest.canMoveNest, "nest locked during vertical return")
+                        poses.insert(bird.cell)
+                        nest.tick(now: Double(tick + 1) / 30, cursor: start)
+                    }
+                    let steps = poses.filter { $0.row == Cell.frontRunRow }
+                    check(steps.count == (pet.motion.verticalRun == true && abs(dy) > 40 ? 8 : 0),
+                          "complete the vertical stride when available")
+                    check(poses.contains(Cell(4, 2)), "vertical return hops over the rim")
+                    check(nest.atHome && nest.model!.center == perch && nest.canMoveNest, "land and unlock the nest")
+                }
+            }
+        }
     }
 
     private static func checkReturn(_ pet: Pet, screen: CGRect) {
@@ -216,7 +301,10 @@ struct Checks {
 
     static func run(_ kind: Pet, root: URL) throws {
         let book = try kind.load(from: root)
-        let expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
+        var expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
+        if kind.motion.verticalRun == true {
+            expected.append((Cell.frontRunRow, 8))
+        }
         let keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
         check(Set(book.frames.keys) == Set(keys), "exact sprite keys for \(kind.id)")
         if kind == .tsuki { checkTsukiColors(book) }
@@ -359,6 +447,7 @@ struct Checks {
         }
         print("PASS  Follow in four directions, rest distance and multi-display handoff")
         checkReturn(kind, screen: box)
+        checkVerticalReturn(kind, book: book)
         checkAutoRelax(kind: kind, center: center, size: size, screens: screens)
         checkRelax(kind: kind, book: book, center: center, size: size, screens: screens)
         var actor = Behavior(pet: kind, mode: .follow, center: center, size: size, now: 0)
@@ -370,6 +459,7 @@ struct Checks {
         for i in 0...4 {
             actor.tick(now: 2.01 + Double(i)*0.14, cursor: center, screens: screens)
             check(actor.cell == Cell(4,i),"jump sequence")
+            if kind == .hoshi { check(book[actor.cell].tail == nil, "in-place jump keeps both feathers hidden") }
         }
         actor.tick(now: 2.85, cursor: center, screens: screens)
         check(!actor.isJumping && actor.center == center, "land at origin")

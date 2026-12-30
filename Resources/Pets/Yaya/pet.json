@@ -6,6 +6,7 @@
   "tint": "green",
   "cardOffset": 0,
   "motion": {
+    "verticalRun": true,
     "enterLeft": 1,
     "enterRight": 2,
     "exit": 0,
