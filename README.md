@@ -1,16 +1,15 @@
-# DeskNest
-
-*A little company for your Mac.*
-
-DeskNest puts a small bird on your desktop. Pick Sanko or Yaya and watch
-your companion turn toward the pointer, hop after it, or settle into a nest
-in the corner of your screen.
-
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns waving a wing from the nest">
+  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Sanko and Yaya sit together in a nest.">
 </p>
 
-**[Download DeskNest for macOS](https://github.com/wwliao/DeskNest/releases/latest)** · [Build from source](#building-from-source)
+<p align="center">
+  <strong><a href="https://github.com/wwliao/DeskNest/releases/latest">Download DeskNest for macOS</a></strong> ·
+  <a href="#building-from-source">Build from source</a>
+</p>
+
+DeskNest brings **one pet at a time** to your desktop. Pick Sanko or Yaya
+and watch your bird turn toward the pointer, hop after it, or settle into
+a nest in the corner of your screen.
 
 DeskNest lives in the menu bar. All artwork is included. You can use the
 app in English or Traditional Chinese.
@@ -23,9 +22,13 @@ app in English or Traditional Chinese.
 | **Female** · Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98) | **Male** · Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA) |
 | Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. | Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
 
-One bird joins you at a time. Click the portrait in the menu bar and choose
-**Switch Pet** to change companions. Each bird remembers its size, position,
-mode and preferences for Auto Relax and Click Through.
+To switch companions, click the portrait in the menu bar and choose
+**Switch Pet**. Each bird remembers its size, position, mode and preferences
+for Auto Relax and Click Through.
+
+<p align="center">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns waving a wing from the nest">
+</p>
 
 ## Features
 
