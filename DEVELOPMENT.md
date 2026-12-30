@@ -36,9 +36,13 @@ same PNGs and animation frames over a demo background. It switches pets after
 seven seconds solely to demonstrate the two choices.
 
 `Tools/ReadmeMedia.swift` renders front and side views and drives Sanko through
-the three modes with `Behavior.tick`. The Return to Nest demo calls
-`Nest.returnToNest` and draws the front rim over Sanko's feet when she lands.
-After building, run `./preview.sh` and review the files in `dist/`. Check for
-a complete wave in Relax and a run, hop and landing in Return to Nest.
+the three modes with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
+when the pointer reaches Sanko. The ring marks the click in the demo only.
+The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
+over Sanko's feet when she lands.
+
+After building, run `./preview.sh` and review the files in `dist/`. Check that
+Sanko completes a wave in Relax, lands where she started in Click to Jump
+and runs back before hopping into the nest in Return to Nest.
 Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
-`Relax.gif` and `ReturnToNest.gif` into `docs/images/`.
+`Relax.gif`, `ClickToJump.gif` and `ReturnToNest.gif` into `docs/images/`.
