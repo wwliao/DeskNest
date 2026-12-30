@@ -15,7 +15,7 @@ Start with the character brief. Route an existing `spritesheet-extended.png` to 
 
 ## Approve the appearance
 
-Generate one front-facing, open-eyed pose using the [PNG and scale requirements](references/production.md#prepare-the-artwork). Compare the new pose with the [feather shading guide](../desknest-pet-art/references/pose-review.md#feather-shading) before drawing any motion. Show the original, the three desktop sizes beside Sanko and Yaya, the pet in the nest and a 20 pt head portrait on light and dark backgrounds.
+Generate one front-facing, open-eyed pose using the [PNG and scale requirements](references/production.md#prepare-the-artwork). Compare the new pose with the [feather shading guide](../desknest-pet-art/references/pose-review.md#feather-shading) before drawing any motion. Show the original, the three desktop sizes beside Tsuki and Yaya, the pet in the nest and a 20 pt head portrait on light and dark backgrounds.
 
 Wait for the owner to approve the appearance, proportions and perch position. Save the chosen original as `canonical.png`. In `character.json`, update the measurements, eye line and portrait crop, then set `approval.appearance` to the approved revision.
 

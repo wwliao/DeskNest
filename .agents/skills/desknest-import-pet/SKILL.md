@@ -15,7 +15,7 @@ Keep the original intact. Run the [read-only checker](scripts/check-sheet.swift)
 xcrun swift .agents/skills/desknest-import-pet/scripts/check-sheet.swift "/path/to/spritesheet-extended.png"
 ```
 
-The checker covers the layout used by the Sanko and Yaya exports. It reads a single 1536 x 2288 PNG with eight columns and eleven rows. A valid layout has 74 occupied cells and 14 transparent cells. If the dimensions or occupancy differ, inspect the artwork and any supplied layout metadata before mapping it. A standard nine-row sheet lacks the two gaze rows. Resizing the whole sheet can hide missing poses.
+The checker covers the layout used by the Tsuki and Yaya exports. It reads a single 1536 x 2288 PNG with eight columns and eleven rows. A valid layout has 74 occupied cells and 14 transparent cells. If the dimensions or occupancy differ, inspect the artwork and any supplied layout metadata before mapping it. A standard nine-row sheet lacks the two gaze rows. Resizing the whole sheet can hide missing poses.
 
 ## Verify the poses
 
@@ -32,7 +32,7 @@ Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermed
 
 ## Decide how to render the pet
 
-The checker's percentages include tails and other moving parts. Use them to find suspect poses. For example, Sanko's right-facing pose at 90 degrees originally lost 17.54% of the visible area relative to idle. The corrected sheet lost only 0.15%. Yaya's corrected right-facing pose gains 7.83% with the tail visible. Measure torso stability separately in the [pose review](../desknest-pet-art/references/pose-review.md).
+The checker's percentages include tails and other moving parts. Use them to find suspect poses. For example, Tsuki's right-facing pose at 90 degrees originally lost 17.54% of the visible area relative to idle. The corrected sheet lost only 0.15%. Yaya's corrected right-facing pose gains 7.83% with the tail visible. Measure torso stability separately in the [pose review](../desknest-pet-art/references/pose-review.md).
 
 Each sheet cell supplies 192 x 208 pixels. The current Large Retina view needs 336 x 364. Splitting or enlarging a sheet cannot recover the missing detail. Prefer the original pose strips when available. With only the sheet, verify the mapping at native resolution and explain the quality limit before choosing a redraw or accepting a softer result.
 

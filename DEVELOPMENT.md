@@ -39,7 +39,7 @@ anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 ## Bundled pets
 
 Add one self-contained folder under [Resources/Pets](Resources/Pets). Use
-[Sanko](Resources/Pets/Sanko/pet.json) for a single body layer,
+[Tsuki](Resources/Pets/Tsuki/pet.json) for a single body layer,
 [Yaya](Resources/Pets/Yaya/pet.json) for occasional tail poses or
 [Hoshi](Resources/Pets/Hoshi/pet.json) for a tail that extends past the body.
 
@@ -97,7 +97,7 @@ foot drift and changes in expression that a valid manifest cannot detect.
 
 ## Illustration and sources
 
-The original poses for Sanko and Yaya came from the owner's standalone
+The original poses for Tsuki and Yaya came from the owner's standalone
 projects. The flycatchers share proportions and motion timing. Each has
 its own finished artwork. Keep high-resolution working files and temporary
 exports outside the bundle. The Finder icon uses separate high-resolution
@@ -114,22 +114,22 @@ The small icon uses a simplified weave. `Tools/Preview.swift` composites the
 same PNGs and animation frames over a demo background. It switches pets every
 seven seconds for the demo.
 
-`Tools/ReadmeMedia.swift` renders front and side views and drives Sanko through
+`Tools/ReadmeMedia.swift` renders front and side views and drives Tsuki through
 the three modes with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
-when the pointer reaches Sanko. A ring highlights the click or drag in the
+when the pointer reaches Tsuki. A ring highlights the click or drag in the
 demos only.
 
 The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
-over Sanko's feet when she lands. Drag the Bird uses `Nest.drag` to drop
-Sanko into the nest. Drag the Nest uses `Nest.moveNest` to slide the empty
-nest under her feet. Both demos then move the nest with Sanko inside.
+over Tsuki's feet when she lands. Drag the Bird uses `Nest.drag` to drop
+Tsuki into the nest. Drag the Nest uses `Nest.moveNest` to slide the empty
+nest under her feet. Both demos then move the nest with Tsuki inside.
 
 After building, run `./preview.sh` and review the files in `dist/`. Check that
-Sanko completes a wave in Relax, lands where she started in Click to Jump
+Tsuki completes a wave in Relax, lands where she started in Click to Jump
 and runs back before hopping into the nest in Return to Nest.
-In both drag demos, check that Sanko's feet stay visible until the first
+In both drag demos, check that Tsuki's feet stay visible until the first
 release. The rim should then cover her feet throughout the second drag.
 
-Copy the approved `Sanko.png`, `Yaya.png`, `Hoshi.png`, `Observe.gif`, `Follow.gif`,
+Copy the approved `Tsuki.png`, `Yaya.png`, `Hoshi.png`, `Observe.gif`, `Follow.gif`,
 `Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif`, `DragNest.gif` and
 `NestUnderBird.gif` into `docs/images/`.

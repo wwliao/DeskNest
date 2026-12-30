@@ -1,6 +1,6 @@
 # Review size, sharpness and expression
 
-The front view once looked larger than a turned pose even though both frames filled the same canvas. The continuous SVG experiment made Sanko's turns look unnatural. Retain high-resolution originals when exporting the 16 PNG gaze directions. The nest has its own drawing pipeline.
+The front view once looked larger than a turned pose even though both frames filled the same canvas. The continuous SVG experiment made Tsuki's turns look unnatural. Retain high-resolution originals when exporting the 16 PNG gaze directions. The nest has its own drawing pipeline.
 
 ## Establish a reference
 
@@ -8,7 +8,7 @@ Use each bird's own `Cell(0, 0)` as the neutral reference. Save the original, th
 
 ## Feather shading
 
-Use Sanko and Yaya as style references. Keep feathers matte with subtle, broad changes in tone. Preserve the species’ color markings and the white catchlights in open eyes. Keep bright rims, glossy streaks and reflected highlights off the crest, wings and tail.
+Use Tsuki and Yaya as style references. Keep feathers matte with subtle, broad changes in tone. Preserve the species’ color markings and the white catchlights in open eyes. Keep bright rims, glossy streaks and reflected highlights off the crest, wings and tail.
 
 Compare the neutral pose and menu portrait with the references at the same display size on light and dark backgrounds. For a repair, match the bird’s neutral pose and both neighboring frames.
 
@@ -23,8 +23,8 @@ Inspect the body PNG and its hit mask with the separate layer hidden. Restore th
 ## When the body seems to grow or shrink
 
 - Align the torso and planted feet first. A bounding box grows when a crest turns, a wing extends or a tail appears. Fitting each box to the same height makes the chest pulse.
-- For [Sanko](../../../../Resources/Pets/Sanko/Poses), match the head at the shoulders. Keep the collar seam below the eyes and bill, including the deepest nod. Inspect strip cuts for clipped crest tips and stray feathers from the next pose.
-- Play [Hoshi](../../../../Resources/Pets/Hoshi/Poses) beside Sanko in sync. Compare every pose, including headings 2 through 4 in both directions. Keep the same crest, pupils, eye reflections, height and foot placement. Inspect the belly and ankles with the long tail hidden. Sanko’s short tail must be absent from Hoshi’s drawing and hit mask.
+- For [Tsuki](../../../../Resources/Pets/Tsuki/Poses), match the head at the shoulders. Keep the collar seam below the eyes and bill, including the deepest nod. Inspect strip cuts for clipped crest tips and stray feathers from the next pose.
+- Play [Hoshi](../../../../Resources/Pets/Hoshi/Poses) beside Tsuki in sync. Compare every pose, including headings 2 through 4 in both directions. Keep the same crest, pupils, eye reflections, height and foot placement. Inspect the belly and ankles with the long tail hidden. Tsuki’s short tail must be absent from Hoshi’s drawing and hit mask.
 - Restore Hoshi’s two long feathers behind the body. Check both running directions and both screen edges at each size. Only the tail may shorten at an edge. During a jump, keep the root on the rump and let both feathers dip together, then recover by landing.
 - For [Yaya](../../../../Resources/Pets/Yaya/Poses), compare the torso in `Sprite.picture` before compositing. Restore the tail behind the body for the final review. It should appear in the appropriate side views and both walking directions.
 - Keep a consistent scale through each jump. Preserve the lift at the apex and match the resting floor at takeoff and landing.
@@ -34,7 +34,7 @@ Inspect the body PNG and its hit mask with the separate layer hidden. Restore th
 
 Inspect the [finished strips](../../../../DEVELOPMENT.md#bundled-pets) at native size. Return to the original drawing for changes in scale. Resample once at export. Use the alpha mask for coverage and the full rendered image for display. When adding a display size, verify the image supplies at least two pixels per point along both axes.
 
-If the export would enlarge a source crop, obtain a larger original or redraw the affected PNG at sufficient resolution. Compare the eye highlights, bill angle and expression with that exact source pose. Check Sanko's cyan eye rings and swept crest, and Yaya's hooked bill and yellow-tipped tail.
+If the export would enlarge a source crop, obtain a larger original or redraw the affected PNG at sufficient resolution. Compare the eye highlights, bill angle and expression with that exact source pose. Check Tsuki's cyan eye rings and swept crest, and Yaya's hooked bill and yellow-tipped tail.
 
 ## Automated checks
 

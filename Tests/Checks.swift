@@ -218,9 +218,9 @@ struct Checks {
         let expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
         let keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
         check(Set(book.frames.keys) == Set(keys), "exact sprite keys for \(kind.id)")
-        if kind == .sanko { checkSankoColors(book) }
+        if kind == .tsuki { checkTsukiColors(book) }
         if kind == .hoshi { try checkHoshi(book, root: root) }
-        if kind == .sanko || kind == .hoshi {
+        if kind == .tsuki || kind == .hoshi {
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
             let range = levels.max()! - levels.min()!
             check(range <= 8, "\(kind.id) crest lighting stays consistent across gaze directions")
@@ -231,7 +231,7 @@ struct Checks {
         let box = CGRect(x: 0, y: 40, width: 1512, height: 910)
         let left = CGRect(x: -1930, y: -250, width: 1920, height: 1060)
         let screens = [box, left]
-        // Same lower-right starting point as Sanko, even on a display left of the main one.
+        // Same lower-right starting point as Tsuki, even on a display left of the main one.
         for screen in screens {
             let start = Workspace.rest(in: screen, size: size)
             check(start.x == screen.maxX - 102, "medium starts 42 pt from the right edge")
@@ -244,7 +244,7 @@ struct Checks {
         check(icon.size == CGSize(width: 20, height: 20), "square menu bar headshot")
         let edge = icon.representations.first!.pixelsWide
         check(edge >= 40 && edge == icon.representations.first?.pixelsHigh, "Retina portrait")
-        if let expected = ["Sanko": 170, "Hoshi": 170, "Yaya": 154][kind.id] {
+        if let expected = ["Tsuki": 170, "Hoshi": 170, "Yaya": 154][kind.id] {
             check(edge == expected, "source resolution of cropped face")
         }
         print("PASS  Full-color", kind.id, "head in the menu bar")

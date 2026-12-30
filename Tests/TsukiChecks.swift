@@ -18,11 +18,11 @@ extension Checks {
                     }
                 }
             } ?? false
-            check(continuous, "Sanko back needs two solid ink pixels at x=\(column) in \(cell)")
+            check(continuous, "Tsuki back needs two solid ink pixels at x=\(column) in \(cell)")
         }
     }
 
-    static func checkSankoColors(_ book: SpriteBook) {
+    static func checkTsukiColors(_ book: SpriteBook) {
         // Native top-down pixels from the approved front and left-facing poses.
         func sample(_ cell: Cell, _ x: Int, _ y: Int, _ expected: (Int, Int, Int), _ label: String) {
             let image = book[cell].picture
@@ -30,7 +30,7 @@ extension Checks {
             let i = y * image.bytesPerRow + x * 4
             let error = max(abs(Int(pixels[i]) - expected.0), abs(Int(pixels[i+1]) - expected.1),
                             abs(Int(pixels[i+2]) - expected.2))
-            check(pixels[i+3] > 240 && error < 14, "Sanko \(label) in \(cell)")
+            check(pixels[i+3] > 240 && error < 14, "Tsuki \(label) in \(cell)")
         }
         sample(.neutral, 162, 134, (64,55,70), "matte crest")
         sample(.neutral, 103, 237, (143,79,56), "chestnut wing")
@@ -62,7 +62,7 @@ extension Checks {
                         }
                     }
                 }
-                check(missing == 0, "Sanko back below wing in \(cell) has \(missing) unfilled pixels")
+                check(missing == 0, "Tsuki back below wing in \(cell) has \(missing) unfilled pixels")
             }
         }
 
@@ -79,8 +79,8 @@ extension Checks {
                 if red > 30 && red < 80 && green > 170 && blue > 190 { cyan += 1 }
             }
             check(ink > 100, "dark outlines")
-            check(head > 1000 && wing > 100 && belly > 100 && cyan > 25, "Sanko palette \(cell)")
+            check(head > 1000 && wing > 100 && belly > 100 && cyan > 25, "Tsuki palette \(cell)")
         }
-        print("PASS  Sanko colors and outlines across all poses")
+        print("PASS  Tsuki colors and outlines across all poses")
     }
 }

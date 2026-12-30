@@ -120,17 +120,17 @@ extension Checks {
     }
 
     static func checkHoshi(_ book: SpriteBook, root: URL) throws {
-        let sanko = try Pet.sanko.load(from: root)
+        let tsuki = try Pet.tsuki.load(from: root)
         let rest = book[.neutral]
         func footprint(_ pose: SpriteBook.Sprite) -> (top: Int, floor: Int, area: Int) {
             let solid = pose.mask.indices.filter { pose.mask[$0] >= 128 }
             return (solid.first! / 192, solid.last! / 192, solid.count)
         }
 
-        let a = footprint(sanko[.neutral]), b = footprint(rest)
-        check(a.floor == b.floor && a.top == b.top, "Hoshi and Sanko share a floor and crest height")
+        let a = footprint(tsuki[.neutral]), b = footprint(rest)
+        check(a.floor == b.floor && a.top == b.top, "Hoshi and Tsuki share a floor and crest height")
         for (cell, pose) in book.frames {
-            let base = sanko[cell]
+            let base = tsuki[cell]
             // Follow the jump lift so the belly and eye checks never overlap.
             let bellyTop = cell.row == 4 ? [250, 218, 186, 218, 250][cell.col] : 250
             checkBellyOutline(pose.picture, cell, from: bellyTop)
@@ -138,7 +138,7 @@ extension Checks {
             check(!cleanRump(cell, base.picture), "reject a short tail in \(cell)")
             let first = footprint(base), second = footprint(pose)
             check(first.top == second.top && first.floor == second.floor, "height and lift \(cell)")
-            // The two short feathers count toward Sanko's area. Only the
+            // The two short feathers count toward Tsuki's area. Only the
             // rump may differ when comparing either bird without that tail.
             let running = cell.row == 1 || cell.row == 2
             if running && [2, 4, 6].contains(cell.col) { checkRunningWing(cell, pose.picture) }
@@ -147,7 +147,7 @@ extension Checks {
             let head = 0..<(192 * limit)
             check(head.allSatisfy { (base.mask[$0] >= 128) == (pose.mask[$0] >= 128) }, "head and torso stay aligned \(cell)")
             let feet = ((second.floor - 6) * 192)..<pose.mask.count
-            check(feet.allSatisfy { (base.mask[$0] >= 128) == (pose.mask[$0] >= 128) }, "feet match Sanko \(cell)")
+            check(feet.allSatisfy { (base.mask[$0] >= 128) == (pose.mask[$0] >= 128) }, "feet match Tsuki \(cell)")
             let tipX = running ? (cell.row == 1 ? 46 : 145) : 76
             let tipY = running ? 167 : (cell.row == 4 ? [184, 166, 148, 165, 183][cell.col] : 183)
             let tip = tipY * 192 + tipX
@@ -221,7 +221,7 @@ extension Checks {
                 }
             }
         }
-        print("PASS  Sanko and Hoshi height", b.floor - b.top + 1, "floor", b.floor,
+        print("PASS  Tsuki and Hoshi height", b.floor - b.top + 1, "floor", b.floor,
               "with matched eyes, body, feet and separate tail at all three sizes")
     }
 }

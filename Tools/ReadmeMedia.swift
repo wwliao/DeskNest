@@ -17,7 +17,7 @@ enum ReadmeMedia {
         let image = NSBitmapImageRep(cgImage: pair.makeImage()!)
         try image.representation(using: .png, properties: [:])!.write(to: directory.appendingPathComponent(pet.id + ".png"))
 
-        if pet.id == "Sanko" {
+        if pet.id == "Tsuki" {
             for mode in Mode.allCases {
                 demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
             }
@@ -188,7 +188,7 @@ enum ReadmeMedia {
         return (1 - cos(.pi * t)) / 2
     }
 
-    // Grip the right side of the front rim, clear of Sanko's wing.
+    // Grip the right side of the front rim, clear of Tsuki's wing.
     private static func rimGrip(in frame: CGRect) -> CGPoint {
         CGPoint(x: 242, y: 81).applying(NestGeometry.transform(in: frame))
     }
@@ -210,7 +210,7 @@ enum ReadmeMedia {
             let pointer: CGPoint
             let pressed: Bool
             if tick <= release {
-                // Release slightly off center, with Sanko's feet in the nest.
+                // Release slightly off center, with Tsuki's feet in the nest.
                 let center = birdStart.toward(drop, by: ease(tick, 20...53))
                 let approach = 1 - ease(tick, 4...16)
                 pointer = CGPoint(x: center.x + 10 + 80 * approach, y: center.y - 20 - 30 * approach)

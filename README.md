@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Sanko sits in a woven nest.">
+  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Tsuki sits in a woven nest.">
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
   <a href="#building-from-source">Build from source</a>
 </p>
 
-DeskNest brings **one pet at a time** to your desktop. Pick Sanko, Yaya or Hoshi
+DeskNest brings **one pet at a time** to your desktop. Pick Tsuki, Yaya or Hoshi
 and watch your bird turn toward the pointer, hop after it, or settle into
 a nest you can move around your desktop.
 
@@ -17,21 +17,31 @@ app in English or Traditional Chinese.
 ## Meet the pets
 
 The [1.0.0 download](https://github.com/wwliao/DeskNest/releases/tag/v1.0.0)
-includes Sanko in her original colors and Yaya. To see Sanko’s updated colors
-or try Hoshi, [build from source](#building-from-source).
+includes Yaya and the female flycatcher with her original name and colors.
+[Build from source](#building-from-source) to meet Tsuki in her updated
+colors and try Hoshi.
+
+Tsuki and Hoshi are modeled on the **nominate subspecies** of the Black
+Paradise Flycatcher, [*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9).
+In Japan, the [bird’s song](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1429.html)
+is often heard as *tsuki* (月, moon), *hi* (日, sun) and *hoshi* (星, star).
+The first and third words gave the pair their names.
 
 | Pet | About the bird |
 | :---: | :--- |
-| <img src="docs/images/Sanko.png" width="300" alt="Sanko standing and running to the left, showing her short reddish-brown tail"> | **Sanko** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Sanko has turquoise eye rings, chestnut wings and a short reddish-brown tail. When she tilts her head, she looks as if she’s checking your work. |
+| <img src="docs/images/Tsuki.png" width="300" alt="Tsuki standing and running to the left, showing her short reddish-brown tail"> | **Tsuki** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Tsuki has turquoise eye rings, chestnut wings and a short reddish-brown tail. When she tilts her head, she looks as if she’s checking your work. |
 | <img src="docs/images/Yaya.png" width="300" alt="Yaya facing forward and looking left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
-| <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Hoshi shares Sanko’s bright eye rings. He has plum-colored wings and two long tail feathers that rise above the rim of the nest. |
+| <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Hoshi shares Tsuki’s bright eye rings. He has plum-colored wings and two long tail feathers that rise above the rim of the nest. |
 
 To switch companions, click the portrait in the menu bar and choose
 **Switch Pet**. Each bird remembers its size, position, mode and preferences
 for Auto Relax and Click Through.
 
+If you used the female flycatcher under her previous name, select Tsuki
+in the picker. She starts with default pet preferences.
+
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko, Yaya and Hoshi taking turns waving a wing from the nest">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Tsuki, Yaya and Hoshi taking turns waving a wing from the nest">
 </p>
 
 ## Features
@@ -39,15 +49,15 @@ for Auto Relax and Click Through.
 Choose Observe, Follow or Relax from the menu bar. Each bird can jump and
 return to the nest in any mode.
 
-| Feature | Sanko in action |
+| Feature | Tsuki in action |
 | --- | :---: |
-| **Observe**<br>Sanko stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Sanko tracks a circling pointer while her feet stay planted"> |
-| **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Sanko runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
-| **Click to Jump**<br>With **Click Through** off, click your bird once to make it jump in place. If your bird is returning to the nest, wait until it lands. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Sanko spread her wings, jump and land in the same spot"> |
-| **Return to Nest**<br>She runs back and hops into the nest. The nest stays locked in place until she lands. Drag her to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
-| **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Sanko into the nest, then drags the rim to move them together"> |
-| **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Sanko’s feet. She settles in on release and rides along as the nest moves again."> |
+| **Observe**<br>Tsuki stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Tsuki tracks a circling pointer while her feet stay planted"> |
+| **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Tsuki runs to the right, then hops back as the pointer moves left"> |
+| **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Tsuki blinks, tilts her head, waves twice and glances to the side"> |
+| **Click to Jump**<br>With **Click Through** off, click your bird once to make it jump in place. If your bird is returning to the nest, wait until it lands. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Tsuki spread her wings, jump and land in the same spot"> |
+| **Return to Nest**<br>She runs back and hops into the nest. The nest stays locked in place until she lands. Drag her to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Tsuki runs to the right, spreads her wings and lands in the nest"> |
+| **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Tsuki into the nest, then drags the rim to move them together"> |
+| **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Tsuki’s feet. She settles in on release and rides along as the nest moves again."> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the
@@ -108,7 +118,7 @@ code commercially, including the Swift drawing tools. Keep the copyright
 and license notices with copies or substantial portions of the software.
 
 **Artwork** by Wen-Wei Liao is licensed under
-[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Sanko, Yaya, Hoshi, the nest,
+[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Tsuki, Yaya, Hoshi, the nest,
 icons and animations, including images rendered by the drawing tools.
 When sharing the artwork for noncommercial purposes, credit the creator,
 link to the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/)

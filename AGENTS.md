@@ -1,6 +1,6 @@
 # DeskNest development
 
-DeskNest runs offline and displays one pet at a time. Limit changes to this project. Leave the standalone Sanko and Yaya projects and ChatGPT pets untouched.
+DeskNest runs offline and displays one pet at a time. Limit changes to this project. Leave the standalone flycatcher and Yaya projects and ChatGPT pets untouched.
 
 Add pets during development using the [bundled pet format](DEVELOPMENT.md#bundled-pets). Ship each pet’s finished PNGs and settings in its own folder. A new pet using existing actions must work without changes to Swift. Keep runtime drawing and motion independent of pet IDs. Never load another pet’s poses, recolor feathers or erase a tail at launch.
 

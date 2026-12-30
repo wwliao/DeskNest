@@ -38,10 +38,13 @@ normally with a double-click.
 
 Choose your pet
 
-Choose English or 正體中文, select Sanko, Yaya or Hoshi, then click
+Choose English or 正體中文, select Tsuki, Yaya or Hoshi, then click
 Start DeskNest.
 Your pet starts in the nest at the lower right of the main display.
 There is no Dock icon.
+
+If you used the female flycatcher under her previous name, select Tsuki
+in the picker. She starts with default pet preferences.
 
 Interacting with your pet
 
@@ -107,7 +110,7 @@ animations. The Licenses folder next to DeskNest.app contains both licenses.
 正體中文
 --------
 
-DeskNest 是 macOS 桌面寵物，內建 Sanko、Yaya 和 Hoshi，一次顯示一隻。
+DeskNest 是 macOS 桌面寵物，內建 Tsuki、Yaya 和 Hoshi，一次顯示一隻。
 適用於 macOS 13 或更新版本，包含 Apple 晶片與 Intel 執行檔。
 DeskNest 採用本機簽署，尚未經過 Apple 公證。
 
@@ -138,9 +141,11 @@ https://github.com/wwliao/DeskNest/releases/latest
 
 選擇寵物
 
-選擇「正體中文」或 English，點選 Sanko、Yaya 或 Hoshi，然後按「開始使用」。
+選擇「正體中文」或 English，點選 Tsuki、Yaya 或 Hoshi，然後按「開始使用」。
 寵物會出現在主螢幕右下角的小窩裡。按選單列頭像或在鳥身上按右鍵開啟選單。
 DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
+
+如果你曾使用改名前的雌鳥，請重新選擇 Tsuki。她會使用預設的寵物偏好設定。
 
 與寵物互動
 

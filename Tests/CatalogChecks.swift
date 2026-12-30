@@ -2,7 +2,7 @@ import Foundation
 
 // These fixtures refer to specific approved drawings. The app discovers the catalog itself.
 extension Pet {
-    static var sanko: Pet { Checks.pets.first { $0.id == "Sanko" }! }
+    static var tsuki: Pet { Checks.pets.first { $0.id == "Tsuki" }! }
     static var hoshi: Pet { Checks.pets.first { $0.id == "Hoshi" }! }
     static var yaya: Pet { Checks.pets.first { $0.id == "Yaya" }! }
 }
@@ -11,6 +11,8 @@ extension Checks {
     static let pets = try! Pet.catalog(in: URL(fileURLWithPath: CommandLine.arguments[1]))
 
     static func checkCatalog(_ root: URL) throws {
+        check(pets.contains { $0.id == "Tsuki" && $0.name == "Tsuki" },
+              "Tsuki uses her new name in the catalog and picker")
         let fm = FileManager.default
         let tmp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let folder = tmp.appendingPathComponent("Pets")
@@ -50,6 +52,9 @@ extension Checks {
               "the stable ID restores the current definition after a display name change")
         let removed = Nest(preferences: nest.preferences, pets: pets, screens: [screen], now: 1)
         check(removed.selected == nil, "missing ID returns to picker")
+        removed.select(.tsuki, now: 2)
+        check(removed.preferences.selected == "Tsuki" && removed.preferences.pets["Tsuki"] != nil,
+              "choosing Tsuki after a missing ID saves her own profile")
         let motion = spec["motion"] as! [String: Any]
         spec["motion"] = motion.merging(["peaks": [3]]) { _, new in new }
         try save()

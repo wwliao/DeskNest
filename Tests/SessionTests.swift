@@ -7,8 +7,8 @@ extension Checks {
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let saved = """
-        {"delay":8,"nestVisible":true,"selected":"Sanko","pets":{
-            "Sanko":{"mode":"Relax","size":"Small","clickThrough":false,"autoRelax":false}
+        {"delay":8,"nestVisible":true,"selected":"Tsuki","pets":{
+            "Tsuki":{"mode":"Relax","size":"Small","clickThrough":false,"autoRelax":false}
         }}
         """
         defaults.set(Data(saved.utf8), forKey: Preferences.key)
@@ -96,7 +96,7 @@ extension Checks {
         }
 
         let nest = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
-        nest.select(.sanko, now: 0)
+        nest.select(.tsuki, now: 0)
         nest.setMode(.follow, now: 0)
         let perch = nest.model!.center
         let rim = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.midY)
@@ -316,7 +316,7 @@ extension Checks {
         check(nest.atHome && !nest.model!.isTraveling, "finish a hidden return at the perch")
         nest.drag(to: start, cursor: start, now: 21)
         nest.returnToNest(now: 21)
-        nest.select(.sanko, now: 21.1)
+        nest.select(.tsuki, now: 21.1)
         nest.select(.yaya, now: 21.2)
         check(nest.atHome && nest.model!.mode == .relax && nest.size == .large,
               "switching during a return restores the bird at home with its own settings")
@@ -334,9 +334,9 @@ extension Checks {
         checkReturnControls(screen, external: external)
         let n = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
         check(n.selected == nil && n.rate == 0, "chooser precedes first pet")
-        n.select(.sanko, now: 1)
+        n.select(.tsuki, now: 1)
         let home = n.homeFrame
-        check(n.selected == .sanko && n.model?.mode == .observe && n.size == .medium, "single pet startup")
+        check(n.selected == .tsuki && n.model?.mode == .observe && n.size == .medium, "single pet startup")
         check(n.nestVisible && !n.clickThrough && n.atHome && n.autoRelax && n.delay == 5.5, "default settings")
         check(screen.contains(home) && home.midX == screen.maxX - 88 && home.minY == screen.minY + 9, "lower-right nest")
         for size in PetSize.allCases {
@@ -370,7 +370,7 @@ extension Checks {
         n.drag(to: hoshiPoint, cursor: hoshiPoint, now: 8.2)
         n.setMode(.relax, now: 8.3)
         n.setAutoRelax(false, now: 8.4)
-        n.select(.sanko, now: 9)
+        n.select(.tsuki, now: 9)
         check(n.model?.center == pt && n.clickThrough && n.size == .large && !n.autoRelax, "independent state")
         check(n.model?.mode == .follow && !n.hidden && n.rate == 60, "resume Follow")
         let data = try! JSONEncoder().encode(n.preferences)
@@ -418,7 +418,7 @@ extension Checks {
         check(external.contains(restored.homeFrame) && external.contains(restored.model!.center), "monitor change")
         restored.reset(now: 36)
         check(restored.delay == 5.5 && restored.nestVisible && restored.selected == .yaya && restored.size == .medium, "reset settings")
-        restored.select(.sanko, now: 37)
+        restored.select(.tsuki, now: 37)
         check(restored.autoRelax && restored.size == .medium && restored.atHome && !restored.clickThrough, "reset inactive profile")
         print("PASS  Single selection, nest, all profiles, visibility, custom idle time, display changes and reset")
     }

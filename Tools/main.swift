@@ -15,9 +15,9 @@ func load(_ path: String) -> CGImage {
     let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
     return CGImageSourceCreateImageAtIndex(source, 0, nil)!
 }
-let sanko = load("Tools/Art/Sanko.png")
+let tsuki = load("Tools/Art/Tsuki.png")
 let yaya = load("Tools/Art/Yaya.png")
-let perchedSanko = load("Tools/Art/Perched.png")
+let perchedTsuki = load("Tools/Art/Perched.png")
 func bitmap(_ n: Int) -> CGContext {
     CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
               space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -62,13 +62,13 @@ func art(_ kind: String, tiny: Bool = false) -> CGImage {
     let marks = nest.draw(.back, in: region)
     if app {
         let width: CGFloat = 504
-        let height = width * CGFloat(perchedSanko.height) / CGFloat(perchedSanko.width)
-        c.draw(perchedSanko, in: CGRect(x: marks.seat.x - width / 2, y: marks.seat.y,
+        let height = width * CGFloat(perchedTsuki.height) / CGFloat(perchedTsuki.width)
+        c.draw(perchedTsuki, in: CGRect(x: marks.seat.x - width / 2, y: marks.seat.y,
                                       width: width, height: height))
     } else {
         let baseline = marks.lip.y - 24
         c.draw(yaya, in: CGRect(x:508,y:baseline+3,width:362,height:362))
-        c.draw(sanko, in: CGRect(x:153,y:baseline,width:384,height:384))
+        c.draw(tsuki, in: CGRect(x:153,y:baseline,width:384,height:384))
     }
     nest.draw(.front, in: region)
     if gray, let p = c.data?.assumingMemoryBound(to: UInt8.self) {
