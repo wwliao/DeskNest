@@ -1,0 +1,37 @@
+# DeskNest development
+
+DeskNest runs offline and displays one pet at a time. Limit changes to this project. Leave the standalone Sanko and Yaya projects and ChatGPT pets untouched.
+
+Add pets during development and ship their artwork inside the app. Keep file import and asset management out of the user interface.
+
+## Choose a workflow
+
+Read the matching skills before editing. Reproduce reported defects in the exact transition or view that failed. Run commands from the DeskNest root.
+
+- [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, travel, gestures and Auto Relax timing.
+- [Session state](.agents/skills/desknest-session/SKILL.md) for switching pets, saving preferences, restoring positions and returning to the nest.
+- [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, language, pointer interaction and Login Items.
+- [New sprite sheets](.agents/skills/desknest-import-pet/SKILL.md) for adding a character from `spritesheet-extended.png` during development.
+- [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for pet registration, size jumps, blur, changed expressions and menu bar portraits.
+- [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for floating feet, nest layers and Finder list or icon view defects.
+- [Verification](.agents/skills/desknest-verify/SKILL.md) for every implementation change, preview or release.
+
+## Finish the change
+
+Repeat the original steps on the corrected version. Add a regression test for measurable failures. Record visual checks in the relevant skill when automated tests cannot detect the defect.
+
+When user-visible behavior changes, update both languages in [README.txt](README.txt). Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
+
+For changes confined to these instructions and skills, check links, validate each changed skill's name and description, and run any changed helper on valid and invalid inputs. Skip the app build.
+
+## Git workflow and commit messages
+
+Each commit, push, tag, deployment, GitHub Release, external configuration change or history rewrite requires explicit owner approval. This includes amending and squashing commits. For actions approved together, proceed in order as their checks pass without asking again.
+
+1. Before staging, review the full diff and inspect untracked files. Group related changes into focused, tested commits.
+2. Stage only changes for the current commit. Exclude unrelated work, temporary fixtures, confidential data and generated files meant to stay untracked.
+3. Before committing, verify that the staged diff contains exactly the intended changes.
+
+Use descriptive project terms in documentation and commit messages. Omit temporary design IDs and internal discussion labels.
+
+Write a one-line English subject in the imperative, such as `Keep pet size consistent across poses`. Aim for fewer than 72 characters. Omit the trailing period and skip Conventional Commits prefixes unless requested. Add a short body only for essential context the subject cannot convey.

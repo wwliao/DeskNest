@@ -1,0 +1,36 @@
+# DeskNest
+
+Build with the macOS Command Line Tools and a current SDK. Quit the running
+development copy before rebuilding. No external assets or packages are required.
+
+| Command | Result |
+| --- | --- |
+| `./test.sh` | Check both renderers, gaze, travel, relaxation, switching, saved positions and nest state |
+| `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
+| `./preview.sh` | Render three sizes per pet and an alternating single-pet demo to `dist/DeskNest.gif` |
+| `./package.sh` | Verify and package the app and source separately |
+| `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check the installed assets without a window server |
+| `build/DeskNest.app/Contents/MacOS/DeskNest --smoke-test` | Check panels, picker and menus in a logged-in graphical session, then quit without saving preferences |
+
+## Project map
+
+- `Sources/Catalog.swift` defines the selectable pets, artwork loader, eye height, tilt poses and local language choice.
+- `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
+- `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing saved coordinate denotes a bird in its nest. Preferences belong to DeskNest alone.
+- `Sources/Desktop.swift` creates the bird and two noninteractive nest layers. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
+- `Sources/Artwork` loads PNG strips under `Resources/Pets/<ID>/Poses`. To add another character, add its stable ID and pose profile to the catalog, supply a renderer for the cell layout and cover it in the tests. The shared engine needs no duplicate app target.
+
+## Illustration and sources
+
+The Sanko and Yaya poses, face artwork and character-specific alignment logic
+come from the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. The nest is an
+original stylized drawing viewed slightly from above. Its leaves, woven straw
+and dimensions are illustrative. No biological scale is implied.
+
+Edit `Tools/NestDrawing.swift` for the vector contours and
+`Sources/NestGeometry.swift` for the shared rim, foot and branch landmarks.
+`Tools/main.swift` rasterizes the PNG layers, menu portraits and ICNS entries.
+The desktop uses a full background with the near rim repeated above the feet.
+The small icon uses a simplified weave. `Tools/Preview.swift` composites the
+same PNGs and animation frames over a demo background. It switches pets after
+seven seconds solely to demonstrate the two choices.

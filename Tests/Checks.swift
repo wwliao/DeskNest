@@ -1,0 +1,249 @@
+import Foundation
+import CoreGraphics
+
+@main
+struct Checks {
+    static var checks = 0
+    static func check(_ condition: Bool, _ label: String) {
+        checks += 1
+        if !condition { fatalError("FAILED: " + label) }
+    }
+    // Fixed input makes the long animation test reproducible.
+    private struct TestRandom: RandomNumberGenerator {
+        var state: UInt64 = 12345
+        mutating func next() -> UInt64 {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return state
+        }
+    }
+
+    private static func checkRelax(kind: Pet, book: SpriteBook, center: CGPoint, size: CGSize, screens: [CGRect]) {
+        var bird = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 0, random: TestRandom())
+        var still = bird
+        var frames = [Cell]()
+        for step in 0...9000 {
+            let now = Double(step) / 30
+            bird.tick(now: now, cursor: step % 2 == 0 ? .zero : center, screens: screens)
+            still.tick(now: now, cursor: center, screens: screens)
+            check(bird.cell == still.cell && bird.center == center, "Relax ignores cursor movements")
+            check(book.frames[bird.cell] != nil, "Relax frame exists")
+            frames.append(bird.cell)
+        }
+        // Inspect what would actually appear on screen at the app's 30 Hz.
+        let blinks = frames.indices.dropFirst().filter { frames[$0] == Cell(0, 2) && frames[$0-1] != frames[$0] }
+        var doubles = 0, gaps = Set<Int>()
+        for (a, b) in zip(blinks, blinks.dropFirst()) {
+            if b - a < 30 {
+                check((10...18).contains(b-a) && frames[a..<b].contains(Cell(0, 4)), "eyes reopen between blinks")
+                doubles += 1
+            } else {
+                check(b-a >= 60, "no unexpected blink bursts")
+                gaps.insert(b-a)
+            }
+        }
+        check(gaps.count > 10 && doubles > 0 && doubles * 2 < blinks.count, "occasional double blinks")
+        var holds = Set<Int>(), tilts = 0
+        for segment in frames.split(whereSeparator: { $0.row == 0 }).dropLast() {
+            let look = segment.filter { $0.row >= 9 }
+            if look.isEmpty {
+                check((14...23).contains(segment.count) && segment.allSatisfy { $0.row == 8 }, "brief tilt")
+                tilts += 1
+            } else {
+                let phases = look.reduce(into: [Cell]()) { if $0.last != $1 { $0.append($1) } }
+                check(phases.count == 3, "uninterrupted turn, hold and return")
+                let count = look.filter { $0 == phases[1] }.count
+                check((16...50).contains(count), "varying but bounded glance duration")
+                holds.insert(count)
+            }
+        }
+        check(holds.count > 5 && tilts > 0 && tilts < 25, "variable glances and occasional tilts")
+        bird.tick(now: 360, cursor: .zero, screens: screens)
+        check(bird.cell == .neutral, "resume after pause without replaying actions")
+        bird.setMode(.observe, now: 361)
+        bird.tick(now: 361.1, cursor: .zero, screens: screens)
+        check(bird.isLooking, "Observe tracks the pointer again")
+        bird.setMode(.relax, now: 362)
+        bird.tick(now: 362.5, cursor: .zero, screens: screens)
+        check(bird.cell == .neutral, "fresh Relax timing after switching modes")
+        print("PASS  Relax, 5 minutes,", blinks.count, "eye closures,", doubles, "pairs,", tilts, "tilts,", holds.count, "glance durations")
+    }
+
+    private static func checkAutoRelax(kind: Pet, center: CGPoint, size: CGSize, screens: [CGRect]) {
+        let near = CGPoint(x: center.x + 70, y: center.y)
+        let far = CGPoint(x: center.x - 480, y: center.y)
+        for selected in [Mode.observe, .follow] {
+            var pet = Behavior(pet: kind, mode: selected, center: center, size: size, now: 0, random: TestRandom())
+            pet.tick(now: 0, cursor: center, screens: screens)
+            pet.tick(now: 5, cursor: near, screens: screens)
+            pet.tick(now: 10.49, cursor: near, screens: screens)
+            check(pet.activeMode == selected, "moving the pointer restarts the idle countdown")
+
+            // Automatic and manual Relax must play the same animations, including
+            // blinks, turns and tilts, without overwriting the selected mode.
+            var manual = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 10.5, random: TestRandom())
+            for frame in 0...900 {
+                let now = 10.5 + Double(frame) / 30
+                pet.tick(now: now, cursor: near, screens: screens)
+                manual.tick(now: now, cursor: far, screens: screens)
+                check(pet.mode == selected && pet.activeMode == .relax, "temporary Relax after 5.5 seconds")
+                check(pet.cell == manual.cell && pet.center == center, "same motion as manual Relax")
+            }
+
+            pet.tick(now: 41, cursor: far, screens: screens)
+            check(pet.activeMode == selected, "wake on first pointer change")
+            check(selected == .follow ? pet.isTraveling : pet.isLooking, "immediate response in selected mode")
+            pet.tick(now: 41.25, cursor: far, screens: screens)
+            check(selected == .follow ? pet.center.x < center.x : pet.center == center, "resume the chosen behavior")
+            pet.tick(now: 46.5, cursor: far, screens: screens)
+            check(pet.activeMode == .relax && !pet.isTraveling, "second idle period cancels any unfinished trip")
+            pet.tick(now: 46.6, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
+            check(pet.activeMode == selected, "even one point of movement wakes the bird")
+            pet.tick(now: 52.2, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
+            pet.setMode(.relax, now: 53)
+            pet.tick(now: 54, cursor: center, screens: screens)
+            pet.tick(now: 55, cursor: far, screens: screens)
+            check(pet.mode == .relax && pet.activeMode == .relax && !pet.isTraveling, "manual Relax stays selected")
+        }
+        print("PASS  Automatic Relax, same-tick wake, repeated idle periods and manual override")
+    }
+
+    static func main() {
+        let root = URL(fileURLWithPath: CommandLine.arguments[1])
+        for kind in Pet.allCases { run(kind, root: root) }
+        checkNest()
+        print("Passed", checks, "checks")
+    }
+
+    static func run(_ kind: Pet, root: URL) {
+        let poseDirectory = root.appendingPathComponent("Pets/" + kind.id + "/Poses")
+        let book = kind.load(from: root)!
+        let body = kind == .yaya ? YayaBook(url: poseDirectory, includeTail: false)! : book
+        check(book.frames.count == 74, "all sprite cells")
+        let size = PetSize.medium.dimensions
+        let center = CGPoint(x: 750, y: 490)
+        let box = CGRect(x: 0, y: 40, width: 1512, height: 910)
+        let left = CGRect(x: -1930, y: -250, width: 1920, height: 1060)
+        let screens = [box, left]
+        // Same lower-right starting point as Sanko, even on a display left of the main one.
+        for screen in screens {
+            let start = Workspace.rest(in: screen, size: size)
+            check(start.x == screen.maxX - 102, "medium starts 42 pt from the right edge")
+            check(start.y == screen.minY + 87, "medium starts 22 pt above the bottom edge")
+        }
+        let neutral = book[.neutral]
+        let icon = book.menuBarIcon
+        check(!icon.isTemplate, "full-color menu bar portrait")
+        check(icon.accessibilityDescription == kind.id, "accessible menu bar label")
+        check(icon.size == CGSize(width: 20, height: 20), "square menu bar headshot")
+        let edge = kind == .yaya ? 154 : 170
+        check(icon.representations.first?.pixelsWide == edge && icon.representations.first?.pixelsHigh == edge,
+              "source resolution of cropped face")
+        print("PASS  Full-color", kind.id, "head in the menu bar")
+        for image in book.frames.values {
+            check(image.picture.width == 336 && image.picture.height == 364, "frame geometry")
+            check(!image.contains(.zero, size: size), "transparent corner")
+            check(!image.contains(CGPoint(x: -20, y: 40), size: size), "outside bird")
+            check(image.contains(CGPoint(x: 60, y: 65), size: size), "solid center")
+        }
+        check(neutral.contains(CGPoint(x:60,y:42),size:size), "belly")
+        check(!neutral.contains(CGPoint(x:60,y:124),size:size), "space above head")
+        check(neutral.mask == book[Cell(0,0)].mask, "idle neutral")
+        print("PASS  All 74 sprites and hit masks")
+        // Use alpha coverage to compare apparent size, while allowing
+        // a nod to lower the head. Check the tail separately from body scale.
+        func coverage(_ s: SpriteBook.Sprite) -> Int { s.mask.filter { $0 >= 128 }.count }
+        let area = coverage(neutral)
+        let lower = (174 * 192)..<(208 * 192)
+        let wing = 145 * 192..<(146 * 192)
+        var largestChange = 0
+        for i in 0..<16 {
+            let sprite = body[.gaze(i)]
+            let parrot = book[.gaze(i)]
+            let hasTail = kind == .yaya && ((2...5).contains(i) || (11...14).contains(i))
+            check(hasTail ? coverage(parrot) - coverage(sprite) > 300 : parrot.mask == sprite.mask, "tail visibility")
+            check(parrot.mask[(186 * 192)...] == neutral.mask[(186 * 192)...], "perched feet")
+            let delta = abs(coverage(sprite) - area)
+            largestChange = max(delta, largestChange)
+            check(delta * 100 < area, "less than one percent silhouette change")
+            check(sprite.mask[lower] == neutral.mask[lower], "matching lower body and feet")
+            let band = sprite.mask[wing]
+            let base = neutral.mask[wing]
+            check(band.firstIndex(where: { $0 >= 128 }) == base.firstIndex(where: { $0 >= 128 }) &&
+                  band.lastIndex(where: { $0 >= 128 }) == base.lastIndex(where: { $0 >= 128 }), "matching wing width")
+            for option in PetSize.allCases {
+                let full = option.dimensions
+                check(CGFloat(sprite.picture.width) >= full.width * 2, "native Retina width")
+                check(CGFloat(sprite.picture.height) >= full.height * 2, "native Retina height")
+                check(sprite.contains(CGPoint(x: full.width / 2, y: full.height / 2), size: full), "click target")
+            }
+        }
+        for col in 0..<8 where kind == .yaya {
+            let right = book[Cell(1,col)], left = book[Cell(2,col)]
+            check(coverage(right) - coverage(body[Cell(1,col)]) > 900,"walking tail")
+            check(abs(coverage(right) - coverage(left)) <= 15,"matched walking profiles")
+        }
+        let landing = neutral.mask.lastIndex(where: { $0 >= 128 })! / 192
+        let apex = book[Cell(4,2)].mask.lastIndex(where: { $0 >= 128 })! / 192
+        check(landing - apex >= 16, "visible jump")
+        for i in [0,4] {
+            let pose = book[Cell(4,i)]
+            check(pose.mask.lastIndex(where: { $0 >= 128 })! / 192 == neutral.mask.lastIndex(where: { $0 >= 128 })! / 192, "jump endpoints on floor")
+            check(abs(coverage(pose) - area) * 100 < area * 4, "jump scale")
+        }
+        print("PASS  16 PNG directions, worst body area difference excluding tail", 100 * Double(largestChange) / Double(area), "%")
+        var observer = Behavior(pet: kind, mode: .observe, center: center, size: size, now: 0)
+        let eye = CGPoint(x: center.x, y: center.y + (kind.eyeOffset / 208) * size.height)
+        for i in 0..<16 {
+            let angle = CGFloat(i) * .pi / 8
+            let point = CGPoint(x: eye.x + 320 * sin(angle), y: eye.y + 320 * cos(angle))
+            observer.tick(now: Double(i)/12, cursor: point, screens: screens)
+            check(observer.cell == Cell(9 + i/8, i%8), "gaze " + String(i))
+            check(observer.center == center, "stationary")
+        }
+        observer.tick(now: 2, cursor: eye, screens: screens)
+        check(observer.cell == .neutral, "pointer at eyes")
+        check(Behavior.bearing(from: .zero, to: CGPoint(x: 21, y: 100), previous: 0) == 0, "hysteresis")
+        observer.tick(now: 10, cursor: eye, screens: screens)
+        check(observer.cell.row == 0, "rest")
+        print("PASS  Observe, clockwise headings and dead zone")
+
+        for (index,dest) in [CGPoint(x: 100,y: 300), CGPoint(x: 1460,y: 720),
+                             CGPoint(x: 733,y: 870), CGPoint(x: 759,y: 100),
+                             CGPoint(x: -1500,y: 320)].enumerated() {
+            var follower = Behavior(pet: kind, mode: .follow, center: center, size: size, now: 0)
+            var rows = Set<Int>()
+            var previous = center.distance(to: dest)
+            for step in 0...800 {
+                // Keep the long cross-display trip active with a final one-point move.
+                let target = index == 4 && step < 240 ? CGPoint(x: dest.x + 1, y: dest.y) : dest
+                follower.tick(now: Double(step)/60, cursor: target, screens: screens)
+                let p = follower.center, d = p.distance(to: dest)
+                rows.insert(follower.cell.row)
+                check(screens.contains(where: { Workspace.clamp(p, size: size, in: $0) == p }),"visible bounds")
+                check(d >= 104, "clearance around pointer")
+                check(d <= previous + 0.01, "approach")
+                previous = d
+            }
+            check(previous < 128 && !follower.isTraveling, "settled near pointer")
+            check(rows.contains([2,1,4,4,2][index]), "appropriate movement")
+        }
+        print("PASS  Follow in four directions, rest distance and multi-display handoff")
+        checkAutoRelax(kind: kind, center: center, size: size, screens: screens)
+        checkRelax(kind: kind, book: book, center: center, size: size, screens: screens)
+        var actor = Behavior(pet: kind, mode: .follow, center: center, size: size, now: 0)
+        actor.tick(now: 1, cursor: CGPoint(x: 200, y: 200), screens: screens)
+        check(actor.isTraveling,"started run")
+        actor.setMode(.observe, now: 1.1)
+        check(!actor.isTraveling,"cancel run")
+        actor.jump(now: 2)
+        for i in 0...4 {
+            actor.tick(now: 2.01 + Double(i)*0.14, cursor: center, screens: screens)
+            check(actor.cell == Cell(4,i),"jump sequence")
+        }
+        actor.tick(now: 2.85, cursor: center, screens: screens)
+        check(!actor.isJumping && actor.center == center, "land at origin")
+        actor.place(at: .zero, size: size, in: box, now: 4)
+        check(actor.center == CGPoint(x: 60,y: 105),"drag edge")
+        print("PASS  Mode switch, jump and drag")
+    }
+}

@@ -1,0 +1,159 @@
+import Foundation
+import CoreGraphics
+
+struct PetOptions: Codable, Equatable {
+    var mode = Mode.observe
+    var size = PetSize.medium
+    var clickThrough = false
+    var autoRelax = true
+    // No stored point means the pet is perched on the nest.
+    var center: CGPoint?
+}
+
+struct Preferences: Codable, Equatable {
+    static let key = "DeskNest.preferences.v1"
+    static let delayRange = 0.5...120.0
+    var delay = 5.5
+    var nestVisible = true
+    var selected: Pet?
+    var pets: [String: PetOptions] = [:]
+
+    static func load(from defaults: UserDefaults) -> Preferences? {
+        guard let data = defaults.data(forKey: key),
+              let prefs = try? JSONDecoder().decode(Self.self, from: data),
+              delayRange.contains(prefs.delay), prefs.selected != nil else { return nil }
+        return prefs
+    }
+    func save(to defaults: UserDefaults) {
+        guard selected != nil, let data = try? JSONEncoder().encode(self) else { return }
+        defaults.set(data, forKey: Self.key)
+    }
+}
+
+enum Home {
+    // NSScreen.screens.first is the main display. The nest never follows the cursor.
+    static func frame(on screen: CGRect) -> CGRect {
+        let size = CGSize(width: NestGeometry.canvas.width * 0.41, height: NestGeometry.canvas.height * 0.41)
+        return CGRect(x: screen.maxX - 88 - size.width / 2, y: screen.minY + 9,
+                      width: size.width, height: size.height).integral
+    }
+    static func perch(on screen: CGRect, size: CGSize) -> CGPoint {
+        let foot = NestGeometry.seat.applying(NestGeometry.transform(in: frame(on: screen)))
+        return Workspace.clamp(CGPoint(x:foot.x, y:foot.y + size.height * 0.45), size:size, in:screen)
+    }
+}
+
+// Exactly one active pet. Each pet keeps a separate snapshot while off the desktop.
+final class Nest {
+    private(set) var screens: [CGRect]
+    private var storage: Preferences
+    private(set) var model: Behavior?
+    private(set) var hidden = false
+    private(set) var atHome = true
+    private(set) var size = PetSize.medium
+    var clickThrough = false
+    var nestVisible: Bool {
+        get { storage.nestVisible }
+        set { storage.nestVisible = newValue }
+    }
+    var delay: Double { storage.delay }
+    var selected: Pet? { model?.pet }
+    var autoRelax: Bool { model?.autoRelaxDelay != nil }
+    var homeFrame: CGRect { Home.frame(on: screens[0]) }
+    var rate: Int {
+        guard let model, !hidden else { return 0 }
+        return model.activeMode == .relax ? 30 : 60
+    }
+    var preferences: Preferences {
+        var snapshot = storage
+        if let model {
+            snapshot.selected = model.pet
+            snapshot.pets[model.pet.id] = PetOptions(mode: model.mode, size: size, clickThrough: clickThrough,
+                autoRelax: autoRelax, center: atHome ? nil : model.center)
+        }
+        return snapshot
+    }
+
+    init(preferences: Preferences?, screens: [CGRect], now: Double) {
+        precondition(!screens.isEmpty)
+        self.screens = screens
+        storage = preferences ?? Preferences()
+        if let selected = storage.selected { select(selected, now: now) }
+    }
+    func select(_ pet: Pet, now: Double) {
+        if selected == pet { show(true, now: now); return }
+        storage = preferences
+        storage.selected = pet
+        let options = storage.pets[pet.id] ?? PetOptions()
+        hidden = false
+        size = options.size
+        clickThrough = options.clickThrough
+        var center = Home.perch(on: screens[0], size: size.dimensions)
+        atHome = true
+        if let saved = options.center, let screen = screens.first(where: { $0.contains(saved) }) {
+            center = Workspace.clamp(saved, size: size.dimensions, in: screen)
+            atHome = false
+        }
+        model = Behavior(pet: pet, mode: options.mode, center: center, size: size.dimensions,
+                         now: now, delay: options.autoRelax ? delay : nil)
+        if atHome { model?.stayUntilPointerMoves() }
+    }
+    func setMode(_ mode: Mode, now: Double) { model?.setMode(mode, now: now) }
+    func setAutoRelax(_ value: Bool, now: Double) { model?.setDelay(value ? delay : nil, now: now) }
+    func setDelay(_ seconds: Double, now: Double) {
+        guard Preferences.delayRange.contains(seconds) else { return }
+        storage.delay = seconds
+        if autoRelax { model?.setDelay(seconds, now: now) }
+    }
+    func changeScreens(_ frames: [CGRect], now: Double) {
+        guard !frames.isEmpty else { return }
+        screens = frames
+        guard let p = model?.center else { return }
+        if atHome || !screens.contains(where: { $0.contains(p) }) {
+            dock(now: now)
+        } else {
+            model?.place(at: p, size: size.dimensions, in: Workspace.nearest(p, in: frames), now: now)
+        }
+    }
+    func reset(now: Double) {
+        let pet = selected
+        storage = Preferences()
+        model = nil
+        if let pet { select(pet, now: now) }
+    }
+    func resize(_ newSize: PetSize, now: Double) {
+        guard let p = model?.center else { return }
+        let bottom = p.y - size.dimensions.height / 2
+        size = newSize
+        if atHome { dock(now: now); return }
+        let point = CGPoint(x: p.x, y: bottom + size.dimensions.height / 2)
+        model?.place(at: point, size: size.dimensions, in: Workspace.nearest(p, in: screens), now: now)
+    }
+    func show(_ visible: Bool, now: Double) {
+        guard let mode = model?.mode, visible == hidden else { return }
+        hidden = !visible
+        model?.setMode(mode, now: now)
+        if atHome { model?.stayUntilPointerMoves() }
+    }
+    func drag(to point: CGPoint, cursor: CGPoint, now: Double) {
+        atHome = false
+        model?.place(at: point, size: size.dimensions, in: Workspace.nearest(cursor, in: screens), now: now)
+    }
+    func jump(now: Double) { model?.jump(now: now) }
+    private func dock(now: Double) {
+        atHome = true
+        let center = Home.perch(on: screens[0], size: size.dimensions)
+        model?.place(at: center, size: size.dimensions, in: screens[0], now: now)
+        model?.stayUntilPointerMoves()
+    }
+    func returnToNest(now: Double) {
+        nestVisible = true
+        hidden = false
+        dock(now: now)
+    }
+    func tick(now: Double, cursor: CGPoint) {
+        guard !hidden, let previous = model?.center else { return }
+        model?.tick(now: now, cursor: cursor, screens: screens)
+        if model?.center != previous { atHome = false }
+    }
+}

@@ -1,0 +1,356 @@
+import Foundation
+import CoreGraphics
+
+enum Mode: String, Codable, CaseIterable {
+    case observe = "Observe", follow = "Follow", relax = "Relax"
+
+    var hint: String {
+        switch self {
+        case .observe: return "Stay put and watch the pointer"
+        case .follow: return "Take little runs and hops toward it"
+        case .relax: return "Blink and look around independently"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .observe: return "eye"
+        case .follow: return "cursorarrow.motionlines"
+        case .relax: return "leaf"
+        }
+    }
+}
+
+enum PetSize: String, Codable, CaseIterable {
+    case small = "Small", medium = "Medium", large = "Large"
+    var dimensions: CGSize {
+        let unit: CGFloat
+        switch self {
+        case .small: unit = 7
+        case .medium: unit = 10
+        case .large: unit = 14
+        }
+        return CGSize(width: unit * 12, height: unit * 13)
+    }
+}
+
+struct Cell: Equatable, Hashable {
+    let row: Int, col: Int
+    init(_ row: Int, _ col: Int) { self.row = row; self.col = col }
+    static let neutral = Cell(0, 6)
+    static let counts = [7, 8, 8, 4, 5, 8, 6, 6, 6, 8, 8]
+    static func gaze(_ heading: Int) -> Cell {
+        let i = (heading % 16 + 16) % 16
+        return Cell(9 + i / 8, i % 8)
+    }
+}
+
+extension CGPoint {
+    func distance(to p: CGPoint) -> CGFloat { hypot(x - p.x, y - p.y) }
+    func toward(_ p: CGPoint, by f: CGFloat) -> CGPoint {
+        CGPoint(x: x + (p.x - x) * f, y: y + (p.y - y) * f)
+    }
+}
+
+enum Workspace {
+    // AppKit screen coordinates are in points and grow upward.
+    static func nearest(_ p: CGPoint, in screens: [CGRect]) -> CGRect {
+        precondition(!screens.isEmpty)
+        if let screen = screens.first(where: { $0.contains(p) }) { return screen }
+        return screens.min {
+            clamp(p, size: .zero, in: $0).distance(to: p) < clamp(p, size: .zero, in: $1).distance(to: p)
+        }!
+    }
+    static func clamp(_ p: CGPoint, size: CGSize, in screen: CGRect) -> CGPoint {
+        let dx = min(screen.width / 2, size.width / 2)
+        let dy = min(screen.height / 2, size.height / 2)
+        return CGPoint(x: min(max(p.x, screen.minX + dx), screen.maxX - dx),
+                       y: min(max(p.y, screen.minY + dy), screen.maxY - dy))
+    }
+    static func rest(in screen: CGRect, size: CGSize) -> CGPoint {
+        clamp(CGPoint(x: screen.maxX - size.width * 0.85,
+                      y: screen.minY + size.height * 0.5 + 22), size: size, in: screen)
+    }
+}
+
+// Use the existing front-facing blink frames only between head movements.
+// Pick the timing once per gesture so a different frame rate cannot change it.
+private struct RelaxMotion {
+    // Allow repeatable sequences in motion tests without changing app randomness.
+    private struct Source: RandomNumberGenerator {
+        var generator: any RandomNumberGenerator
+        mutating func next() -> UInt64 { generator.next() }
+    }
+    private var random: Source
+    private var blinkAt = 0.0
+    private var glanceAt = 0.0
+    private var tiltAt = 0.0
+    private var readyAt = 0.0
+    private var lastTick = 0.0
+    private var poses: [(cell: Cell, until: Double)] = []
+    private var resting = Cell.neutral
+
+    private let profile: MotionProfile
+    init(profile: MotionProfile, random: any RandomNumberGenerator) {
+        self.profile = profile
+        self.random = Source(generator: random)
+    }
+
+    mutating func reset(at now: Double) {
+        poses.removeAll(keepingCapacity: true)
+        resting = .neutral
+        lastTick = now
+        readyAt = now
+        blinkAt = now + Double.random(in: 1.1...2.3, using: &random)
+        glanceAt = now + Double.random(in: 2.8...5.2, using: &random)
+        tiltAt = now + Double.random(in: 7...15, using: &random)
+    }
+
+    private mutating func hold(_ cell: Cell, for duration: Double) {
+        readyAt += duration
+        poses.append((cell, readyAt))
+    }
+
+    private mutating func blink() {
+        hold(Cell(0, 1), for: 0.07)
+        hold(Cell(0, 2), for: Double.random(in: 0.08...0.14, using: &random))
+        hold(Cell(0, 3), for: 0.08)
+        if Int.random(in: 0..<6, using: &random) == 0 {
+            // Fully reopen before a shorter second blink.
+            hold(Cell(0, 4), for: Double.random(in: 0.14...0.24, using: &random))
+            hold(Cell(0, 1), for: 0.06)
+            hold(Cell(0, 2), for: 0.08)
+            hold(Cell(0, 3), for: 0.07)
+        }
+        hold(Cell(0, 4), for: 0.45)
+        resting = Cell(0, 5)
+    }
+
+    private mutating func glance() {
+        let side = Bool.random(using: &random) ? 1 : -1
+        let heading = side * Int.random(in: 2...6, using: &random)
+        hold(profile.enter(side), for: 0.15)
+        hold(.gaze(heading + side), for: 0.18)
+        hold(.gaze(heading), for: Double.random(in: 0.55...1.65, using: &random))
+        hold(.gaze(heading - side), for: 0.21)
+        hold(profile.exit, for: 0.16)
+        resting = .neutral
+    }
+
+    private mutating func tilt() {
+        let peak = profile.tilts.randomElement(using: &random)!
+        hold(profile.lead, for: profile.leadTime)
+        hold(peak, for: Double.random(in: profile.pause, using: &random))
+        hold(profile.trail, for: profile.trailTime)
+        resting = .neutral
+    }
+
+    mutating func frame(at now: Double) -> Cell {
+        // Start quietly after a long pause instead of playing missed gestures.
+        if now - lastTick > 2 { reset(at: now) }
+        lastTick = now
+        if let pose = poses.first(where: { now < $0.until }) { return pose.cell }
+        let due = min(blinkAt, glanceAt, tiltAt)
+        guard now >= readyAt, now >= due else { return resting }
+
+        // Let the oldest pending gesture go first. Never interrupt one in progress.
+        poses.removeAll(keepingCapacity: true)
+        readyAt = now
+        if due == blinkAt {
+            blinkAt = now + Double.random(in: 2.7...6.4, using: &random)
+            blink()
+        } else if due == glanceAt {
+            glanceAt = now + Double.random(in: 5.5...10, using: &random)
+            glance()
+        } else {
+            tiltAt = now + Double.random(in: 12...24, using: &random)
+            tilt()
+        }
+        readyAt += Double.random(in: 0.35...0.70, using: &random)
+        return poses[0].cell
+    }
+}
+
+struct Behavior {
+    let pet: Pet
+    private(set) var autoRelaxDelay: Double?
+    // Keep the user's choice for the menu and preferences during temporary Relax.
+    private(set) var mode: Mode
+    private var autoRelaxing = false
+    var activeMode: Mode { autoRelaxing ? .relax : mode }
+    private(set) var center: CGPoint
+    private(set) var size: CGSize
+    private(set) var cell: Cell = .neutral
+    private var pointer: CGPoint?
+    private var parked = false
+    // Returning home in Follow should not immediately chase the menu click.
+    mutating func stayUntilPointerMoves() { parked = true }
+    private var heading: Int?
+    private var lastPointerMove: Double = 0
+    private var jumpStart: Double?
+    private var nextStep: Double = 0
+    private var relaxed: RelaxMotion
+    private var remoteScreen: (rect: CGRect, since: Double)?
+    private var trip: Trip?
+    var isTraveling: Bool { trip != nil }
+    var isJumping: Bool { jumpStart != nil }
+    var isLooking: Bool { cell.row == 9 || cell.row == 10 }
+
+    private struct Trip {
+        let from: CGPoint, to: CGPoint
+        let start: Double, duration: Double
+        let hop: Bool
+    }
+
+    init(pet: Pet, mode: Mode, center: CGPoint, size: CGSize, now: Double,
+         delay: Double? = 5.5, random: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
+        self.pet = pet
+        self.autoRelaxDelay = delay
+        self.relaxed = RelaxMotion(profile: pet.motion, random: random)
+        self.mode = mode
+        self.center = center
+        self.size = size
+        reset(now)
+    }
+
+    private mutating func reset(_ now: Double) {
+        trip = nil
+        jumpStart = nil
+        heading = nil
+        pointer = nil
+        parked = false
+        if mode == .relax { relaxed.reset(at: now) }
+        remoteScreen = nil
+        lastPointerMove = now
+        autoRelaxing = false
+        nextStep = now + 0.7
+        cell = .neutral
+    }
+    mutating func setDelay(_ delay: Double?, now: Double) {
+        guard autoRelaxDelay != delay else { return }
+        autoRelaxDelay = delay
+        if mode != .relax {
+            lastPointerMove = now
+            autoRelaxing = false
+            heading = nil
+        }
+    }
+    mutating func setMode(_ new: Mode, now: Double) {
+        mode = new
+        reset(now)
+    }
+    mutating func place(at p: CGPoint, size: CGSize, in screen: CGRect, now: Double) {
+        self.size = size
+        center = Workspace.clamp(p, size: size, in: screen)
+        reset(now)
+    }
+    mutating func jump(now: Double) {
+        reset(now)
+        jumpStart = now
+        nextStep = now + 1.15
+        cell = Cell(4, 0)
+    }
+
+    // Zero is straight up. 16 sectors clockwise, with a small overlap to
+    // prevent flicker when the pointer is near the border between two poses.
+    static func bearing(from origin: CGPoint, to p: CGPoint, previous: Int? = nil) -> Int? {
+        let dx = p.x - origin.x, dy = p.y - origin.y
+        if hypot(dx, dy) < 6 { return nil }
+        let raw = atan2(dx, dy) * 8 / .pi
+        if let previous = previous {
+            let separation = abs((raw - CGFloat(previous)).remainder(dividingBy: 16))
+            if separation < 0.61 { return previous }
+        }
+        return (Int(raw.rounded()) + 16) % 16
+    }
+
+    private mutating func advance(_ now: Double, toward cursor: CGPoint, in screens: [CGRect]) -> Cell? {
+        let home = Workspace.nearest(center, in: screens)
+        let target = Workspace.nearest(cursor, in: screens)
+        // A quick visit to a neighboring display shouldn't pull the pet away.
+        if home != target {
+            trip = nil
+            if remoteScreen?.rect != target { remoteScreen = (target, now) }
+            if let pending = remoteScreen, now - pending.since >= 1.0, now >= nextStep {
+                let entry = Workspace.clamp(center, size: size, in: target)
+                center = entry.distance(to: cursor) > size.width ? entry : Workspace.rest(in: target, size: size)
+                remoteScreen = nil
+                nextStep = now + 0.45
+            }
+            return nil
+        }
+        remoteScreen = nil
+        let buffer = max(85, size.width * 0.95)
+        if let t = trip {
+            let fraction = min(1, max(0, (now - t.start) / t.duration))
+            let approach = t.from.toward(t.to, by: fraction * fraction * (3 - 2 * fraction))
+            // Stop early if the pointer doubles back into the flight path.
+            let before = center.distance(to: cursor)
+            if before <= buffer * 0.89 || approach.distance(to: cursor) > before + 1.0 {
+                trip = nil
+                nextStep = now + 0.45
+                return nil
+            }
+            center = approach
+            if fraction >= 1 {
+                trip = nil
+                nextStep = now + 0.38
+                return nil
+            }
+            if t.hop { return Cell(4, min(4, Int(fraction * 5))) }
+            return Cell(t.to.x > t.from.x ? 1 : 2, Int((now - t.start) / 0.105) % 8)
+        }
+        guard now >= nextStep else { return nil }
+        let distance = center.distance(to: cursor)
+        guard distance > buffer + max(42, size.width * 0.46) else { return nil }
+        let wanted = cursor.toward(center, by: buffer / distance)
+        let goal = Workspace.clamp(wanted, size: size, in: home)
+        let gap = center.distance(to: goal)
+        guard gap > 24 else { return nil }
+        let hop = gap < size.width * 1.4 || abs(goal.x - center.x) < gap * 0.45
+        let length = min(gap, hop ? 205 : 390)
+        let destination = center.toward(goal, by: length / gap)
+        let duration = hop ? 0.64 : max(0.62, length / 390)
+        trip = Trip(from: center, to: destination, start: now, duration: duration, hop: hop)
+        return hop ? Cell(4, 0) : Cell(goal.x > center.x ? 1 : 2, 0)
+    }
+
+    mutating func tick(now: Double, cursor: CGPoint, screens: [CGRect]) {
+        guard !screens.isEmpty else { return }
+        if let start = jumpStart {
+            let elapsed = max(0, now - start)
+            if elapsed < 0.84 {
+                cell = Cell(4, min(4, Int(elapsed / 0.14)))
+                return
+            }
+            jumpStart = nil
+        }
+        if mode != .relax {
+            if pointer != cursor {
+                if pointer != nil { parked = false }
+                pointer = cursor
+                lastPointerMove = now
+                autoRelaxing = false
+            } else if let delay = autoRelaxDelay, !autoRelaxing, now - lastPointerMove >= delay {
+                // The bird's own movement must not extend the pointer's idle time.
+                autoRelaxing = true
+                trip = nil
+                remoteScreen = nil
+                heading = nil
+                nextStep = now
+                relaxed.reset(at: now)
+            }
+        }
+        if activeMode == .relax {
+            cell = relaxed.frame(at: now)
+            return
+        }
+        if mode == .follow, !parked, let moving = advance(now, toward: cursor, in: screens) {
+            heading = nil
+            cell = moving
+            return
+        }
+        let eyes = CGPoint(x: center.x, y: center.y + size.height * (pet.eyeOffset / 208))
+        heading = Self.bearing(from: eyes, to: cursor, previous: heading)
+        cell = heading.map(Cell.gaze) ?? .neutral
+    }
+}

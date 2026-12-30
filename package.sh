@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+app="$PWD/build/DeskNest.app"
+version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+cmp Info.plist "$app/Contents/Info.plist"
+codesign --verify --strict --deep --all-architectures "$app"
+for arch in x86_64 arm64; do
+    xcrun lipo -verify_arch "$arch" "$app/Contents/MacOS/DeskNest"
+done
+mkdir -p dist
+stage="$(mktemp -d "$PWD/build/package.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/DeskNest for Mac" "$stage/DeskNest"
+ditto --noextattr --norsrc "$app" "$stage/DeskNest for Mac/DeskNest.app"
+cp README.txt "$stage/DeskNest for Mac/Read Me.txt"
+cp -R .gitignore README.txt DEVELOPMENT.md Info.plist build.sh test.sh preview.sh package.sh Sources Tests Tools Resources "$stage/DeskNest/"
+find "$stage/DeskNest" -name .DS_Store -type f -delete
+for kind in Mac Swift-source; do
+    folder=DeskNest
+    if [[ "$kind" = Mac ]]; then folder="DeskNest for Mac"; fi
+    name="DeskNest-$kind-$version.zip"
+    ditto -c -k --norsrc --noextattr --keepParent "$stage/$folder" "$stage/$name"
+    unzip -tq "$stage/$name"
+    ditto -x -k "$stage/$name" "$stage/unpacked"
+    diff -qr "$stage/$folder" "$stage/unpacked/$folder"
+done
+copy="$stage/unpacked/DeskNest for Mac/DeskNest.app"
+codesign --verify --strict --deep --all-architectures "$copy"
+"$copy/Contents/MacOS/DeskNest" --check-bundle
+test -x "$stage/unpacked/DeskNest/build.sh"
+cp "$stage"/DeskNest-*-"$version".zip dist/
+cp "$app/Contents/Resources/Home.png" dist/DeskNest-Nest.png
