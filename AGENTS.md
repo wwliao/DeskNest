@@ -11,7 +11,8 @@ Read the matching skills before editing. Reproduce reported defects in the exact
 - [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, travel, gestures and Auto Relax timing.
 - [Session state](.agents/skills/desknest-session/SKILL.md) for switching pets, saving preferences, restoring positions and returning to the nest.
 - [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, language, pointer interaction and Login Items.
-- [New sprite sheets](.agents/skills/desknest-import-pet/SKILL.md) for adding a character from `spritesheet-extended.png` during development.
+- [Create a pet](.agents/skills/desknest-create-pet/SKILL.md) for designing a new character from a brief or reference image and reviewing its size and motion.
+- [Import a pet](.agents/skills/desknest-import-pet/SKILL.md) for adding a character from an existing `spritesheet-extended.png`.
 - [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for pet registration, size jumps, blur, changed expressions and menu bar portraits.
 - [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for floating feet, nest layers and Finder list or icon view defects.
 - [Verification](.agents/skills/desknest-verify/SKILL.md) for every implementation change, preview or release.
