@@ -85,7 +85,7 @@ macOS 13 or later on a Mac with Apple silicon or an Intel processor.
 DeskNest is signed locally and has not been notarized by Apple.
 If macOS blocks the first launch, see the [installation guide](docs/Installation.txt)
 for help interpreting the alert and deciding whether to use **Open Anyway**.
-The Mac ZIP includes the same guide as `Read Me.txt` in English and Traditional Chinese.
+The Mac ZIP includes the same guide as `README.txt` in English and Traditional Chinese.
 
 ### Upgrading from 1.0.0
 

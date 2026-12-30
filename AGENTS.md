@@ -31,7 +31,7 @@ Repeat the original steps on the corrected version. Add a regression test for me
 
 Keep [README.md](README.md) in English. Update the overview when features, requirements or build steps change. For changes to the images or actions it shows, follow the [README preview workflow](DEVELOPMENT.md#readme-previews).
 
-Update both English and Traditional Chinese in the [installation guide](docs/Installation.txt) when setup or user-visible behavior changes. The Mac ZIP ships this file as `Read Me.txt`. Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
+Update both English and Traditional Chinese in the [installation guide](docs/Installation.txt) when setup or user-visible behavior changes. The Mac ZIP ships this file as `README.txt`. Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
 
 For changes confined to developer documentation, skills and their helpers, check links, validate each changed skill's name and description, and run any changed helper on valid and invalid inputs. Skip the app build.
 

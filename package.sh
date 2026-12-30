@@ -13,7 +13,7 @@ stage="$(mktemp -d "$PWD/build/package.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/DeskNest for Mac" "$stage/DeskNest"
 ditto --noextattr --norsrc "$app" "$stage/DeskNest for Mac/DeskNest.app"
-cp docs/Installation.txt "$stage/DeskNest for Mac/Read Me.txt"
+cp docs/Installation.txt "$stage/DeskNest for Mac/README.txt"
 cp -R "$app/Contents/Resources/Licenses" "$stage/DeskNest for Mac/"
 cp -R .gitignore AGENTS.md LICENSE LICENSE-ARTWORK.txt README.md DEVELOPMENT.md docs Info.plist \
     build.sh test.sh preview.sh package.sh Sources Tests Tools Resources "$stage/DeskNest/"
@@ -39,7 +39,7 @@ for licenses in "$copy/Contents/Resources/Licenses" "$stage/unpacked/DeskNest fo
 done
 cmp LICENSE "$stage/unpacked/DeskNest/LICENSE"
 cmp LICENSE-ARTWORK.txt "$stage/unpacked/DeskNest/LICENSE-ARTWORK.txt"
-cmp docs/Installation.txt "$stage/unpacked/DeskNest for Mac/Read Me.txt"
+cmp docs/Installation.txt "$stage/unpacked/DeskNest for Mac/README.txt"
 cmp docs/Installation.txt "$stage/unpacked/DeskNest/docs/Installation.txt"
 cmp README.md "$stage/unpacked/DeskNest/README.md"
 cmp AGENTS.md "$stage/unpacked/DeskNest/AGENTS.md"
