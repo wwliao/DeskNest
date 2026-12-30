@@ -210,13 +210,19 @@ struct Behavior {
     private var remoteScreen: (rect: CGRect, since: Double)?
     private var trip: Trip?
     var isTraveling: Bool { trip != nil }
+    var isReturning: Bool { trip?.kind == .home }
     var isJumping: Bool { jumpStart != nil }
     var isLooking: Bool { cell.row == 9 || cell.row == 10 }
 
     private struct Trip {
+        enum Kind { case run, hop, home }
         let from: CGPoint, to: CGPoint
         let start: Double, duration: Double
-        let hop: Bool
+        let kind: Kind
+
+        func runFrame(at now: Double) -> Cell {
+            Cell(to.x >= from.x ? 1 : 2, Int(max(0, now - start) / 0.105) % 8)
+        }
     }
 
     init(pet: Pet, mode: Mode, center: CGPoint, size: CGSize, now: Double,
@@ -254,7 +260,7 @@ struct Behavior {
     }
     mutating func setMode(_ new: Mode, now: Double) {
         mode = new
-        reset(now)
+        if !isReturning { reset(now) }
     }
     mutating func place(at p: CGPoint, size: CGSize, in screen: CGRect, now: Double) {
         self.size = size
@@ -266,6 +272,48 @@ struct Behavior {
         jumpStart = now
         nextStep = now + 1.15
         cell = Cell(4, 0)
+    }
+
+    // A return has a fixed destination. Only Follow stops short of its target.
+    private static let landingTime = 0.36
+    mutating func runHome(to perch: CGPoint, now: Double) {
+        reset(now)
+        // Aim for 500 points per second. Allow a few strides even on a short return.
+        let travelTime = center.distance(to: perch) / 500
+        let duration = min(3.5, max(0.68, travelTime + Self.landingTime / 2))
+        let run = Trip(from: center, to: perch, start: now, duration: duration, kind: .home)
+        trip = run
+        cell = run.runFrame(at: now)
+    }
+
+    private mutating func advanceHome(_ run: Trip, now: Double, cursor: CGPoint, screens: [CGRect]) {
+        let elapsed = max(0, now - run.start)
+        let remaining = run.duration - elapsed
+        guard remaining > 0 else {
+            center = run.to
+            reset(now)
+            // Park on the landing cursor, without the usual delay before a Follow step.
+            pointer = cursor
+            nextStep = now
+            stayUntilPointerMoves()
+            return
+        }
+
+        // Run at a steady pace, then slow to a stop over the three airborne poses.
+        // The sprites already include the vertical motion of the hop.
+        let landing = Self.landingTime
+        let travelTime = run.duration - landing / 2
+        let progress: Double
+        if remaining > landing {
+            progress = elapsed / travelTime
+            cell = run.runFrame(at: now)
+        } else {
+            let phase = 1 - remaining / landing
+            progress = 1 - remaining * remaining / (2 * landing * travelTime)
+            cell = Cell(4, 1 + min(2, Int(phase * 3)))
+        }
+        let point = run.from.toward(run.to, by: progress)
+        center = Workspace.clamp(point, size: size, in: Workspace.nearest(point, in: screens))
     }
 
     // Zero is straight up. 16 sectors clockwise, with a small overlap to
@@ -314,8 +362,8 @@ struct Behavior {
                 nextStep = now + 0.38
                 return nil
             }
-            if t.hop { return Cell(4, min(4, Int(fraction * 5))) }
-            return Cell(t.to.x > t.from.x ? 1 : 2, Int((now - t.start) / 0.105) % 8)
+            if t.kind == .hop { return Cell(4, min(4, Int(fraction * 5))) }
+            return t.runFrame(at: now)
         }
         guard now >= nextStep else { return nil }
         let distance = center.distance(to: cursor)
@@ -328,12 +376,17 @@ struct Behavior {
         let length = min(gap, hop ? 205 : 390)
         let destination = center.toward(goal, by: length / gap)
         let duration = hop ? 0.64 : max(0.62, length / 390)
-        trip = Trip(from: center, to: destination, start: now, duration: duration, hop: hop)
-        return hop ? Cell(4, 0) : Cell(goal.x > center.x ? 1 : 2, 0)
+        let step = Trip(from: center, to: destination, start: now, duration: duration, kind: hop ? .hop : .run)
+        trip = step
+        return hop ? Cell(4, 0) : step.runFrame(at: now)
     }
 
     mutating func tick(now: Double, cursor: CGPoint, screens: [CGRect]) {
         guard !screens.isEmpty else { return }
+        if let trip, trip.kind == .home {
+            advanceHome(trip, now: now, cursor: cursor, screens: screens)
+            return
+        }
         if let start = jumpStart {
             let elapsed = max(0, now - start)
             if elapsed < 0.84 {

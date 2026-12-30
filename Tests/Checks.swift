@@ -130,6 +130,50 @@ struct Checks {
         print("PASS  Automatic Relax, same-tick wake, repeated idle periods and manual override")
     }
 
+    private static func checkReturn(_ pet: Pet, screen: CGRect) {
+        for size in PetSize.allCases {
+            let perch = Home.perch(on: screen, size: size.dimensions)
+            for mode in Mode.allCases {
+                let origin = CGPoint(x: 280, y: 550)
+                var bird = Behavior(pet: pet, mode: mode, center: origin, size: size.dimensions,
+                                    now: 0, delay: 0.5, random: TestRandom())
+                bird.tick(now: 0, cursor: origin, screens: [screen])
+                bird.tick(now: 1, cursor: origin, screens: [screen])
+                bird.runHome(to: perch, now: 1)
+                var strides = Set<Int>(), landing = Set<Int>()
+                var previous = origin
+                var cursor = origin
+                for frame in 1...240 {
+                    let now = 1 + Double(frame) / 60
+                    // Wait past the shortest idle delay, then move against the direction of travel.
+                    if frame > 60 { cursor.x -= 1 }
+                    bird.tick(now: now, cursor: cursor, screens: [screen])
+                    check(bird.mode == mode, "return preserves the selected mode")
+                    check(bird.center.distance(to: previous) < 10, "no position jump during return")
+                    check(bird.center.distance(to: perch) < previous.distance(to: perch), "approach the perch")
+                    previous = bird.center
+                    if !bird.isTraveling {
+                        check(bird.center == perch && bird.cell == .neutral, "land exactly on the perch")
+                        bird.tick(now: now + 0.1, cursor: cursor, screens: [screen])
+                        check(bird.center == perch && !bird.isTraveling && bird.activeMode == mode,
+                              "ignore pointer movements made before landing")
+                        if mode == .follow {
+                            cursor.x += 1
+                            bird.tick(now: now + 0.15, cursor: cursor, screens: [screen])
+                            check(bird.isTraveling && !bird.isReturning, "Follow responds to the first move after landing")
+                        }
+                        break
+                    }
+                    if bird.cell.row == 1 && landing.isEmpty { strides.insert(bird.cell.col) }
+                    else if bird.cell.row == 4 { landing.insert(bird.cell.col) }
+                    else { check(false, "only run and landing frames during return") }
+                }
+                check(!bird.isReturning && strides.count == 8 && landing == [1, 2, 3], "run and hop into the nest")
+            }
+        }
+        print("PASS  Return to Nest in every size and mode")
+    }
+
     static func main() {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
         for kind in Pet.allCases { run(kind, root: root) }
@@ -263,6 +307,7 @@ struct Checks {
             check(rows.contains([2,1,4,4,2][index]), "appropriate movement")
         }
         print("PASS  Follow in four directions, rest distance and multi-display handoff")
+        checkReturn(kind, screen: box)
         checkAutoRelax(kind: kind, center: center, size: size, screens: screens)
         checkRelax(kind: kind, book: book, center: center, size: size, screens: screens)
         var actor = Behavior(pet: kind, mode: .follow, center: center, size: size, now: 0)

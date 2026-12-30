@@ -23,4 +23,10 @@ A missing `center` means the bird is perched. Recompute `Home.perch` on resize o
 
 ## Change visibility
 
-Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. Both should reappear at home. In Follow, feed a stationary cursor into the model before moving it. The bird should wait for that movement before departing.
+Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. The bird and nest should reappear at their original positions.
+
+## Return to Nest
+
+Start away from the nest in each mode. Check that the bird runs from its current position, hops over the rim and lands on the perch. Move the pointer during the run, then hold it still. In Follow, only movement after landing should draw the bird away. Dragging during the run should cancel it.
+
+Switch pets or quit during a return. The bird should be perched when restored. Keep first launch, reset and recovery from a disconnected display immediate.

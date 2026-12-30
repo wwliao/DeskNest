@@ -43,9 +43,9 @@ Both birds share three modes. Choose one from the menu bar.
 With **Auto Relax** on, your bird takes a break when the pointer stops moving.
 Move it again to resume Observe or Follow. You can adjust the delay in Settings.
 
-Click the bird to make it jump, drag it to a new spot, or choose **Return to Nest**
-to bring it back to the lower right of the main display. You can hide the nest
-without moving the bird.
+Click the bird to make it jump or drag it to a new spot. Choose **Return to Nest**
+to watch it run back and hop into the nest at the lower right of the main
+display. You can hide the nest without moving the bird.
 
 ## Requirements
 

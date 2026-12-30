@@ -46,8 +46,11 @@ Interacting with your pet
 
 Click the menu bar portrait or right-click the bird for controls. Click the
 bird to jump or drag to move. Clicks pass through the nest. Uncheck Show Nest
-to hide it without moving the bird. Return to Nest shows both again. In Follow,
-the bird waits for the next pointer movement before leaving the nest.
+to hide it without moving the bird.
+
+Choose Return to Nest to watch your bird run back and hop into the nest.
+This also shows the bird and nest if hidden. In Follow, the bird stays in
+the nest until you move the pointer after it lands.
 
 Observe    Stay put and turn toward the pointer in 16 directions. Default.
 Follow     Run or hop toward the pointer. Pause on another display for about
@@ -126,7 +129,9 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 點一下鳥，牠會跳一下。拖曳鳥可以移動位置。小窩固定在主螢幕右下角，
 點擊會穿透小窩。取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
-「回巢」會讓鳥和窩一起出現。若使用跟隨模式，下一次移動游標才會離巢。
+
+點選「回巢」，鳥就會跑回來，輕輕跳進小窩。若鳥或小窩已隱藏，也會重新顯示。
+在跟隨模式下，鳥會留在窩裡，直到你在牠落地後再次移動游標。
 
 觀察    站在原地轉頭看游標，有 16 個方向。這是預設模式。
 跟隨    跑步或跳躍靠近游標。在其他螢幕停留約一秒，牠也會跟過去。

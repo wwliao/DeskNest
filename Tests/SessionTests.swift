@@ -1,10 +1,62 @@
 import Foundation
 
 extension Checks {
+    private static func checkReturnControls(_ screen: CGRect, external: CGRect) {
+        let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
+        nest.select(.yaya, now: 0)
+        nest.returnToNest(now: 0)
+        check(nest.atHome && !nest.model!.isTraveling, "no extra run when already perched")
+        let start = CGPoint(x: 260, y: 450)
+        nest.drag(to: start, cursor: start, now: 1)
+        nest.show(false, now: 1)
+        nest.nestVisible = false
+        nest.returnToNest(now: 2)
+        check(nest.nestVisible && !nest.hidden && nest.model!.center == start, "reveal both before running")
+        nest.tick(now: 2.3, cursor: start)
+        let midway = nest.model!.center
+        nest.returnToNest(now: 2.3)
+        check(nest.model!.center == midway && !nest.atHome, "repeat return without moving the bird")
+        let restored = Nest(preferences: nest.preferences, screens: [screen], now: 3)
+        check(restored.atHome && restored.selected == .yaya, "restore at the destination after quitting mid-run")
+        nest.resize(.large, now: 3)
+        nest.setMode(.relax, now: 3)
+        check(nest.model!.isReturning && nest.rate == 60, "continue after resize and mode change")
+        nest.tick(now: 7, cursor: start)
+        check(nest.atHome && nest.rate == 30 && nest.model!.center == Home.perch(on: screen, size: nest.size.dimensions),
+              "land at the new size and resume Relax")
+
+        nest.drag(to: start, cursor: start, now: 8)
+        nest.returnToNest(now: 8)
+        nest.changeScreens([external, screen], now: 8.1)
+        nest.tick(now: 8.3, cursor: start)
+        check(nest.model!.cell.row == 2 && nest.model!.center.x < start.x, "run left toward the new main display")
+        nest.tick(now: 12, cursor: start)
+        check(nest.atHome && nest.model!.center == Home.perch(on: external, size: nest.size.dimensions),
+              "land on the new main display")
+        nest.drag(to: start, cursor: start, now: 13)
+        nest.returnToNest(now: 13)
+        nest.tick(now: 13.1, cursor: start)
+        nest.drag(to: start, cursor: start, now: 13.2)
+        nest.tick(now: 18, cursor: start)
+        check(!nest.atHome && !nest.model!.isTraveling && nest.model!.center == start, "drag cancels return")
+
+        nest.returnToNest(now: 19)
+        nest.show(false, now: 19.1)
+        nest.show(true, now: 20)
+        check(nest.atHome && !nest.model!.isTraveling, "finish a hidden return at the perch")
+        nest.drag(to: start, cursor: start, now: 21)
+        nest.returnToNest(now: 21)
+        nest.select(.sanko, now: 21.1)
+        nest.select(.yaya, now: 21.2)
+        check(nest.atHome && nest.model!.mode == .relax && nest.size == .large,
+              "switching during a return restores the bird at home with its own settings")
+    }
+
     static func checkNest() {
         let screen = CGRect(x: 0, y: 80, width: 1512, height: 865)
         let external = CGRect(x: -1680, y: -130, width: 1680, height: 982)
         let screens = [screen, external]
+        checkReturnControls(screen, external: external)
         let n = Nest(preferences: nil, screens: screens, now: 0)
         check(n.selected == nil && n.rate == 0, "chooser precedes first pet")
         n.select(.sanko, now: 1)
@@ -44,9 +96,23 @@ extension Checks {
         let restored = Nest(preferences: copy, screens: screens, now: 10)
         check(restored.preferences == n.preferences && !restored.nestVisible, "relaunch with nest hidden")
         restored.returnToNest(now: 11)
-        check(restored.nestVisible && restored.atHome && restored.model?.center == p, "return reveals nest")
+        check(restored.nestVisible && !restored.atHome && restored.model?.center == pt,
+              "return reveals the nest and starts at the bird's current position")
         let cursor = CGPoint(x: 60, y: 800)
-        for i in 0...720 {
+        var ranOnMain = false, ranOnExternal = false
+        for i in 1...300 {
+            restored.tick(now: 11 + Double(i)/60, cursor: cursor)
+            let bird = restored.model!
+            let display = Workspace.nearest(bird.center, in: screens)
+            check(Workspace.clamp(bird.center, size: bird.size, in: display) == bird.center,
+                  "return stays visible between displays")
+            if bird.cell.row == 1 {
+                if display == screen { ranOnMain = true } else { ranOnExternal = true }
+            }
+        }
+        check(ranOnMain && ranOnExternal && restored.atHome && restored.model?.center == p,
+              "run from the external display to the main perch")
+        for i in 301...720 {
             restored.tick(now: 11 + Double(i)/60, cursor: cursor)
             check(restored.model?.center == p && restored.model?.activeMode == .follow, "park until cursor moves")
         }

@@ -60,16 +60,18 @@ final class Nest {
     var selected: Pet? { model?.pet }
     var autoRelax: Bool { model?.autoRelaxDelay != nil }
     var homeFrame: CGRect { Home.frame(on: screens[0]) }
+    private var perch: CGPoint { Home.perch(on: screens[0], size: size.dimensions) }
     var rate: Int {
         guard let model, !hidden else { return 0 }
-        return model.activeMode == .relax ? 30 : 60
+        return model.activeMode == .relax && !model.isReturning ? 30 : 60
     }
     var preferences: Preferences {
         var snapshot = storage
         if let model {
             snapshot.selected = model.pet
+            // Remember the perch even if the user quits or switches pets mid-run.
             snapshot.pets[model.pet.id] = PetOptions(mode: model.mode, size: size, clickThrough: clickThrough,
-                autoRelax: autoRelax, center: atHome ? nil : model.center)
+                autoRelax: autoRelax, center: atHome || model.isReturning ? nil : model.center)
         }
         return snapshot
     }
@@ -88,7 +90,7 @@ final class Nest {
         hidden = false
         size = options.size
         clickThrough = options.clickThrough
-        var center = Home.perch(on: screens[0], size: size.dimensions)
+        var center = perch
         atHome = true
         if let saved = options.center, let screen = screens.first(where: { $0.contains(saved) }) {
             center = Workspace.clamp(saved, size: size.dimensions, in: screen)
@@ -112,7 +114,7 @@ final class Nest {
         if atHome || !screens.contains(where: { $0.contains(p) }) {
             dock(now: now)
         } else {
-            model?.place(at: p, size: size.dimensions, in: Workspace.nearest(p, in: frames), now: now)
+            reposition(at: p, in: Workspace.nearest(p, in: frames), now: now)
         }
     }
     func reset(now: Double) {
@@ -127,11 +129,17 @@ final class Nest {
         size = newSize
         if atHome { dock(now: now); return }
         let point = CGPoint(x: p.x, y: bottom + size.dimensions.height / 2)
-        model?.place(at: point, size: size.dimensions, in: Workspace.nearest(p, in: screens), now: now)
+        reposition(at: point, in: Workspace.nearest(p, in: screens), now: now)
+    }
+    private func reposition(at point: CGPoint, in screen: CGRect, now: Double) {
+        let returning = model?.isReturning == true
+        model?.place(at: point, size: size.dimensions, in: screen, now: now)
+        if returning { runHome(now: now) }
     }
     func show(_ visible: Bool, now: Double) {
         guard let mode = model?.mode, visible == hidden else { return }
         hidden = !visible
+        if hidden && model?.isReturning == true { dock(now: now); return }
         model?.setMode(mode, now: now)
         if atHome { model?.stayUntilPointerMoves() }
     }
@@ -142,18 +150,25 @@ final class Nest {
     func jump(now: Double) { model?.jump(now: now) }
     private func dock(now: Double) {
         atHome = true
-        let center = Home.perch(on: screens[0], size: size.dimensions)
-        model?.place(at: center, size: size.dimensions, in: screens[0], now: now)
+        model?.place(at: perch, size: size.dimensions, in: screens[0], now: now)
         model?.stayUntilPointerMoves()
     }
     func returnToNest(now: Double) {
         nestVisible = true
         hidden = false
-        dock(now: now)
+        if model?.isReturning != true { runHome(now: now) }
+    }
+    private func runHome(now: Double) {
+        guard let position = model?.center else { return }
+        if position.distance(to: perch) < 1 { dock(now: now); return }
+        atHome = false
+        model?.runHome(to: perch, now: now)
     }
     func tick(now: Double, cursor: CGPoint) {
         guard !hidden, let previous = model?.center else { return }
+        let returning = model?.isReturning == true
         model?.tick(now: now, cursor: cursor, screens: screens)
-        if model?.center != previous { atHome = false }
+        if returning { atHome = model?.isReturning == false }
+        else if model?.center != previous { atHome = false }
     }
 }
