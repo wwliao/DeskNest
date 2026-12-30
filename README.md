@@ -7,7 +7,7 @@
   <a href="#building-from-source">Build from source</a>
 </p>
 
-DeskNest brings **one pet at a time** to your desktop. Pick Tsuki, Yaya or Hoshi
+DeskNest brings **one pet at a time** to your desktop. Pick Hoshi, Tsuki or Yaya
 and watch your bird turn toward the pointer, hop after it, or settle into
 a nest you can move around your desktop.
 
@@ -29,9 +29,9 @@ The first and third words gave the pair their names.
 
 | Pet | About the bird |
 | :---: | :--- |
+| <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Hoshi has turquoise eye rings and plum-colored wings. His two long tail feathers rise above the rim of the nest. |
 | <img src="docs/images/Tsuki.png" width="300" alt="Tsuki standing and running to the left, showing her short reddish-brown tail"> | **Tsuki** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Tsuki has turquoise eye rings, chestnut wings and a short reddish-brown tail. When she tilts her head, she looks as if she’s checking your work. |
 | <img src="docs/images/Yaya.png" width="300" alt="Yaya facing forward and looking left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
-| <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Hoshi shares Tsuki’s bright eye rings. He has plum-colored wings and two long tail feathers that rise above the rim of the nest. |
 
 To switch companions, click the portrait in the menu bar and choose
 **Switch Pet**. Each bird remembers its size, position, mode and preferences
@@ -41,7 +41,7 @@ If you used the female flycatcher under her previous name, select Tsuki
 in the picker. She starts with default pet preferences.
 
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Tsuki, Yaya and Hoshi taking turns waving a wing from the nest">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Hoshi, Tsuki and Yaya taking turns waving a wing from the nest">
 </p>
 
 ## Features
@@ -118,7 +118,7 @@ code commercially, including the Swift drawing tools. Keep the copyright
 and license notices with copies or substantial portions of the software.
 
 **Artwork** by Wen-Wei Liao is licensed under
-[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Tsuki, Yaya, Hoshi, the nest,
+[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Hoshi, Tsuki, Yaya, the nest,
 icons and animations, including images rendered by the drawing tools.
 When sharing the artwork for noncommercial purposes, credit the creator,
 link to the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/)

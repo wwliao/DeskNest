@@ -11,6 +11,9 @@ extension Checks {
     static let pets = try! Pet.catalog(in: URL(fileURLWithPath: CommandLine.arguments[1]))
 
     static func checkCatalog(_ root: URL) throws {
+        let pickerOrder = ["Hoshi", "Tsuki", "Yaya"]
+        check(pets.map(\.id).filter(pickerOrder.contains) == pickerOrder,
+              "picker shows Hoshi, Tsuki and Yaya from left to right")
         check(pets.contains { $0.id == "Tsuki" && $0.name == "Tsuki" },
               "Tsuki uses her new name in the catalog and picker")
         let fm = FileManager.default

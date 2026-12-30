@@ -15,9 +15,8 @@ func load(_ path: String) -> CGImage {
     let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
     return CGImageSourceCreateImageAtIndex(source, 0, nil)!
 }
-let tsuki = load("Tools/Art/Tsuki.png")
-let yaya = load("Tools/Art/Yaya.png")
-let perchedTsuki = load("Tools/Art/Perched.png")
+let perched = load("Tools/Art/Perched.png")
+let streamers = load("Tools/Art/Streamers.png")
 func bitmap(_ n: Int) -> CGContext {
     CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
               space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -51,25 +50,21 @@ func art(_ kind: String, tiny: Bool = false) -> CGImage {
         c.restoreGState()
         gradient(tile, CGPoint(x:512,y:940), CGPoint(x:512,y:120), [0xaeeae5,0xe6fff8,0xfff2d6])
         stroke(tile, 6, 0xe5fff8)
-    } else {
-        c.translateBy(x: 512, y: 510)
-        c.scaleBy(x: 1.19, y: 1.19)
-        c.translateBy(x: -512, y: -505)
     }
     let nest = NestDrawing(c: c, tiny: tiny)
     let region = app ? CGRect(x: 144, y: 128, width: 736, height: 340)
-                     : CGRect(x: 102, y: 225, width: 820, height: 380)
+                     : CGRect(x: 62, y: 26, width: 900, height: 416)
     let marks = nest.draw(.back, in: region)
-    if app {
-        let width: CGFloat = 504
-        let height = width * CGFloat(perchedTsuki.height) / CGFloat(perchedTsuki.width)
-        c.draw(perchedTsuki, in: CGRect(x: marks.seat.x - width / 2, y: marks.seat.y,
-                                      width: width, height: height))
-    } else {
-        let baseline = marks.lip.y - 24
-        c.draw(yaya, in: CGRect(x:508,y:baseline+3,width:362,height:362))
-        c.draw(tsuki, in: CGRect(x:153,y:baseline,width:384,height:384))
-    }
+    // Offset the body to balance the long feathers on the left.
+    let width: CGFloat = app ? 504 : 652
+    let height = width * CGFloat(perched.height) / CGFloat(perched.width)
+    let center = marks.seat.x + width * 0.11
+    let tailWidth: CGFloat = app ? 470 : 556
+    let tailHeight = tailWidth * CGFloat(streamers.height) / CGFloat(streamers.width)
+    c.draw(streamers, in: CGRect(x: center - tailWidth, y: marks.seat.y + height * 0.12,
+                                 width: tailWidth, height: tailHeight))
+    c.draw(perched, in: CGRect(x: center - width / 2, y: marks.seat.y,
+                               width: width, height: height))
     nest.draw(.front, in: region)
     if gray, let p = c.data?.assumingMemoryBound(to: UInt8.self) {
         for i in stride(from: 0, to: c.bytesPerRow * c.height, by: 4) {

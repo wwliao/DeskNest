@@ -100,8 +100,9 @@ foot drift and changes in expression that a valid manifest cannot detect.
 The original poses for Tsuki and Yaya came from the owner's standalone
 projects. The flycatchers share proportions and motion timing. Each has
 its own finished artwork. Keep high-resolution working files and temporary
-exports outside the bundle. The Finder icon uses separate high-resolution
-sources in [Tools/Art](Tools/Art).
+exports outside the bundle. The app icon and the color and gray nest icons use Hoshi’s
+[perched pose](Tools/Art/Perched.png) and [tail feathers](Tools/Art/Streamers.png).
+The active menu bar portrait follows the selected pet.
 
 The nest is an original stylized drawing viewed slightly from above. Its leaves, woven straw
 and dimensions are illustrative. No biological scale is implied.
