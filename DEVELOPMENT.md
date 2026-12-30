@@ -84,6 +84,26 @@ those strips have no tail. Use the strip filename without `.png` as the key.
 Supply one entry per frame. Use null to hide the tail, or an object with a
 zero-based `image` index and an optional `rect` of `[x, y, width, height]`.
 
+The `jumping` strip controls the five poses of an in-place jump. Traveling
+hops use those same poses and tails unless you supply a tail override.
+Use `follow-hop` for all five Follow frames. For Return to Nest, supply
+three entries for jump columns 1–3 in `landing-left` or `landing-right`.
+The names describe the direction of travel toward the nest. Measure the angle
+from the starting position to the perch.
+
+For returns within 30° of vertical, set `motion.verticalRun` to true and
+include an eight-frame `Poses/running-front.png`. Both directions use this
+front-facing stride followed by the usual `jumping` strip.
+At distances up to 75% of the pet frame height, skip the run and play all
+five jump frames. Pets without this option use a single front-facing hop
+for vertical returns.
+
+The optional `tail.strips.sway` sequence uses the neutral body during Relax.
+Supply 21 tail placements from the far left to the far right. The middle
+entry is the resting position and can be null. No body strip is needed.
+Relax starts at the center, sweeps to one side, crosses to the other and
+returns to the center in 2.8 seconds.
+
 Tail rectangles use logical units from the **bottom left** of the body.
 The default `[0, 0, 192, 208]` aligns a body-sized overlay. A rectangle
 can extend 64 units past either side. Keep its root inside the body and

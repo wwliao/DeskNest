@@ -61,16 +61,25 @@ settles in, it moves with the nest.
 All three birds share the nest, and DeskNest remembers its position.
 Uncheck Show Nest to hide it without moving the bird.
 
-Choose Return to Nest to watch your bird run back and hop into the nest.
+Choose Return to Nest. The bird runs toward the nest and hops in.
+When the nest is almost directly above or below the bird, it faces
+forward throughout the return. For short vertical trips, it just hops in.
 This also shows the bird and nest if hidden. During the return, the nest
 stays in place and the bird ignores clicks. Drag the bird to cancel the
 return. Once the bird lands, you can click it to make it jump again.
 In Follow, the bird stays in the nest until you move the pointer.
 
+Hoshi tucks his tail away when he jumps in place or returns from above
+or below. From the side, his tail trails behind him and folds out of sight
+as he lands.
+
 Observe    Stay put and turn toward the pointer in 16 directions. Default.
+           Hoshi’s tail is hidden when he faces forward and extends on
+           the opposite side as he turns.
 Follow     Run or hop toward the pointer. Pause on another display for about
            one second to bring your pet to that display.
 Relax      Blink, look around and occasionally tilt the head or wave a wing.
+           Hoshi sometimes sways his tail slowly from side to side.
 
 Auto Relax activates in Observe and Follow after 5.5 seconds of pointer
 inactivity. Move the pointer to resume. Choosing Relax manually keeps it on.
@@ -159,14 +168,22 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 三隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
 取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
 
-點選「回巢」，鳥就會跑回來，輕輕跳進小窩。若鳥或小窩已隱藏，也會重新顯示。
+點選「回巢」後，鳥會朝小窩跑去，再跳進窩裡。小窩在鳥的正上方或
+正下方附近時，牠會全程保持正面。
+上下距離很短時，牠會直接跳進窩裡。
+若鳥或小窩已隱藏，也會重新顯示。
 回巢途中小窩會固定在原位，單擊鳥不會觸發跳躍。拖曳鳥仍可取消回巢。
 鳥落地後，點一下就能讓牠再跳一次。
 在跟隨模式下，鳥會留在窩裡，直到你在牠落地後再次移動游標。
 
+Hoshi 原地跳躍或從上、下方回巢時，雙尾會藏在身後。
+從側面回巢時，雙尾會拖在身後，落巢前逐漸收起。
+
 觀察    站在原地轉頭看游標，有 16 個方向。這是預設模式。
+        Hoshi 面向正前方時，兩根長尾羽藏在身後。轉頭時，尾羽會從另一側逐漸露出。
 跟隨    跑步或跳躍靠近游標。在其他螢幕停留約一秒，牠也會跟過去。
 放鬆    自在地眨眼、連眨和四處看，偶爾歪頭或揮揮翅膀。手動選擇後不跟隨游標。
+        Hoshi 偶爾會面向正前方，讓雙尾在身後緩緩左右擺動。
 
 自動放鬆預設開啟。觀察或跟隨時，游標靜止 5.5 秒後會暫時放鬆，
 游標移動就會恢復。可從選單個別關閉，或在「設定」調整共用等待秒數。
