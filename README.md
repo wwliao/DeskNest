@@ -32,20 +32,22 @@ for Auto Relax and Click Through.
 
 ## Features
 
-Both birds share three modes. Choose one from the menu bar.
+Choose Observe, Follow or Relax from the menu bar. Both birds can return to
+the nest in any mode.
 
-| Mode | Sanko in action |
+| Feature | Sanko in action |
 | --- | :---: |
 | **Observe**<br>Sanko stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Sanko tracks a circling pointer while her feet stay planted"> |
 | **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Sanko runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>She ignores the pointer, looks around, blinks and occasionally tilts her head or waves. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
+| **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores the pointer until you switch modes. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
+| **Return to Nest**<br>She runs back and hops into the nest at the lower right of the main display. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
 
-With **Auto Relax** on, your bird takes a break when the pointer stops moving.
-Move it again to resume Observe or Follow. You can adjust the delay in Settings.
+**Auto Relax** is a separate menu toggle for Observe and Follow. By default,
+your bird rests after the pointer stays still for 5.5 seconds. Move the
+pointer to resume the selected mode. You can adjust the delay in Settings.
 
-Click the bird to make it jump or drag it to a new spot. Choose **Return to Nest**
-to watch it run back and hop into the nest at the lower right of the main
-display. You can hide the nest without moving the bird.
+Click the bird to make it jump or drag it to a new spot. You can hide the
+nest without moving the bird.
 
 ## Requirements
 

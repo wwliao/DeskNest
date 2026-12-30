@@ -37,7 +37,7 @@ import UniformTypeIdentifiers
         var samples: [(Int,CGImage)] = []
         for (index,pet) in Pet.allCases.enumerated() {
             let b = pet.load(from:root)!
-            try ReadmeMedia.write(pet: pet, book: b, to: dest)
+            try ReadmeMedia.write(pet: pet, book: b, nest: (back, front), to: dest)
             let t = Double(index)*35
             nest.select(pet, now:t)
             for size in PetSize.allCases {

@@ -2,7 +2,7 @@ import AppKit
 
 // The README uses the same sprite books and motion engine as the desktop.
 enum ReadmeMedia {
-    static func write(pet: Pet, book: SpriteBook, to directory: URL) throws {
+    static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
         // Pair the front view with the same left-facing profile for every bird.
         let pair = canvas(width: 600, height: 364)
         let left = Cell.gaze(12)
@@ -19,6 +19,7 @@ enum ReadmeMedia {
             for mode in Mode.allCases {
                 demo(mode, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
             }
+            returnToNest(book: book, layers: nest, to: directory.appendingPathComponent("ReturnToNest.gif"))
         }
     }
 
@@ -39,8 +40,15 @@ enum ReadmeMedia {
         }
     }
 
+    private static let screen = CGRect(x: 0, y: 0, width: 480, height: 208)
+
+    private static func demoFrame() -> CGContext {
+        let frame = canvas(width: 600, height: 260)
+        frame.scaleBy(x: 1.25, y: 1.25)
+        return frame
+    }
+
     private static func demo(_ mode: Mode, book: SpriteBook, to file: URL) {
-        let screen = CGRect(x: 0, y: 0, width: 480, height: 208)
         let size = PetSize.medium.dimensions
         let start = CGPoint(x: mode == .follow ? 138 : screen.midX, y: 106)
         var bird = Behavior(pet: .sanko, mode: mode, center: start, size: size,
@@ -70,8 +78,7 @@ enum ReadmeMedia {
             if mode == .relax && bird.cell == previous { continue }
             previous = bird.cell
             seen.insert(bird.cell)
-            let frame = canvas(width: 600, height: 260)
-            frame.scaleBy(x: 1.25, y: 1.25)
+            let frame = demoFrame()
             let bounds = CGRect(x: bird.center.x - size.width / 2, y: bird.center.y - size.height / 2,
                                 width: size.width, height: size.height)
             frame.draw(book[bird.cell].picture, in: bounds)
@@ -85,6 +92,50 @@ enum ReadmeMedia {
         case .relax: precondition([Cell(0, 2), Cell(8, 2), Cell(3, 2)].allSatisfy(seen.contains))
         }
         Preview.writeGIF(samples, totalTicks: ticks.count, to: file)
+    }
+
+    private static func returnToNest(book: SpriteBook, layers: (back: CGImage, front: CGImage), to file: URL) {
+        let nest = Nest(preferences: nil, screens: [screen], now: 0)
+        let start = CGPoint(x: 78, y: 120)
+        nest.select(.sanko, now: 0)
+        nest.drag(to: start, cursor: start, now: 0)
+        let target = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.midY)
+        nest.tick(now: 0, cursor: target)
+
+        func render() -> CGImage {
+            let bird = nest.model!
+            let frame = demoFrame()
+            let bounds = CGRect(x: (bird.center.x - bird.size.width / 2).rounded(),
+                                y: (bird.center.y - bird.size.height / 2).rounded(),
+                                width: bird.size.width, height: bird.size.height)
+            frame.draw(layers.back, in: nest.homeFrame)
+            frame.draw(book[bird.cell].picture, in: bounds)
+            if nest.atHome { frame.draw(layers.front, in: nest.homeFrame) }
+            return frame.makeImage()!
+        }
+
+        let first = render()
+        var samples = [(0, first)]
+        var seen = Set<Cell>()
+        let departure = 21
+        nest.returnToNest(now: Double(departure) / 30)
+        for tick in departure..<(departure + 120) {
+            nest.tick(now: Double(tick) / 30, cursor: target)
+            seen.insert(nest.model!.cell)
+            samples.append((tick, render()))
+            if nest.atHome { break }
+        }
+        precondition(nest.atHome && seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
+
+        // Hold the landing, then fade through the background to restart the one-way trip.
+        let (arrival, last) = samples.last!
+        for step in 1..<12 {
+            let frame = demoFrame()
+            frame.setAlpha(CGFloat(abs(step - 6)) / 6)
+            frame.draw(step < 6 ? last : first, in: screen)
+            samples.append((arrival + 36 + step, frame.makeImage()!))
+        }
+        Preview.writeGIF(samples, totalTicks: arrival + 48, to: file)
     }
 
     // The pointer moves far enough for a run, then leads two shorter hops back.

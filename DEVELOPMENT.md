@@ -7,7 +7,7 @@ development copy before rebuilding. No external assets or packages are required.
 | --- | --- |
 | `./test.sh` | Check both renderers, gaze, travel, relaxation, switching, saved positions and nest state |
 | `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
-| `./preview.sh` | Render the size previews, full-body portraits, mode demos and `dist/DeskNest.gif` |
+| `./preview.sh` | Render the size previews, full-body portraits, feature demos and `dist/DeskNest.gif` |
 | `./package.sh` | Verify and package the app and source separately |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check the installed assets without a window server |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --smoke-test` | Check panels, picker and menus in a logged-in graphical session, then quit without saving preferences |
@@ -36,7 +36,9 @@ same PNGs and animation frames over a demo background. It switches pets after
 seven seconds solely to demonstrate the two choices.
 
 `Tools/ReadmeMedia.swift` renders front and side views and drives Sanko through
-the three modes with `Behavior.tick`. After building, run `./preview.sh` and
-review the files in `dist/`. Copy the approved `Sanko.png`, `Yaya.png`,
-`Observe.gif`, `Follow.gif` and `Relax.gif` into `docs/images/`. If gesture
-timing changes, check that the Relax excerpt still shows a complete wave.
+the three modes with `Behavior.tick`. The Return to Nest demo calls
+`Nest.returnToNest` and draws the front rim over Sanko's feet when she lands.
+After building, run `./preview.sh` and review the files in `dist/`. Check for
+a complete wave in Relax and a run, hop and landing in Return to Nest.
+Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
+`Relax.gif` and `ReturnToNest.gif` into `docs/images/`.
