@@ -169,6 +169,41 @@ struct Checks {
         print("PASS  Automatic Relax, same-tick wake, repeated idle periods and manual override")
     }
 
+    // Follow the toes through the full jump and the crossing legs of a side stride.
+    private static func checkFootColor(_ sprite: SpriteBook.Sprite, pet: Pet, cell: Cell) {
+        let image = sprite.picture
+        let pixels = image.dataProvider!.data! as Data
+        let floor = sprite.mask.lastIndex { $0 >= 128 }! / 192
+        let bottom = min(image.height, (floor + 1) * image.height / 208 + 1)
+        var fill = Set<Int>()
+        for y in (bottom - 52)..<bottom {
+            for x in 0..<image.width {
+                let i = y * image.bytesPerRow + 4 * x
+                // SpriteBook decodes to premultiplied RGBA, including slightly translucent fills.
+                let alpha = Int(pixels[i+3])
+                guard alpha >= 240 else { continue }
+                func matches(_ channel: Int, _ value: Int) -> Bool {
+                    abs(Int(pixels[i + channel]) - (value * alpha + 127) / 255) <= 1
+                }
+                if matches(0, 0x36) && matches(1, 0x3B) && matches(2, 0x43) {
+                    fill.insert(y * image.width + x)
+                }
+            }
+        }
+        var feet = 0
+        while let seed = fill.popFirst() {
+            var pending = [seed], area = 0
+            while let i = pending.popLast() {
+                area += 1
+                for j in [i-1, i+1, i-image.width, i+image.width] where fill.remove(j) != nil {
+                    pending.append(j)
+                }
+            }
+            if area >= 45 { feet += 1 }
+        }
+        check(feet == 2, "\(pet.id) needs two #363B43 feet in \(cell)")
+    }
+
     private static func checkVerticalReturn(_ pet: Pet, book: SpriteBook) {
         let screen = CGRect(x: 0, y: 0, width: 1200, height: 1000)
         let target = CGPoint(x: 600, y: 430)
@@ -310,6 +345,7 @@ struct Checks {
         if kind == .tsuki { checkTsukiColors(book) }
         if kind == .hoshi { try checkHoshi(book, root: root) }
         if kind == .tsuki || kind == .hoshi {
+            for (cell, sprite) in book.frames { checkFootColor(sprite, pet: kind, cell: cell) }
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
             let range = levels.max()! - levels.min()!
             check(range <= 8, "\(kind.id) crest lighting stays consistent across gaze directions")
