@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/wwliao/DeskNest/releases/latest">Download DeskNest for macOS</a></strong> ·
+  <strong><a href="https://github.com/wwliao/DeskNest/releases/download/v1.0.0/DeskNest-Mac-1.0.0.zip">Download DeskNest for macOS</a></strong> ·
   <a href="#building-from-source">Build from source</a>
 </p>
 
@@ -59,8 +59,8 @@ macOS 13 or later on a Mac with Apple silicon or an Intel processor.
 
 ## Installation
 
-1. On the [latest release page](https://github.com/wwliao/DeskNest/releases/latest),
-   download `DeskNest-Mac-<version>.zip` under **Assets**.
+1. Click **Download DeskNest for macOS** above to get the ZIP.
+   To choose a specific version, visit [Releases](https://github.com/wwliao/DeskNest/releases).
 2. Unzip the download and drag `DeskNest.app` into **Applications**.
 3. Open DeskNest, choose a language and a bird, then click **Start DeskNest**.
 
