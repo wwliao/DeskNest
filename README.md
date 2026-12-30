@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Sanko and Yaya sit together in a nest.">
+  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Sanko sits in a woven nest.">
 </p>
 
 <p align="center">
