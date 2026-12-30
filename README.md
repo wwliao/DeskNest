@@ -41,7 +41,7 @@ If you used the female flycatcher under her previous name, select Tsuki
 in the picker. She starts with default pet preferences.
 
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Hoshi, Tsuki and Yaya taking turns waving a wing from the nest">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Hoshi sways his tail, waves a wing and looks around from the nest">
 </p>
 
 ## Features
@@ -49,15 +49,15 @@ in the picker. She starts with default pet preferences.
 Choose Observe, Follow or Relax from the menu bar. Each bird can jump and
 return to the nest in any mode.
 
-| Feature | Tsuki in action |
+| Feature | Hoshi in action |
 | --- | :---: |
-| **Observe**<br>Tsuki stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Tsuki tracks a circling pointer while her feet stay planted"> |
-| **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Tsuki runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Tsuki blinks, tilts her head, waves twice and glances to the side"> |
-| **Click to Jump**<br>With **Click Through** off, click your bird once to make it jump in place. If your bird is returning to the nest, wait until it lands. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Tsuki spread her wings, jump and land in the same spot"> |
-| **Return to Nest**<br>She runs toward the nest and hops in. She faces forward when running up or down the screen. The nest stays locked in place until she lands. Drag her to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Tsuki runs to the right, spreads her wings and lands in the nest"> |
-| **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Tsuki into the nest, then drags the rim to move them together"> |
-| **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Tsuki’s feet. She settles in on release and rides along as the nest moves again."> |
+| **Observe**<br>Hoshi stays put and turns his head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Hoshi tracks a circling pointer while his feet stay planted"> |
+| **Follow**<br>He runs or hops toward the pointer. Pause on another display to bring him across. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
+| **Relax**<br>He blinks, looks around and occasionally tilts his head or waves. He ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi tilts his head, glances to the side, waves twice and blinks"> |
+| **Click to Jump**<br>With **Click Through** off, click your bird once to make it jump in place. If your bird is returning to the nest, wait until it lands. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Hoshi spread his wings, jump and land in the same spot"> |
+| **Return to Nest**<br>He runs toward the nest and hops in. He faces forward when running up or down the screen. The nest stays locked in place until he lands. Drag him to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
+| **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Hoshi into the nest, then drags the rim to move them together"> |
+| **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Hoshi’s feet. He settles in on release and rides along as the nest moves again."> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the
