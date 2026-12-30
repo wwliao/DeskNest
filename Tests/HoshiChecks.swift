@@ -2,14 +2,14 @@ import CoreGraphics
 import Foundation
 
 extension Checks {
-    // Compare native pixels above the tail, including half-closed eyes.
-    private static func sameEyes(_ original: CGImage, _ variant: CGImage, above limit: Int) -> Bool {
-        guard original.width == variant.width, original.height == variant.height, original.height >= 250,
+    // Compare native pixels above the belly, including half-closed eyes.
+    private static func sameEyes(_ original: CGImage, _ variant: CGImage, before bellyTop: Int) -> Bool {
+        guard original.width == variant.width, original.height == variant.height, original.height >= bellyTop,
               original.bitsPerPixel == 32, variant.bitsPerPixel == 32,
               let reference = original.dataProvider?.data, let painted = variant.dataProvider?.data,
               let a = CFDataGetBytePtr(reference), let b = CFDataGetBytePtr(painted) else { return false }
         defer { withExtendedLifetime((reference, painted)) {} }
-        for y in 0..<min(250, Int(CGFloat(limit) * SpriteBook.density)) {
+        for y in 0..<bellyTop {
             for x in 0..<original.width {
                 let i = y * original.bytesPerRow + x * 4
                 if a[i+3] < 245 { continue }
@@ -25,6 +25,31 @@ extension Checks {
             }
         }
         return true
+    }
+
+    private static func rumpY(_ cell: Cell) -> Int {
+        let rows = [0: [310,311,313,312,310,310], 3: [310,310,310,310],
+                    4: [311,279,250,278,311], 8: [309,307,308]]
+        return cell == .neutral ? 310 : (rows[cell.row]?[cell.col] ?? 310)
+    }
+
+    // The two flycatchers share tapered belly feathers above different tails.
+    // Compare the cream side of the stroke, allowing for antialiasing and tint.
+    private static func checkFeatherTips(_ cell: Cell, _ reference: CGImage, _ image: CGImage) {
+        let top = rumpY(cell)
+        func cream(_ frame: CGImage) -> [Bool] {
+            let pixels = frame.dataProvider!.data! as Data
+            var mask = [Bool]()
+            for y in (top-8)...(top+10) {
+                for x in 118..<218 {
+                    let i = y * frame.bytesPerRow + x * 4
+                    mask.append(pixels[i] > 130 && pixels[i+1] > 120 && pixels[i+3] > 190)
+                }
+            }
+            return mask
+        }
+        let differences = zip(cream(reference), cream(image)).filter { $0 != $1 }.count
+        check(differences <= 20, "belly feather contours in \(cell) differ by \(differences) pixels")
     }
 
     // Scan the entire area outside the redrawn belly and rear ankle on both sides.
@@ -46,9 +71,7 @@ extension Checks {
             }
             return true
         }
-        let rows = [0: [310,311,313,312,310,310], 3: [310,310,310,310],
-                    4: [311,279,250,278,311], 8: [309,307,308]]
-        let top = cell == .neutral ? 310 : (rows[cell.row]?[cell.col] ?? 310)
+        let top = rumpY(cell)
         for reverse in [false,true] {
             for dy in 4...16 {
                 let edge = min(136, 124 + dy)
@@ -56,6 +79,44 @@ extension Checks {
             }
         }
         return true
+    }
+
+    // Check the native body before the long tail can hide gaps in the ink.
+    private static func checkBellyOutline(_ image: CGImage, _ cell: Cell, from bellyTop: Int) {
+        let pixels = image.dataProvider!.data! as Data
+        let row = image.bytesPerRow
+        var gaps = 0, highlights = 0
+        for y in bellyTop..<330 {
+            for x in 80..<256 {
+                let i = y * row + x * 4
+                guard pixels[i+3] >= 128, pixels[i] > 100, pixels[i+1] > 85 else { continue }
+                let alpha = i + 3
+                if pixels[alpha-4] < 128 || pixels[alpha+4] < 128 ||
+                    pixels[alpha-row] < 128 || pixels[alpha+row] < 128 {
+                    gaps += 1
+                }
+                // The cream feathers had a near-white fringe just inside the outline.
+                if pixels[i+1] > 245 && pixels[i+2] > 220 { highlights += 1 }
+            }
+        }
+        check(gaps == 0, "continuous belly outline in \(cell), \(gaps) exposed pixels")
+        check(highlights == 0, "no white belly fringe in \(cell), \(highlights) bright pixels")
+    }
+
+    // On the downstroke the second primary meets the first just above the tail.
+    // Check both the join and the underside in native right-facing coordinates.
+    private static func checkRunningWing(_ cell: Cell, _ image: CGImage) {
+        let pixels = image.dataProvider!.data! as Data
+        let join = cell.col == 2 ? 275 : 273
+        func hasInk(_ x: Int, _ y: Int) -> Bool {
+            let column = cell.row == 2 ? image.width - 1 - x : x
+            let i = y * image.bytesPerRow + column * 4
+            return pixels[i+3] >= 230 && pixels[i] < 80 && pixels[i+1] < 40
+        }
+        check((85...88).allSatisfy { hasInk($0, join) },
+              "connected flight feathers in \(cell)")
+        check((86...100).allSatisfy { hasInk($0, join + 15) },
+              "continuous lower wing outline in \(cell)")
     }
 
     static func checkHoshi(_ book: SpriteBook, root: URL) throws {
@@ -70,6 +131,9 @@ extension Checks {
         check(a.floor == b.floor && a.top == b.top, "Hoshi and Sanko share a floor and crest height")
         for (cell, pose) in book.frames {
             let base = sanko[cell]
+            // Follow the jump lift so the belly and eye checks never overlap.
+            let bellyTop = cell.row == 4 ? [250, 218, 186, 218, 250][cell.col] : 250
+            checkBellyOutline(pose.picture, cell, from: bellyTop)
             check(cleanRump(cell, pose.picture), "clear contour around feet and rump \(cell)")
             check(!cleanRump(cell, base.picture), "reject a short tail in \(cell)")
             let first = footprint(base), second = footprint(pose)
@@ -77,6 +141,8 @@ extension Checks {
             // The two short feathers count toward Sanko's area. Only the
             // rump may differ when comparing either bird without that tail.
             let running = cell.row == 1 || cell.row == 2
+            if running && [2, 4, 6].contains(cell.col) { checkRunningWing(cell, pose.picture) }
+            if !running { checkFeatherTips(cell, base.picture, pose.picture) }
             let limit = running ? 152 : (cell.row == 4 ? [175, 157, 141, 157, 175][cell.col] : 173)
             let head = 0..<(192 * limit)
             check(head.allSatisfy { (base.mask[$0] >= 128) == (pose.mask[$0] >= 128) }, "head and torso stay aligned \(cell)")
@@ -87,7 +153,7 @@ extension Checks {
             let tip = tipY * 192 + tipX
             check(pose.mask[tip] < 40, "no short feather at the rump \(cell)")
             check(first.area > second.area, "short feathers removed \(cell)")
-            check(sameEyes(base.picture, pose.picture, above: limit),
+            check(sameEyes(base.picture, pose.picture, before: bellyTop),
                   "Hoshi keeps the same pupils and catchlights \(cell)")
         }
         check(book.frames.count == 51, "only desktop poses and neutral")
