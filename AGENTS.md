@@ -10,30 +10,30 @@ Keep file import and asset management out of the user interface.
 
 Read the matching skills before editing. Reproduce reported defects in the exact transition or view that failed. Run commands from the DeskNest root.
 
-- [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, travel, gestures and Auto Relax timing.
-- [Session state](.agents/skills/desknest-session/SKILL.md) for switching pets, saving preferences, restoring positions and returning to the nest.
-- [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, language, pointer interaction and Login Items.
-- [Create a pet](.agents/skills/desknest-create-pet/SKILL.md) for designing a new character from a brief or reference image and reviewing its size and motion.
-- [Import a pet](.agents/skills/desknest-import-pet/SKILL.md) for adding a character from an existing `spritesheet-extended.png`.
-- [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for pet folders, color and contour changes, separate tails, size jumps, blur and menu portraits.
-- [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for floating feet, nest layers and Finder list or icon view defects.
-- [Verification](.agents/skills/desknest-verify/SKILL.md) for every implementation change, preview or release.
+- [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, Follow, jumps, Return to Nest routes, tail movement and Relax timing.
+- [Session state](.agents/skills/desknest-session/SKILL.md) for selection, preferences, display changes, visibility, nest movement and return locks or cancellation.
+- [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, localization, pointer handling and Launch at Login.
+- [Create a pet](.agents/skills/desknest-create-pet/SKILL.md) from a brief or reference image.
+- [Import a pet](.agents/skills/desknest-import-pet/SKILL.md) from an existing `spritesheet-extended.png`.
+- [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for registration, colors, contours, feet, separate tails, size changes, blur and menu portraits.
+- [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for perch alignment, nest layers, Finder icons and the GitHub social preview.
+- [Verification](.agents/skills/desknest-verify/SKILL.md) for code, artwork, previews, builds and distribution.
 
 ## Licensing
 
 Keep code and written documentation under [MIT](LICENSE) and artwork under [CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This distinction applies to Swift drawing code and the images it renders. Before adding artwork, check that it can be shared under these terms and retain any required credits.
 
-When changing the build or packaging, keep both licenses in the signed app and both ZIPs. Run `./package.sh` to verify the copies against the originals.
+Keep both licenses in the signed app and both ZIPs. Follow the [distribution checks](.agents/skills/desknest-verify/SKILL.md#distribution) for build or packaging changes.
 
 ## Finish the change
 
 Repeat the original steps on the corrected version. Add a regression test for measurable failures. Record visual checks in the relevant skill when automated tests cannot detect the defect.
 
-Keep [README.md](README.md) in English. Update the overview when features, requirements or build steps change. When the preview changes, copy the reviewed GIF from `dist/DeskNest.gif` to [docs/images/DeskNest.gif](docs/images/DeskNest.gif).
+Keep [README.md](README.md) in English. Update the overview when features, requirements or build steps change. For changes to the images or actions it shows, follow the [README preview workflow](DEVELOPMENT.md#readme-previews).
 
 Update both English and Traditional Chinese in the [installation guide](docs/Installation.txt) when setup or user-visible behavior changes. The Mac ZIP ships this file as `Read Me.txt`. Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
 
-For changes confined to these instructions and skills, check links, validate each changed skill's name and description, and run any changed helper on valid and invalid inputs. Skip the app build.
+For changes confined to developer documentation, skills and their helpers, check links, validate each changed skill's name and description, and run any changed helper on valid and invalid inputs. Skip the app build.
 
 ## Git workflow and commit messages
 

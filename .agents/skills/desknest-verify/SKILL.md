@@ -1,11 +1,11 @@
 ---
 name: desknest-verify
-description: Use after DeskNest code or artwork changes and when testing, reviewing previews, building the macOS app or packaging a release.
+description: DeskNest tests, app builds, artwork and README previews, packaging and release verification.
 ---
 
 # Verify DeskNest
 
-Run commands from the project root using [DEVELOPMENT.md](../../../DEVELOPMENT.md). Keep edits in the source tree. Builds replace generated files.
+For changes confined to developer docs, skills or their helpers, follow the [documentation checks](../../../AGENTS.md#finish-the-change) and stop there. For app changes, use the [build commands](../../../DEVELOPMENT.md).
 
 ## Code and assets
 
@@ -17,10 +17,16 @@ Run commands from the project root using [DEVELOPMENT.md](../../../DEVELOPMENT.m
 
 ## Visual changes
 
-Rebuild before `./preview.sh`. The preview pairs current Swift code with resources from the built app. Inspect the size variants in `build/preview-images` and the animation in `dist/DeskNest.gif`. The stills show neutral poses. The GIF samples Relax and switches pets for demonstration. Use the [pose review](../desknest-pet-art/references/pose-review.md) for other actions.
+Run `./preview.sh` with the current build. Inspect each affected pet at every size in `build/preview-images/`. These stills show neutral poses. `dist/DeskNest.gif` samples Relax.
+
+For a specific action, replay the affected transition with the actual sprite book and motion engine. Check the [pose sequence](../desknest-pet-art/references/pose-review.md#visual-checks) and label the pet and travel direction in previews. For palette edits, include the [color comparison](../desknest-pet-art/references/pose-review.md#color-and-contour-changes).
+
+For published images, follow the [README preview workflow](../../../DEVELOPMENT.md#readme-previews) or the [social preview checks](../desknest-nest-art/SKILL.md#github-social-preview).
 
 ## Distribution
 
-When delivering archives, run `./package.sh` against the verified build. It packages the existing app. Check both versioned ZIPs in `dist`. The [source archive list](../../../package.sh) is explicit. Confirm that new dependencies are included by building and testing a fresh extraction.
+For build or packaging changes and archive delivery, run `./package.sh` against the verified build. Confirm the license comparisons and integrity checks pass for both versioned ZIPs in `dist/`. The [source archive list](../../../package.sh) is explicit. Confirm that new dependencies are included by building and testing a fresh extraction.
+
+## Report
 
 Report what passed, what failed and what remains unverified. Distinguish automated results from visual checks.

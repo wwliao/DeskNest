@@ -1,11 +1,11 @@
 ---
 name: desknest-motion
-description: Use for DeskNest gaze, Follow movement across displays, Relax gestures such as blinking, tilting and waving, or transitions into and out of Auto Relax.
+description: DeskNest gaze, Follow travel, jumps, Return to Nest routes, tail motion and manual or Auto Relax timing.
 ---
 
 # Change pet motion
 
-Reproduce the transition in [Tests/Checks.swift](../../../Tests/Checks.swift) with explicit timestamps, cursor positions and visible screen frames in points. Drive [Behavior.tick](../../../Sources/Behavior.swift) directly. Use the existing seeded `TestRandom` for gestures so a failing sequence can be replayed.
+Reproduce the transition in [Tests/Checks.swift](../../../Tests/Checks.swift) with explicit timestamps, cursor positions and visible screen frames in points. Drive [Behavior.tick](../../../Sources/Behavior.swift) for isolated motion and `Nest.tick` for a full return. Use the existing seeded `TestRandom` for gestures so a failing sequence can be replayed.
 
 ## Gaze and travel
 
@@ -13,9 +13,27 @@ Measure the bearing from the [eye offset](../../../DEVELOPMENT.md#pet-settings) 
 
 In Follow, move the pointer far enough to trigger travel, then reverse direction. The bird should stop short of the pointer and cancel an obsolete trip. Test a brief crossing and a sustained stop on a second display with a negative origin. Check that the pet stays on the first display during the brief crossing and lands inside the second display after the pause.
 
+## Return to Nest
+
+Use `checkVerticalReturn` in [Checks.swift](../../../Tests/Checks.swift) to test all sizes. Measure the route from the starting center to the perch once. Keep the same approach through landing.
+
+- Within 30° of vertical, including the boundary, test both directions. With [verticalRun](../../../DEVELOPMENT.md#pet-settings) enabled and distance greater than 75% of the frame height, complete whole front strides before jumping. Preview the bird directly above the nest first so it runs toward the viewer.
+- For shorter vertical routes or pets without a front run, play the five jump frames directly. If the bird is less than one point from the perch, dock immediately.
+- Outside that angle, test both side runs just beyond the boundary. Face the direction of travel. After either kind of run, slow down over jump columns 1–3 and land exactly on the perch.
+
+Check [return state](../desknest-session/SKILL.md#return-to-nest) for locks, cancellation and restoration. For changes to the drawings, review [feet and takeoff](../desknest-pet-art/references/pose-review.md#feet-and-takeoff).
+
+## Tail motion
+
+Use [Hoshi’s checks](../../../Tests/HoshiChecks.swift) for his configured [tail placements](../../../DEVELOPMENT.md#separate-tails). Select motion through the manifest. Verify a pet without the corresponding override still uses the base poses.
+
+- In Observe, start at eye level, look straight up and down, then sweep to both profiles. Hoshi’s tucked tail should extend opposite the turn and retract smoothly on the way back.
+- In Relax, sample the seeded sequence at 30 Hz for pets with `sway`. A sweep takes 2.8 seconds, passes through the center, reaches both extremes and returns to rest without moving the body. In Auto Relax, move the pointer at an extreme and check [wake timing](#idle-transitions).
+- Hoshi tucks his tail for in-place jumps and vertical returns. During a Follow hop, both feathers dip with the body. On side returns they trail the final stride and fold out of sight before touchdown.
+
 ## Idle transitions
 
-Run the same idle sequence in Observe and Follow. Keep `mode` and its menu checkmark intact while `activeMode` changes. Test just before, at and after the configured delay. During travel, measure inactivity from the last pointer movement. The bird must still enter Auto Relax and cancel its trip.
+Run the same idle sequence in Observe and Follow. Keep `mode` and its menu checkmark intact while `activeMode` changes. Test just before, at and after the configured delay. During Follow travel, measure inactivity from the last pointer movement. The bird must still enter Auto Relax and cancel its trip.
 
 Move the pointer by one point. Check that the chosen behavior resumes on that tick, then repeat the idle cycle. With Auto Relax off, idle time must leave Observe and Follow active. Manual Relax should ignore movement.
 

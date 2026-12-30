@@ -12,21 +12,20 @@ development copy before rebuilding. No external assets or packages are required.
 | `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check version labels, licenses and artwork without a window server |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --smoke-test` | Check panels, picker and menus in a logged-in graphical session, then quit without saving preferences |
 
+Run `./build.sh` before previewing or packaging. Both commands read the existing app.
+For the checks required by each change, see [Verification](.agents/skills/desknest-verify/SKILL.md).
+
 ## Project map
 
 - `Sources/Catalog.swift` holds language settings and translated labels.
 - `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
 - `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
-- `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
+- `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls.
 - `Sources/About.swift` reads the release version and the two bundled licenses. The About window shows `CFBundleShortVersionString`. Keep the build number in `CFBundleVersion` for distribution.
 - `Sources/Artwork` discovers [bundled pets](#bundled-pets), loads the PNG strips and builds the masks for pointer interactions.
-
-## About DeskNest
-
-Open About DeskNest from the menu bar and the bird's context menu. Both
-should bring the same window forward. Open Licenses and switch languages
-in Settings with both windows open. Check the tagline, version, links and
-license tabs. The original license texts should remain readable offline.
+- [Tail.swift](Sources/Artwork/Tail.swift) validates separate tail placements and shares their geometry between drawing and hit testing.
+- [NestGeometry.swift](Sources/NestGeometry.swift) supplies landmarks for the desktop nest and [nest drawing](Tools/NestDrawing.swift).
+- [Preview.swift](Tools/Preview.swift) renders size samples and the Relax montage. [ReadmeMedia.swift](Tools/ReadmeMedia.swift) renders pet pairs and feature demos.
 
 ## Dragging a bird or nest
 
@@ -47,7 +46,7 @@ Add one self-contained folder under [Resources/Pets](Resources/Pets). Use
 | --- | --- |
 | `pet.json` | DeskNest identity, picker settings, motion and optional tail placements |
 | `portrait.png` | Square transparent headshot, at least 40 pixels per side for a 20 pt menu item |
-| `Poses/` | Eight horizontal PNG strips in the order defined by [SpriteBook.strips](Sources/Artwork/SpriteBook.swift) |
+| `Poses/` | Eight base strips from [SpriteBook.strips](Sources/Artwork/SpriteBook.swift) plus `running-front.png` when [enabled](#pet-settings) |
 | `tail.png` | Optional horizontal strip of pre-drawn tail poses behind the body |
 
 Use a transparent 336 × 364 pixel tile for each body frame. This corresponds
@@ -55,7 +54,8 @@ to 192 × 208 logical units at 1.75 pixels per unit and covers Large at 2×.
 Align the torso and feet before export. Keep the origin and body scale fixed
 when a wing or tail extends. Save final colors, contours and both travel
 directions. The loader slices each strip without scaling. It reuses the first
-idle frame for neutral. The eight strips contain 50 drawings.
+idle frame for neutral. The base set has 50 drawings and 51 frame keys.
+With the front run it has 58 drawings and 59 keys. Tail variants reuse the body.
 
 ### Pet settings
 
@@ -72,6 +72,12 @@ columns of `tilt.png` for `enterLeft`, `enterRight` and `exit` around a
 glance. A tilt plays `lead`, one of `peaks`, then `trail`. Set `leadTime`,
 `trailTime`, `minPause` and `maxPause` in seconds.
 
+For front-facing runs on vertical returns, set `motion.verticalRun` to
+`true` and ship eight frames in `Poses/running-front.png`. Omit the flag
+and strip for pets that hop the entire vertical route. Both variants use
+`jumping.png` for the hop. See [Return to Nest](.agents/skills/desknest-motion/SKILL.md#return-to-nest)
+for route selection and timing.
+
 ### Separate tails
 
 Omit both `tail` and `tail.png` when the body already includes its tail.
@@ -79,30 +85,16 @@ For a separate layer, inspect every body frame with the tail hidden.
 Set `tail.count` to the number of equal tiles in `tail.png`. Bake direction
 and rotation into those tiles. Reuse the same tile for identical poses.
 
-`tail.rest` applies to any strip missing from `tail.strips`. Without it,
-those strips have no tail. Use the strip filename without `.png` as the key.
-Supply one entry per frame. Use null to hide the tail, or an object with a
-zero-based `image` index and an optional `rect` of `[x, y, width, height]`.
+#### Base strips
 
-The `jumping` strip controls the five poses of an in-place jump. Traveling
-hops use those same poses and tails unless you supply a tail override.
-Use `follow-hop` for all five Follow frames. For Return to Nest, supply
-three entries for jump columns 1–3 in `landing-left` or `landing-right`.
-The names describe the direction of travel toward the nest. Measure the angle
-from the starting position to the perch.
+`tail.rest` supplies the default placement for the eight base strips.
+Without it, omitted strips have no separate tail. Override a base strip in
+`tail.strips` using its filename without `.png`. Supply one entry per frame.
+Use `null` to hide the tail or an object with a zero-based `image` index
+and an optional `rect` of `[x, y, width, height]`.
 
-For returns within 30° of vertical, set `motion.verticalRun` to true and
-include an eight-frame `Poses/running-front.png`. Both directions use this
-front-facing stride followed by the usual `jumping` strip.
-At distances up to 75% of the pet frame height, skip the run and play all
-five jump frames. Pets without this option use a single front-facing hop
-for vertical returns.
-
-The optional `tail.strips.sway` sequence uses the neutral body during Relax.
-Supply 21 tail placements from the far left to the far right. The middle
-entry is the resting position and can be null. No body strip is needed.
-Relax starts at the center, sweeps to one side, crosses to the other and
-returns to the center in 2.8 seconds.
+The front run always hides the separate tail. [TailPlan](Sources/Artwork/Tail.swift)
+rejects `running-front` as a tail key even when the body strip is enabled.
 
 Tail rectangles use logical units from the **bottom left** of the body.
 The default `[0, 0, 192, 208]` aligns a body-sized overlay. A rectangle
@@ -111,9 +103,21 @@ provide at least 1.75 pixels per unit in each direction. Drawing and hit
 testing use the same rectangle. At a display edge, the tail shortens while
 the body keeps its size and position.
 
-Run the tests, build and preview from the project root. The tests load each
-pet in isolation. Inspect the preview for swapped headings, stray outlines,
-foot drift and changes in expression that a valid manifest cannot detect.
+#### Jumps
+
+In-place jumps and vertical returns use `jumping` placements. Follow
+and side returns also use them unless you supply these overrides in `tail.strips`.
+
+- `follow-hop` covers all five jump frames.
+- `landing-left` and `landing-right` each cover jump columns 1–3. The name
+  describes the bird’s travel direction toward the perch.
+
+#### Relax sway
+
+`tail.strips.sway` uses the neutral body. Supply 21 placements from far left
+to far right. Match the center entry to the resting tail, using `null` for
+a tucked tail. See [tail motion](.agents/skills/desknest-motion/SKILL.md#tail-motion)
+for playback checks.
 
 ## Illustration and sources
 
@@ -122,37 +126,37 @@ projects. The flycatchers share proportions and motion timing. Each has
 its own finished artwork. Keep high-resolution working files and temporary
 exports outside the bundle. The app icon and the color and gray nest icons use Hoshi’s
 [perched pose](Tools/Art/Perched.png) and [tail feathers](Tools/Art/Streamers.png).
-The active menu bar portrait follows the selected pet.
+The active menu bar portrait comes from the selected pet’s `portrait.png`.
 
-The nest is an original stylized drawing viewed slightly from above. Its leaves, woven straw
-and dimensions are illustrative. No biological scale is implied.
+[Tools/main.swift](Tools/main.swift) renders the nest layers, color and gray
+nest icons and Finder artwork. On the desktop, `Home.png` shows the complete
+nest. `HomeFront.png` repeats the near rim over the perched bird’s feet.
+Small icons use a simplified weave.
 
-Edit `Tools/NestDrawing.swift` for the vector contours and
-`Sources/NestGeometry.swift` for the shared rim, foot and branch landmarks.
-`Tools/main.swift` rasterizes the PNG layers, menu portraits and ICNS entries.
-The desktop uses a full background with the near rim repeated above the feet.
-The small icon uses a simplified weave. `Tools/Preview.swift` composites the
-same PNGs and animation frames over a demo background. It switches pets every
-seven seconds for the demo.
+## README previews
 
-`Tools/ReadmeMedia.swift` pairs each standing pose with the first frame of the
-leftward run. Both poses use the same scale, based on standing height without
-the separate tail. The tool also drives Tsuki through the three modes
-with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
-when the pointer reaches Tsuki. A ring highlights the click or drag in the
-demos only.
+After [visual verification](.agents/skills/desknest-verify/SKILL.md#visual-changes),
+review the affected outputs in `dist/` against [README.md](README.md).
 
-The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
-over Tsuki's feet when she lands. Drag the Bird uses `Nest.drag` to drop
-Tsuki into the nest. Drag the Nest uses `Nest.moveNest` to slide the empty
-nest under her feet. Both demos then move the nest with Tsuki inside.
+- `DeskNest.gif` switches pets every seven seconds. Check the Relax loop
+  and each transition with the bird seated behind the rim.
+- Each pet PNG pairs the standing pose with the first leftward running frame.
+  Use the same scale for both, based on standing height without the separate
+  tail. Check that the longest tail fits and the feet share a baseline.
+- In the mode demos, check Tsuki’s gaze, Follow direction changes and a
+  complete Relax wave. In Click to Jump, check that she lands where she started.
+- In Return to Nest, check the side run, hop and landing. In both drag demos,
+  the feet should stay visible until the first release, then remain behind
+  the rim throughout the second drag.
 
-After building, run `./preview.sh` and review the files in `dist/`. Check that
-Tsuki completes a wave in Relax, lands where she started in Click to Jump
-and runs back before hopping into the nest in Return to Nest.
-In both drag demos, check that Tsuki's feet stay visible until the first
-release. The rim should then cover her feet throughout the second drag.
+Copy only reviewed, affected files from `dist/` to [docs/images/](docs/images),
+including `DeskNest.gif` when the montage changes. Match filenames to the
+README image links. Run [the preview checks](Tests/ReadmeChecks.swift)
+through `./test.sh` after replacing pet PNGs.
 
-Copy the approved `Tsuki.png`, `Yaya.png`, `Hoshi.png`, `Observe.gif`, `Follow.gif`,
-`Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif`, `DragNest.gif` and
-`NestUnderBird.gif` into `docs/images/`.
+## GitHub social preview
+
+The [1280 × 640 banner](docs/images/DeskNest-Social-Preview.png) also heads the
+README. It is maintained separately from `./preview.sh`. Follow the
+[banner checks](.agents/skills/desknest-nest-art/SKILL.md#github-social-preview)
+when changing Hoshi or the nest in the banner.

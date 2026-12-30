@@ -1,15 +1,15 @@
 ---
 name: desknest-create-pet
-description: Use to design a new DeskNest pet from a brief or reference image, review its appearance and motion, or finish its original PNG pose strips.
+description: Design a DeskNest pet from a brief or reference image, review its appearance and motion, or finish original pose strips.
 ---
 
 # Create a DeskNest pet
 
-Start with the character brief. Route an existing `spritesheet-extended.png` to [sheet import](../desknest-import-pet/SKILL.md) and corrections to a bundled pet to [pet artwork](../desknest-pet-art/SKILL.md). Work locally in DeskNest. Leave ChatGPT pets and account settings untouched.
+Route an existing `spritesheet-extended.png` to [sheet import](../desknest-import-pet/SKILL.md) and corrections to a bundled pet to [pet artwork](../desknest-pet-art/SKILL.md).
 
 ## Plan the character
 
-1. Choose a stable ID distinct from the folders in [Resources/Pets](../../../Resources/Pets). Use a leading ASCII letter followed by letters, digits, underscores or hyphens. Keep the display name separate.
+1. Choose an unused ID following [Pet settings](../../../DEVELOPMENT.md#pet-settings). Plan a front run for new artwork unless the design calls for a single hop on vertical returns.
 2. [Create a work folder and plan](references/production.md#start-a-revision) or resume the requested revision. Record the species, personality, reference images, colors, markings, expression and left-right differences. Identify details that must stay visible at Small.
 3. Show the target size, [pose sequence](references/production.md#draw-the-poses) and file list. Resolve any missing design choices that would change the drawing. For a planning request, stop here.
 
@@ -21,7 +21,7 @@ Wait for the owner to approve the appearance, proportions and perch position. Sa
 
 ## Approve the motion
 
-Reuse the approved face and proportions. Follow the [pose sequence and reuse guidance](references/production.md#draw-the-poses). Make a short prototype with a blink, travel in each direction, a jump, a tilt, the four cardinal looks and **all four wave frames**. Run the [prototype checks](references/production.md#check-the-frames) and show the owner a timed preview at Medium.
+Reuse the approved face and proportions. Follow the [pose sequence and reuse guidance](references/production.md#draw-the-poses). Make a short prototype with a blink, both side runs, a jump, a tilt, the four cardinal looks and **all four wave frames**. For a planned front run, show a complete stride into the jump with the nest directly below the bird. Run the [prototype checks](references/production.md#check-the-frames) and show the owner a timed preview at Medium.
 
 In the Relax preview, place an occasional wave at a randomly chosen pause between completed blinks, glances or tilts. Start and end in neutral. Include at least one full wave so the owner can judge the transition. Leave the app scheduler unchanged.
 

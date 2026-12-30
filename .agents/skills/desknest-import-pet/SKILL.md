@@ -1,6 +1,6 @@
 ---
 name: desknest-import-pet
-description: Use during DeskNest development to add a bundled character from spritesheet-extended.png or check a sheet for missing cells, pose order, scale and Retina quality.
+description: Inspect or import a spritesheet-extended.png for DeskNest, including missing poses, frame order and Retina quality.
 ---
 
 # Assess an extended sprite sheet
@@ -28,11 +28,15 @@ Count from zero at the upper left. Compare with [Cell](../../../Sources/Behavior
 | 3 through 8 | Wave, jump, failed, waiting, running and review, in order |
 | 9 and 10 | Sixteen gaze directions clockwise from up in 22.5 degree steps |
 
-Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermediate poses for duplicates and reversals. If neutral differs from idle, review both drawings before reusing either. Select the six idle poses, three tilt columns and the two gaze rows. Use the DeskNest motion fields to map tilt and glance transitions. Omit rows 5 through 7 and the duplicate neutral frame from the final strips. DeskNest supplies pointer tracking and timing through `Behavior.tick`.
+Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermediate poses for duplicates and reversals. If neutral differs from idle, review both drawings before selecting the first idle frame. Keep the side runs, wave, jump and both gaze rows. Select three tilt columns from row 8 and map them to the [motion settings](../../../DEVELOPMENT.md#pet-settings). Omit rows 5–7 and the duplicate neutral.
+
+## Vertical returns
+
+The extended sheet has no front stride. Row 7 is a work animation. With only the sheet, omit `motion.verticalRun` and `running-front.png` so vertical returns use one hop. If separate front artwork is available, check its [footwork](../desknest-pet-art/references/pose-review.md#feet-and-takeoff) before enabling it. Verify the chosen [return route](../desknest-motion/SKILL.md#return-to-nest) after registration.
 
 ## Decide how to render the pet
 
-The checker's percentages include tails and other moving parts. Use them to find suspect poses. For example, Tsuki's right-facing pose at 90 degrees originally lost 17.54% of the visible area relative to idle. The corrected sheet lost only 0.15%. Yaya's corrected right-facing pose gains 7.83% with the tail visible. Measure torso stability separately in the [pose review](../desknest-pet-art/references/pose-review.md).
+The checker's percentages include tails and other moving parts. Use them to find suspect poses. Measure torso stability separately in the [pose review](../desknest-pet-art/references/pose-review.md).
 
 Each sheet cell supplies 192 x 208 pixels. The current Large Retina view needs 336 x 364. Splitting or enlarging a sheet cannot recover the missing detail. Prefer the original pose strips when available. With only the sheet, verify the mapping at native resolution and explain the quality limit before choosing a redraw or accepting a softer result.
 
@@ -40,4 +44,4 @@ Each sheet cell supplies 192 x 208 pixels. The current Large Retina view needs 3
 
 Keep each cell's margins and foot position when extracting it. For asymmetric designs, preserve the supplied left and right poses. Reusing a mirrored run can reverse markings.
 
-Continue with [pet registration](../desknest-pet-art/SKILL.md#add-a-pet) and [verification](../desknest-verify/SKILL.md). On a clean installation with no source sheet available, select the new pet from the built-in picker and switch back to each existing pet. Check the portrait, restored settings and nest placement.
+Continue with [pet registration](../desknest-pet-art/SKILL.md#add-a-pet). On a clean installation with no source sheet available, select the new pet from the built-in picker and switch back to each existing pet. Check the portrait, restored settings and nest placement.

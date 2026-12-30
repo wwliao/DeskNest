@@ -1,13 +1,19 @@
 ---
 name: desknest-pet-art
-description: Use when adding a DeskNest pet, changing color, contours, tails or size, fixing blurry or clipped PNG poses, preserving expressions, or changing a menu bar headshot.
+description: DeskNest pet registration, palette and contour edits, feet and ankles, separate tails, size changes, blurry or clipped poses and menu portraits.
 ---
 
 # Work on pet artwork
 
 ## Fix a pose or change the size
 
-Run the [pose review](references/pose-review.md) before and after the change for every affected pet.
+Start with a [reference](references/pose-review.md#establish-a-reference) for each affected pet. Compare the same frames before and after the change.
+
+- [Colors and contours](references/pose-review.md#color-and-contour-changes) for fills, ink and alpha.
+- [Feet and takeoff](references/pose-review.md#feet-and-takeoff) for broken ankles, toe placement or sliding. For a bird floating in the nest, check [perch alignment](../desknest-nest-art/SKILL.md#nest-and-perch).
+- [Separate tails](references/pose-review.md#separate-tails) for layer alignment and clipping. Check [tail motion](../desknest-motion/SKILL.md#tail-motion) for timing and direction.
+
+Finish with the [visual checks](references/pose-review.md#visual-checks) and [verification](../desknest-verify/SKILL.md).
 
 Use `PetSize.dimensions` in [Behavior.swift](../../../Sources/Behavior.swift) for a user-selected size. If only a turn or action looks too large, correct its alignment in the PNG strip before export. A window resize changes every frame and its click target.
 

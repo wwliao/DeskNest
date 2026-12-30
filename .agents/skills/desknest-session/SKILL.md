@@ -1,6 +1,6 @@
 ---
 name: desknest-session
-description: Use for DeskNest pet selection, preferences, restore and reset, display changes, Hide and Show, or Return to Nest behavior.
+description: DeskNest selection, saved preferences, reset, display changes, visibility, nest position and Return to Nest locks, cancellation or restoration.
 ---
 
 # Change session state
@@ -27,10 +27,10 @@ Drag the nest across displays with a perched bird and with an empty nest. Only a
 
 ## Change visibility
 
-Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. The bird and nest should reappear at their original positions.
+Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. Both should reappear immediately. The bird should return from its current position to the saved nest.
 
 ## Return to Nest
 
-Start away from the nest in each mode. Check that the bird runs from its current position, hops over the rim and lands on the perch. Try moving the nest during the run and hop. Its position must stay fixed until the bird lands. Dragging the bird cancels the return and releases the lock. In Follow, only pointer movement after landing should draw the bird away.
+Start away from the nest in each mode. Exercise the [return routes](../desknest-motion/SKILL.md#return-to-nest), including a short hop. Try moving the nest and clicking the bird during each phase. A click must not interrupt the return. The nest must stay fixed until the bird lands. Dragging the bird cancels the return and releases the lock. In Follow, only pointer movement after landing should draw the bird away.
 
 Switch pets or quit during a return. The bird should be perched when restored. Keep first launch, reset and recovery from a disconnected display immediate.
