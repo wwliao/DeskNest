@@ -3,15 +3,19 @@ import AppKit
 // The README uses the same sprite books and motion engine as the desktop.
 enum ReadmeMedia {
     static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
-        // Pair the front view with the same left-facing profile for every bird.
-        let wide = book[.neutral].tail != nil
-        let side = book[.gaze(12)].tail != nil && !wide
-        let pair = canvas(width: wide ? 800 : 600, height: 364)
-        let left = side ? Cell.gaze(12) : Cell(2, 0)
-        let centers = wide ? [256, 496] : (side ? [142, 424] : [150, 450])
-        for (center, pose) in zip(centers, [Cell.neutral, left]) {
-            let frame = book[pose].picture
-            let body = CGRect(x: center - frame.width / 2, y: 20, width: frame.width, height: frame.height)
+        // Fit the standing body once, before drawing either pose or its separate tail.
+        let front = book[.neutral]
+        let mask = front.mask
+        let top = mask.firstIndex { $0 >= 128 }! / 192
+        let bottom = mask.lastIndex { $0 >= 128 }! / 192
+        let scale = min(1, 155 / CGFloat(bottom - top + 1))
+        let width = CGFloat(front.picture.width) * scale
+        let height = CGFloat(front.picture.height) * scale
+        let originY = (36 - CGFloat(207 - bottom) * SpriteBook.density * scale).rounded()
+        let pair = canvas(width: 800, height: 364)
+        let poses: [(CGFloat, Cell)] = [(256, .neutral), (496, Cell(2, 0))]
+        for (center, pose) in poses {
+            let body = CGRect(x: center - width / 2, y: originY, width: width, height: height)
             book[pose].draw(in: body, on: pair)
         }
         let image = NSBitmapImageRep(cgImage: pair.makeImage()!)

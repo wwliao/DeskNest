@@ -208,6 +208,7 @@ struct Checks {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
         checkAbout()
         try checkCatalog(root)
+        try checkPetPreviews(root.deletingLastPathComponent())
         for kind in pets { try run(kind, root: root) }
         checkNest()
         print("Passed", checks, "checks")

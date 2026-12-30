@@ -115,8 +115,10 @@ The small icon uses a simplified weave. `Tools/Preview.swift` composites the
 same PNGs and animation frames over a demo background. It switches pets every
 seven seconds for the demo.
 
-`Tools/ReadmeMedia.swift` renders front and side views and drives Tsuki through
-the three modes with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
+`Tools/ReadmeMedia.swift` pairs each standing pose with the first frame of the
+leftward run. Both poses use the same scale, based on standing height without
+the separate tail. The tool also drives Tsuki through the three modes
+with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
 when the pointer reaches Tsuki. A ring highlights the click or drag in the
 demos only.
 
