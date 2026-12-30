@@ -146,7 +146,7 @@ private struct RelaxMotion {
     }
 
     private mutating func wave() {
-        // Both strips start and end with the wing down. Sweep twice before settling.
+        // Wave strips start and end with the wing down. Sweep twice before settling.
         let beat = Double.random(in: 0.12...0.15, using: &random)
         hold(.neutral, for: 0.12)
         hold(Cell(3, 0), for: beat)

@@ -6,6 +6,7 @@ class SpriteBook {
     struct Sprite {
         let picture: CGImage
         let mask: [UInt8]
+        var tail: Tail?
         // Convert the unflipped view coordinates to top-down mask pixels.
         func contains(_ p: CGPoint, size: CGSize) -> Bool {
             guard p.x >= 0, p.y >= 0, p.x < size.width, p.y < size.height else { return false }

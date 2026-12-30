@@ -15,9 +15,11 @@ import UniformTypeIdentifiers
             return CGImageSourceCreateImageAtIndex(src,0,nil)!
         }
         let back = load("Home.png"), front = load("HomeFront.png")
-        let width=356, height=410
+        let height=410
         let colors = CGColorSpaceCreateDeviceRGB()
-        func render(_ sprite: CGImage, _ size: CGSize) -> CGImage {
+        func render(_ sprite: SpriteBook.Sprite, _ size: CGSize) -> CGImage {
+            // Keep the same scale and leave room on both sides for the long tail.
+            let width = sprite.tail != nil && size == PetSize.large.dimensions ? 480 : 356
             let c = CGContext(data:nil, width:width, height:height, bitsPerComponent:8, bytesPerRow:0,
                               space:colors, bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
             c.interpolationQuality = .high
@@ -30,7 +32,7 @@ import UniformTypeIdentifiers
             let frame = CGRect(x:(point.x-size.width/2).rounded(),y:(point.y-size.height/2).rounded(),
                                width:size.width,height:size.height)
             c.draw(back,in:nest.homeFrame)
-            c.draw(sprite,in:frame)
+            sprite.draw(in: frame, on: c)
             c.draw(front,in:nest.homeFrame)
             return c.makeImage()!
         }
@@ -42,7 +44,7 @@ import UniformTypeIdentifiers
             nest.select(pet, now:t)
             for size in PetSize.allCases {
                 nest.resize(size, now:t)
-                let img=render(b[.neutral].picture, size.dimensions)
+                let img=render(b[.neutral], size.dimensions)
                 let file=dest.appendingPathComponent(pet.id+"-"+size.rawValue+".png")
                 try NSBitmapImageRep(cgImage:img).representation(using:.png,properties:[:])!.write(to:file)
             }
@@ -63,7 +65,7 @@ import UniformTypeIdentifiers
             var previous:Cell?
             for (i, cell) in frames[start..<(start+210)].enumerated() {
                 if cell != previous {
-                    samples.append((index*210+i,render(b[cell].picture,nest.size.dimensions)))
+                    samples.append((index*210+i,render(b[cell],nest.size.dimensions)))
                     previous=cell
                 }
             }

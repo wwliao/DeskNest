@@ -8,6 +8,23 @@ struct Checks {
         checks += 1
         if !condition { fatalError("FAILED: " + label) }
     }
+    // Sample the crest above the eye rings. The 95th percentile catches
+    // bright streaks without treating a few antialiased pixels as a flash.
+    private static func crestBrightness(_ sprite: SpriteBook.Sprite) -> Int {
+        let top = sprite.mask.firstIndex(where: { $0 >= 128 })! / 192
+        let canvas = SpriteBook.context(width: 192, height: 208)!
+        canvas.draw(sprite.picture, in: CGRect(x: 0, y: 0, width: 192, height: 208))
+        let bytes = canvas.data!.assumingMemoryBound(to: UInt8.self)
+        var levels = [Int]()
+        withExtendedLifetime(canvas) {
+            for i in (top * 192)..<((top + 16) * 192) where bytes[4 * i + 3] >= 245 {
+                let red = Int(bytes[4 * i]), green = Int(bytes[4 * i + 1]), blue = Int(bytes[4 * i + 2])
+                levels.append((red * 3 + green * 6 + blue) / 10)
+            }
+        }
+        return levels.sorted()[levels.count * 95 / 100]
+    }
+
     // Fixed input makes the long animation test reproducible.
     private struct TestRandom: RandomNumberGenerator {
         var state: UInt64 = 12345
@@ -199,7 +216,14 @@ struct Checks {
         let poseDirectory = root.appendingPathComponent("Pets/" + kind.id + "/Poses")
         let book = kind.load(from: root)!
         let body = kind == .yaya ? YayaBook(url: poseDirectory, includeTail: false)! : book
-        check(book.frames.count == 74, "all sprite cells")
+        check(Set(book.frames.keys) == kind.cells, "exact sprite keys for \(kind.id)")
+        if kind == .hoshi { checkHoshi(book, root: root) }
+        if kind == .sanko || kind == .hoshi {
+            let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
+            let range = levels.max()! - levels.min()!
+            check(range <= 8, "\(kind.id) crest lighting stays consistent across gaze directions")
+            check(levels.max()! <= 65, "\(kind.id) keeps its dark matte crest")
+        }
         let size = PetSize.medium.dimensions
         let center = CGPoint(x: 750, y: 490)
         let box = CGRect(x: 0, y: 40, width: 1512, height: 910)
@@ -216,7 +240,12 @@ struct Checks {
         check(!icon.isTemplate, "full-color menu bar portrait")
         check(icon.accessibilityDescription == kind.id, "accessible menu bar label")
         check(icon.size == CGSize(width: 20, height: 20), "square menu bar headshot")
-        let edge = kind == .yaya ? 154 : 170
+        let edge: Int
+        switch kind {
+        case .sanko: edge = 170
+        case .yaya: edge = 154
+        case .hoshi: edge = 170
+        }
         check(icon.representations.first?.pixelsWide == edge && icon.representations.first?.pixelsHigh == edge,
               "source resolution of cropped face")
         print("PASS  Full-color", kind.id, "head in the menu bar")
@@ -229,7 +258,7 @@ struct Checks {
         check(neutral.contains(CGPoint(x:60,y:42),size:size), "belly")
         check(!neutral.contains(CGPoint(x:60,y:124),size:size), "space above head")
         check(neutral.mask == book[Cell(0,0)].mask, "idle neutral")
-        print("PASS  All 74 sprites and hit masks")
+        print("PASS  All \(book.frames.count) sprites and hit masks")
         // Use alpha coverage to compare apparent size, while allowing
         // a nod to lower the head. Check the tail separately from body scale.
         func coverage(_ s: SpriteBook.Sprite) -> Int { s.mask.filter { $0 >= 128 }.count }

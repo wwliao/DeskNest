@@ -7,7 +7,7 @@
   <a href="#building-from-source">Build from source</a>
 </p>
 
-DeskNest brings **one pet at a time** to your desktop. Pick Sanko or Yaya
+DeskNest brings **one pet at a time** to your desktop. Pick Sanko, Yaya or Hoshi
 and watch your bird turn toward the pointer, hop after it, or settle into
 a nest you can move around your desktop.
 
@@ -16,23 +16,26 @@ app in English or Traditional Chinese.
 
 ## Meet the pets
 
-| Sanko | Yaya |
-| :---: | :---: |
-| <img src="docs/images/Sanko.png" width="360" alt="Full-body views of Sanko facing forward and looking left"> | <img src="docs/images/Yaya.png" width="360" alt="Full-body views of Yaya facing forward and looking left, showing his gold-tipped tail"> |
-| **Female** · Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98) | **Male** · Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA) |
-| Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. | Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
+The [1.0.0 download](https://github.com/wwliao/DeskNest/releases/tag/v1.0.0)
+includes Sanko and Yaya. To try Hoshi, [build from source](#building-from-source).
+
+| Pet | About the bird |
+| :---: | :--- |
+| <img src="docs/images/Sanko.png" width="300" alt="Sanko facing forward and looking left"> | **Sanko** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. |
+| <img src="docs/images/Yaya.png" width="300" alt="Yaya facing forward and looking left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
+| <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Hoshi shares Sanko’s bright eye rings. He has plum-colored wings and two long tail feathers that rise above the rim of the nest. |
 
 To switch companions, click the portrait in the menu bar and choose
 **Switch Pet**. Each bird remembers its size, position, mode and preferences
 for Auto Relax and Click Through.
 
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns waving a wing from the nest">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko, Yaya and Hoshi taking turns waving a wing from the nest">
 </p>
 
 ## Features
 
-Choose Observe, Follow or Relax from the menu bar. Both birds can jump and
+Choose Observe, Follow or Relax from the menu bar. Each bird can jump and
 return to the nest in any mode.
 
 | Feature | Sanko in action |
@@ -50,7 +53,7 @@ your bird rests after the pointer stays still for 5.5 seconds. Move the
 pointer to resume the selected mode. You can adjust the delay in Settings.
 
 With **Click Through** off, you can drag your bird or the nest to another
-spot or display. Both birds share the nest, and DeskNest remembers where
+spot or display. All three birds share the nest, and DeskNest remembers where
 you put it. Hiding the nest leaves the bird in place.
 
 ## Requirements
@@ -104,7 +107,7 @@ code commercially, including the Swift drawing tools. Keep the copyright
 and license notices with copies or substantial portions of the software.
 
 **Artwork** by Wen-Wei Liao is licensed under
-[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Sanko, Yaya, the nest,
+[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Sanko, Yaya, Hoshi, the nest,
 icons and animations, including images rendered by the drawing tools.
 When sharing the artwork for noncommercial purposes, credit the creator,
 link to the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/)

@@ -363,6 +363,13 @@ extension Checks {
         check(n.rate == 30 && n.model?.activeMode == .relax, "manual Relax")
         n.show(false, now: 8)
         check(n.rate == 0 && n.hidden, "stop hidden timers")
+        n.select(.hoshi, now: 8.1)
+        check(n.atHome && n.size == .medium && n.model?.mode == .observe && n.autoRelax &&
+              !n.hidden && !n.clickThrough, "Hoshi starts with his own defaults")
+        let hoshiPoint = CGPoint(x: 450, y: 320)
+        n.drag(to: hoshiPoint, cursor: hoshiPoint, now: 8.2)
+        n.setMode(.relax, now: 8.3)
+        n.setAutoRelax(false, now: 8.4)
         n.select(.sanko, now: 9)
         check(n.model?.center == pt && n.clickThrough && n.size == .large && !n.autoRelax, "independent state")
         check(n.model?.mode == .follow && !n.hidden && n.rate == 60, "resume Follow")
@@ -401,6 +408,10 @@ extension Checks {
         check(restored.rate == 30 && restored.model?.mode == .follow, "auto relax does not replace Follow")
         restored.tick(now: 33.1, cursor: cursor)
         check(restored.rate == 60, "resume immediately")
+        restored.select(.hoshi, now: 33.5)
+        check(restored.selected == .hoshi && restored.model?.center == hoshiPoint &&
+              restored.size == .medium && restored.model?.mode == .relax && !restored.autoRelax,
+              "restore Hoshi independently after switching away and relaunching")
         restored.select(.yaya, now: 34)
         check(restored.model?.mode == .relax && restored.size == .small, "second pet restored")
         restored.changeScreens([external], now: 35)
@@ -409,6 +420,6 @@ extension Checks {
         check(restored.delay == 5.5 && restored.nestVisible && restored.selected == .yaya && restored.size == .medium, "reset settings")
         restored.select(.sanko, now: 37)
         check(restored.autoRelax && restored.size == .medium && restored.atHome && !restored.clickThrough, "reset inactive profile")
-        print("PASS  Single selection, nest, both profiles, visibility, custom idle time, display changes and reset")
+        print("PASS  Single selection, nest, all profiles, visibility, custom idle time, display changes and reset")
     }
 }

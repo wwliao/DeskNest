@@ -4,13 +4,19 @@ import AppKit
 enum ReadmeMedia {
     static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
         // Pair the front view with the same left-facing profile for every bird.
-        let pair = canvas(width: 600, height: 364)
-        let left = Cell.gaze(12)
-        // Keep the feet on one line and leave extra space for Yaya's tail.
-        let centers = pet == .sanko ? [150, 450] : [142, 424]
+        let pair = canvas(width: pet == .hoshi ? 800 : 600, height: 364)
+        // Show Hoshi in a leftward stride so the feathers trail his body.
+        let left = pet == .hoshi ? Cell(2, 0) : Cell.gaze(12)
+        let centers: [Int]
+        switch pet {
+        case .sanko: centers = [150, 450]
+        case .yaya: centers = [142, 424]
+        case .hoshi: centers = [256, 496]
+        }
         for (center, pose) in zip(centers, [Cell.neutral, left]) {
             let frame = book[pose].picture
-            pair.draw(frame, in: CGRect(x: center - frame.width / 2, y: 20, width: frame.width, height: frame.height))
+            let body = CGRect(x: center - frame.width / 2, y: 20, width: frame.width, height: frame.height)
+            book[pose].draw(in: body, on: pair)
         }
         let image = NSBitmapImageRep(cgImage: pair.makeImage()!)
         try image.representation(using: .png, properties: [:])!.write(to: directory.appendingPathComponent(pet.id + ".png"))

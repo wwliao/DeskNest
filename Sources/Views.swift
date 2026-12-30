@@ -93,7 +93,12 @@ struct ChoiceView: View {
 
     private func card(_ pet: Pet) -> some View {
         let picked = selection == pet
-        let color = pet == .sanko ? Color.indigo : Color.green
+        let color: Color
+        switch pet {
+        case .sanko: color = .indigo
+        case .yaya: color = .green
+        case .hoshi: color = .purple
+        }
         let dark = appearance == .dark
         return Button {
             selection = pet
@@ -104,11 +109,20 @@ struct ChoiceView: View {
                         LinearGradient(colors: [color.opacity(dark ? 0.25 : 0.14), color.opacity(dark ? 0.08 : 0.04)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing)
                         Ellipse().fill(.black.opacity(dark ? 0.24 : 0.09)).frame(width: 68, height: 8)
+                            .offset(x: pet == .hoshi ? 12 : 0)
                             .padding(.bottom, 15)
-                        if let picture = books[pet]?[.neutral].picture {
-                            Image(decorative: picture, scale: 2)
-                                .resizable().interpolation(.high).frame(width: 144, height: 156)
-                                .padding(.bottom, 12)
+                        if let pose = books[pet]?[.neutral] {
+                            Canvas { context, size in
+                                let body = CGRect(x: (size.width - 144) / 2, y: 0, width: 144, height: 156)
+                                context.withCGContext { c in
+                                    c.translateBy(x: 0, y: size.height)
+                                    c.scaleBy(x: 1, y: -1)
+                                    c.interpolationQuality = .high
+                                    pose.draw(in: body, on: c)
+                                }
+                            }
+                            .frame(height: 156).padding(.bottom, 12)
+                            .offset(x: pet == .hoshi ? 12 : 0)
                         }
                     }
                     .frame(height: 180)
@@ -158,7 +172,7 @@ struct ChoiceView: View {
                 }.keyboardShortcut(.defaultAction)
             }.controlSize(.large)
         }
-        .padding(24).frame(width: 502)
+        .padding(24).frame(width: 696)
         .tint(accent)
     }
 }
@@ -223,8 +237,8 @@ struct SettingsView: View {
             Button(tr("Cancel", "取消"), role: .cancel) {}
             Button(tr("Reset", "恢復"), role: .destructive) { seconds = 5.5; reset() }
         } message: {
-            Text(tr("Show the nest in the lower right and reset both pets. Keep the current pet, language and login setting.",
-                    "將小窩移回右下角並顯示，重設兩隻寵物的偏好。保留目前選擇的寵物、語言和登入設定。"))
+            Text(tr("Show the nest in the lower right and reset all pets. Keep the current pet, language and login setting.",
+                    "將小窩移回右下角並顯示，重設所有寵物的偏好。保留目前選擇的寵物、語言和登入設定。"))
         }
         .alert(tr("Login setting unavailable", "無法更新登入設定"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } })) {

@@ -22,11 +22,11 @@ To resume, set `studio` and `run` to the script and saved revision paths. Read t
 
 ## Prepare the artwork
 
-Inspect the supplied images first. Use the image generation tool with `transparent_background: true`. Save each unmodified PNG, prompt and reference list under `originals/`. After appearance approval, attach `canonical.png` to every request and include the relevant approved pose for a repair. Specify the exact gesture, facing, frame order and features that must stay fixed.
+Inspect the supplied images first. Use the image generation tool with `transparent_background: true`. Save each unmodified PNG, prompt and reference list under `originals/`. After appearance approval, attach `canonical.png` to every request and include the relevant approved pose for a repair. Specify the exact gesture, facing, frame order and features that must stay fixed. Include the [feather shading guide](../../desknest-pet-art/references/pose-review.md#feather-shading) in the first drawing prompt and every pose or repair prompt. Match the approved neutral pose across strips, including any separate tail.
 
 Ask for a single horizontal row of complete, separated poses with clear margins and a consistent viewpoint. Exclude shadows, labels, guides and background art. Check each original with `xcrun swift "$studio" source "$file"`. Inspect the alpha edges against light and dark backgrounds. Redraw only the affected poses if a pose is clipped, too small, fused to a neighbor or off model.
 
-Use a 192 x 208 logical canvas with a top-left origin. Compare the torso and planted feet with both existing pets at the same magnification. The plan's targets are starting values. The current birds stand about 155 to 170 units tall with their feet at y = 195 to 199. Record `eyeLineY` in logical units and `portraitCrop` as `[x, y, width, height]` in original pixels. The app's eye offset is `104 - eyeLineY`.
+Use a 192 x 208 logical canvas with a top-left origin. Compare the torso and planted feet with the reference pets at the same magnification. The plan's targets are starting values. The current birds stand about 155 to 170 units tall with their feet at y = 195 to 199. Record `eyeLineY` in logical units and `portraitCrop` as `[x, y, width, height]` in original pixels. The app's eye offset is `104 - eyeLineY`.
 
 Keep the original resolution in `Poses/`. Cut at transparent gaps and record each source rectangle, alignment and scale. Anchor the torso and feet at a shared scale. Fitting every outline separately makes the body shrink when a wing extends. Preserve lift during jumps. Leave room for the crest, bill, wings and tail throughout.
 
@@ -35,6 +35,8 @@ Follow [SpriteBook.place](../../../../Sources/Artwork/SpriteBook.swift) for a si
 Preview at 84 x 91, 120 x 130 and 168 x 182 points. Use [Home.perch](../../../../Sources/Nest.swift) and the [preview layer order](../../../../Tools/Preview.swift) to place the pet between `Home.png` and `HomeFront.png`. Check the feet with the nest hidden and the seat depth with the rim visible.
 
 ## Draw the poses
+
+When a new pet shares another pet’s poses, start with the complete original sequence. Preserve the eyes, outlines and motion timing wherever the design matches. Check for inherited features that should disappear, such as Sanko’s short tail on Hoshi. Compare each pair of frames and play both sequences in sync before approval.
 
 Read the counts from `stripFrames`. Keep these poses in left-to-right playback order.
 
@@ -77,6 +79,6 @@ Compare each strip to the planned count and order on a numbered contact sheet. T
 
 ## Integrate on request
 
-Check the current [cell layout](../../../../Sources/Behavior.swift), [bundle check](../../../../Sources/DeskNest.swift) and [tests](../../../../Tests/Checks.swift) before [registering a pet](../../desknest-pet-art/SKILL.md#add-a-pet). The existing books supply 74 cells. These strips need a mapping for neutral, tilt and the required actions. Validate the keys each pet actually uses. Keep the existing books intact and avoid padding unused rows with duplicate drawings.
+Check the current [cell layout](../../../../Sources/Behavior.swift), [bundle check](../../../../Sources/DeskNest.swift) and [tests](../../../../Tests/Checks.swift) before [registering a pet](../../desknest-pet-art/SKILL.md#add-a-pet). Sanko and Yaya have 74 cells each. Hoshi uses 51, including the neutral alias and three tilt frames. List the required keys in `Pet.cells`. Validate the keys each pet actually uses. Keep the existing books intact and avoid padding unused rows with duplicate drawings.
 
 Check the new pet's wave in [manual and automatic Relax](../../desknest-motion/SKILL.md#relax-gestures). Complete [app verification](../../desknest-verify/SKILL.md) for every bundled pet.

@@ -91,16 +91,27 @@ final class Perch: NSPanel {
     private(set) var displayed: Cell?
     override func click() { controller?.jump() }
 
-    func show(_ cell: Cell, book: SpriteBook) {
-        guard displayed != cell || displayedBook !== book else { return }
+    private let feathers = CALayer()
+    private let body = CALayer()
+
+    func show(_ cell: Cell, book: SpriteBook, bodyFrame: CGRect, tail: CGRect?) {
+        guard displayed != cell || displayedBook !== book || body.frame != bodyFrame ||
+              feathers.frame != (tail ?? .zero) else { return }
         displayedBook = book
         displayed = cell
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        layer?.contents = book[cell].picture
-        layer?.contentsGravity = .resizeAspect
-        layer?.magnificationFilter = .linear
-        layer?.minificationFilter = .trilinear
+        if body.superlayer == nil {
+            for part in [feathers, body] {
+                part.minificationFilter = .trilinear
+                layer?.addSublayer(part)
+            }
+            body.contentsGravity = .resizeAspect
+        }
+        feathers.frame = tail ?? .zero
+        feathers.contents = book[cell].tail?.picture
+        body.frame = bodyFrame
+        body.contents = book[cell].picture
         CATransaction.commit()
     }
 }

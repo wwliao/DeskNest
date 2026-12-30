@@ -1,6 +1,6 @@
 ---
 name: desknest-pet-art
-description: Use when adding a DeskNest pet, adjusting apparent size, fixing blurry or clipped PNG poses, preserving expressions, or changing a menu bar headshot.
+description: Use when adding a DeskNest pet, adjusting size or shading, fixing blurry or clipped PNG poses, preserving expressions, or changing a menu bar headshot.
 ---
 
 # Work on pet artwork
@@ -15,7 +15,7 @@ Use `PetSize.dimensions` in [Behavior.swift](../../../Sources/Behavior.swift) fo
 
 For an unchecked `spritesheet-extended.png`, start with the [sheet assessment](../desknest-import-pet/SKILL.md). Follow the [project map](../../../DEVELOPMENT.md) and use a unique, stable `Pet.id` for saved settings and the PNG folder. Derive eye height, pose anchors and portrait crop from the new pet. Sanko and Yaya have different proportions.
 
-Verify every required `Cell` key and the drawing it represents. The bundle check in [DeskNest.swift](../../../Sources/DeskNest.swift) verifies only frame count and portrait size for each loaded pet. A misassigned pose can pass those checks.
+Verify every required `Cell` key and the drawing it represents. The bundle check in [DeskNest.swift](../../../Sources/DeskNest.swift) verifies the cell keys and portrait size for each loaded pet. A misassigned pose can pass those checks.
 
 Exercise selection, motion, switching away and relaunch. Check the fixed-width picker and tint choices in [Views.swift](../../../Sources/Views.swift). Give the new portrait its own expected crop in [Checks.swift](../../../Tests/Checks.swift). Run the [pose review](references/pose-review.md) on the new pet and compare existing pets against their saved frames.
 

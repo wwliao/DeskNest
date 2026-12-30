@@ -15,7 +15,7 @@ struct Preferences: Codable, Equatable {
     static let delayRange = 0.5...120.0
     var delay = 5.5
     var nestVisible = true
-    // Shared by both pets. Older profiles have no point and use the main display.
+    // Shared by all pets. Older profiles have no point and use the main display.
     var nestCenter: CGPoint?
     var selected: Pet?
     var pets: [String: PetOptions] = [:]

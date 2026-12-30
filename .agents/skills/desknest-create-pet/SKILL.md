@@ -15,13 +15,13 @@ Start with the character brief. Route an existing `spritesheet-extended.png` to 
 
 ## Approve the appearance
 
-Generate one front-facing, open-eyed pose using the [PNG and scale requirements](references/production.md#prepare-the-artwork). Show the original, the three desktop sizes beside Sanko and Yaya, the pet in the nest and a 20 pt head portrait on light and dark backgrounds.
+Generate one front-facing, open-eyed pose using the [PNG and scale requirements](references/production.md#prepare-the-artwork). Compare the new pose with the [feather shading guide](../desknest-pet-art/references/pose-review.md#feather-shading) before drawing any motion. Show the original, the three desktop sizes beside Sanko and Yaya, the pet in the nest and a 20 pt head portrait on light and dark backgrounds.
 
 Wait for the owner to approve the appearance, proportions and perch position. Save the chosen original as `canonical.png`. In `character.json`, update the measurements, eye line and portrait crop, then set `approval.appearance` to the approved revision.
 
 ## Approve the motion
 
-Reuse the approved face and proportions. Make a short prototype with a blink, travel in each direction, a jump, a tilt, the four cardinal looks and **all four wave frames**. Run the [prototype checks](references/production.md#check-the-frames) and show the owner a timed preview at Medium.
+Reuse the approved face and proportions. Follow the [pose sequence and reuse guidance](references/production.md#draw-the-poses). Make a short prototype with a blink, travel in each direction, a jump, a tilt, the four cardinal looks and **all four wave frames**. Run the [prototype checks](references/production.md#check-the-frames) and show the owner a timed preview at Medium.
 
 In the Relax preview, place an occasional wave at a randomly chosen pause between completed blinks, glances or tilts. Start and end in neutral. Include at least one full wave so the owner can judge the transition. Leave the app scheduler unchanged.
 

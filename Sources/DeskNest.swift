@@ -18,7 +18,7 @@ struct DeskNest {
                       CGImageSourceCreateImageAtIndex(image, 0, nil) != nil else { exit(1) }
             }
             for pet in Pet.allCases {
-                guard let book = pet.load(from: root), book.frames.count == 74,
+                guard let book = pet.load(from: root), pet.cells == Set(book.frames.keys),
                       book.menuBarIcon.size == NSSize(width: 20, height: 20) else { exit(1) }
                 print("PASS  \(pet.id) · \(book.frames.count) frames and portrait")
             }

@@ -6,10 +6,18 @@ The front view once looked larger than a turned pose even though both frames fil
 
 Use each bird's own `Cell(0, 0)` as the neutral reference. Save the original, the failing pose and their transition at the same display size, zoom and screen position. Hide the nest to expose the feet. Compare the body against the same bird throughout the sequence.
 
+## Feather shading
+
+Use Sanko and Yaya as style references. Keep feathers matte with subtle, broad changes in tone. Preserve the species’ color markings and the white catchlights in open eyes. Keep bright rims, glossy streaks and reflected highlights off the crest, wings and tail.
+
+Compare the neutral pose and menu portrait with the references at the same display size on light and dark backgrounds. For a repair, match the bird’s neutral pose and both neighboring frames.
+
 ## When the body seems to grow or shrink
 
 - Align the torso and planted feet first. A bounding box grows when a crest turns, a wing extends or a tail appears. Fitting each box to the same height makes the chest pulse.
 - For [Sanko](../../../../Sources/Artwork/SankoBook.swift), match the head at the shoulders. Keep the collar seam below the eyes and bill, including the deepest nod. Inspect strip cuts for clipped crest tips and stray feathers from the next pose.
+- Play [Hoshi](../../../../Sources/Artwork/HoshiBook.swift) beside the original Sanko in sync. Compare every pose, including headings 2 through 4 in both directions. Keep the same crest, pupils, eye reflections, height and foot placement. Inspect the belly and ankles with the long tail hidden. Sanko’s short tail must be absent from Hoshi’s drawing and hit mask.
+- Restore Hoshi’s two long feathers behind the body. Check both running directions and both screen edges at each size. Only the tail may shorten at an edge. During a jump, keep the root on the rump and let both feathers dip together, then recover by landing.
 - For [Yaya](../../../../Sources/Artwork/YayaBook.swift), compare the torso with `includeTail: false`. Restore the tail behind the body for the final review. It should appear in the appropriate side views and both walking directions.
 - Keep a consistent scale through each jump. Preserve the lift at the apex and match the resting floor at takeoff and landing.
 - For waves, compare the foot center and floor in all four frames with the neutral pose. Centering a raised wing by its outline made Yaya slide sideways. Check both sweeps with the nest hidden, then restore the rim.
@@ -24,8 +32,12 @@ If `scale * density` exceeds one, obtain a larger original or redraw the affecte
 
 Run `./test.sh` and record the worst difference for each bird. [Checks.swift](../../../../Tests/Checks.swift) counts mask pixels with alpha at least 128. Each of the 16 tail-free gaze poses must differ from neutral by less than 1% in area. Jump endpoints have a separate limit of less than 4%. Check the foot and wing assertions too. A shifted body can keep exactly the same area.
 
+For the two flycatchers, the tests also sample the brightest crest feathers above the eyes across all 16 turns. Check the wings, tail and other gestures visually.
+
 ## Visual checks
 
 At Small, Medium and Large, sweep the pointer around the bird in Observe, then return to eye level at the center. Alternate front and profile. Trigger a jump, run in both directions in Follow, and watch the blink and tilt in Relax. Review any other changed strip frame by frame.
+
+Step through head turns, wing lifts and tail movement with all layers visible. Check [feather shading](#feather-shading) across transitions and loop boundaries. If a feather flashes brighter or darker, correct the affected frame and replay the sequence at normal speed.
 
 Check for sudden size changes, sliding feet, blurred edges, seams and changes in expression. Restore the nest and check the feet against the rim. Report the affected pet, size and transition for any remaining defect. A passing area check cannot certify the face or movement.

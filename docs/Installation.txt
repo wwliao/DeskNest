@@ -38,7 +38,8 @@ normally with a double-click.
 
 Choose your pet
 
-Choose English or 正體中文, select Sanko or Yaya and click Start DeskNest.
+Choose English or 正體中文, select Sanko, Yaya or Hoshi, then click
+Start DeskNest.
 Your pet starts in the nest at the lower right of the main display.
 There is no Dock icon.
 
@@ -54,7 +55,7 @@ To bring your bird home, drag the empty nest under its feet and let go.
 Passing under the bird while you drag leaves it in place. Once your bird
 settles in, it moves with the nest.
 
-Both birds share the nest, and DeskNest remembers its position.
+All three birds share the nest, and DeskNest remembers its position.
 Uncheck Show Nest to hide it without moving the bird.
 
 Choose Return to Nest to watch your bird run back and hop into the nest.
@@ -106,7 +107,7 @@ animations. The Licenses folder next to DeskNest.app contains both licenses.
 正體中文
 --------
 
-DeskNest 是 macOS 桌面寵物，內建 Sanko 和 Yaya，一次顯示一隻。
+DeskNest 是 macOS 桌面寵物，內建 Sanko、Yaya 和 Hoshi，一次顯示一隻。
 適用於 macOS 13 或更新版本，包含 Apple 晶片與 Intel 執行檔。
 DeskNest 採用本機簽署，尚未經過 Apple 公證。
 
@@ -137,7 +138,7 @@ https://github.com/wwliao/DeskNest/releases/latest
 
 選擇寵物
 
-選擇「正體中文」或 English，點選 Sanko 或 Yaya，然後按「開始使用」。
+選擇「正體中文」或 English，點選 Sanko、Yaya 或 Hoshi，然後按「開始使用」。
 寵物會出現在主螢幕右下角的小窩裡。按選單列頭像或在鳥身上按右鍵開啟選單。
 DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
@@ -150,7 +151,7 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 牠也會自動回巢。拖曳途中經過鳥腳下不會觸發回巢。鳥坐好後，移動小窩時
 牠就會跟著移動。
 
-兩隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
+三隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
 取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
 
 點選「回巢」，鳥就會跑回來，輕輕跳進小窩。若鳥或小窩已隱藏，也會重新顯示。
@@ -167,7 +168,7 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 切換與偏好設定
 
-按選單最上方的「切換寵物」換另一隻，兩隻各自記住位置、模式、大小、
+按選單最上方的「切換寵物」換另一隻。每隻鳥會記住位置、模式、大小、
 自動放鬆開關和點擊穿透。預設中型，點擊穿透關閉。若開啟點擊穿透，
 請從選單列關閉後再拖曳鳥或小窩。暫時隱藏寵物後，從選單列點「顯示」即可找回。
 

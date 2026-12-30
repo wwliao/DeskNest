@@ -32,7 +32,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         saved = testing ? nil : Preferences.load(from: .standard)
         nest = Nest(preferences: saved, screens: screens, now: now)
         for pet in Pet.allCases {
-            guard let book = pet.load(from: root) else { artworkError(); return }
+            guard let book = pet.load(from: root, reusing: books) else { artworkError(); return }
             books[pet] = book
             heads[pet] = book.menuBarIcon
         }
@@ -107,12 +107,17 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         let origin = CGPoint(x: (model.center.x - model.size.width/2).rounded(),
                              y: (model.center.y - model.size.height/2).rounded())
-        let frame = CGRect(origin: origin, size: model.size)
+        let body = CGRect(origin: origin, size: model.size)
+        let sprite = book[model.cell]
+        let frame = sprite.panelFrame(for: body)
         if panel.frame != frame { panel.setFrame(frame, display: false) }
-        bird.show(model.cell, book: book)
+        let tail = sprite.tail?.frame(in: body, screen: Workspace.nearest(model.center, in: nest.screens))
+        bird.show(model.cell, book: book, bodyFrame: body.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                  tail: tail?.offsetBy(dx: -frame.minX, dy: -frame.minY))
         if !bird.pressed {
             let local = CGPoint(x: cursor.x - origin.x, y: cursor.y - origin.y)
-            let ignore = nest.clickThrough || !book[model.cell].contains(local, size: model.size)
+            let onTail = tail.map { sprite.tail?.contains(cursor, in: $0) == true } ?? false
+            let ignore = nest.clickThrough || !(onTail || sprite.contains(local, size: model.size))
             if panel.ignoresMouseEvents != ignore { panel.ignoresMouseEvents = ignore }
         }
         setVisible(panel, true)
@@ -298,6 +303,33 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             nest.select(pet, now: now)
             sync()
             precondition(panel.isVisible && panel.title == pet.id && home.isVisible && front.isVisible)
+            precondition(status.button?.image?.accessibilityDescription == pet.id)
+            let body = nest.model!
+            let sprite = books[pet]![body.cell]
+            let rect = CGRect(x: body.center.x - body.size.width / 2, y: body.center.y - body.size.height / 2,
+                              width: body.size.width, height: body.size.height)
+            precondition(panel.frame.size == sprite.panelFrame(for: rect).size)
+            render(body.center)
+            precondition(!panel.ignoresMouseEvents)
+            if let tail = sprite.tail {
+                let feathers = tail.frame(in: rect)
+                let tip = CGPoint(x: feathers.minX + feathers.width * 0.10,
+                                  y: feathers.minY + feathers.height * 0.89)
+                render(tip)
+                precondition(!panel.ignoresMouseEvents)
+                render(CGPoint(x: tip.x, y: feathers.minY))
+                precondition(panel.ignoresMouseEvents)
+                nest.clickThrough = true
+                render(tip)
+                precondition(panel.ignoresMouseEvents)
+                nest.clickThrough = false
+            }
+            nest.show(false, now: now)
+            sync()
+            precondition(!panel.isVisible && status.button?.image === hiddenIcon)
+            nest.show(true, now: now)
+            sync()
+            precondition(panel.isVisible && status.button?.image?.accessibilityDescription == pet.id)
             let rim = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.minY + 11)
             render(rim)
             precondition(!front.ignoresMouseEvents)

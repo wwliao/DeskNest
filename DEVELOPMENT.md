@@ -5,7 +5,7 @@ development copy before rebuilding. No external assets or packages are required.
 
 | Command | Result |
 | --- | --- |
-| `./test.sh` | Check both renderers, gaze, travel, relaxation, switching, saved positions and nest state |
+| `./test.sh` | Check all pet renderers, gaze, travel, relaxation, switching, saved positions and nest state |
 | `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
 | `./preview.sh` | Render the size previews, full-body portraits, feature demos and `dist/DeskNest.gif` |
 | `./package.sh` | Verify and package the app and source separately |
@@ -38,9 +38,19 @@ anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 
 ## Illustration and sources
 
-The Sanko and Yaya poses, face artwork and character-specific alignment logic
-come from the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. The nest is an
-original stylized drawing viewed slightly from above. Its leaves, woven straw
+The original poses and alignment logic for Sanko and Yaya come from
+the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. `HoshiBook` uses Sanko’s
+original poses and portrait crop. It applies a single palette sampled
+from Hoshi’s painted poses and clips Sanko’s short tail from the body
+and hit mask. Only `tail.png` is unique to Hoshi in the app bundle.
+
+When updating Sanko’s PNGs or alignment, check both flycatchers in sync.
+The clipping paths use the 336 × 364 display bitmap. Check the ankles,
+belly and both running profiles before restoring the long tail. `Tail`
+uses the same bounds for drawing and hit testing. At a screen edge,
+shorten the tail horizontally while keeping the body size and center.
+
+The nest is an original stylized drawing viewed slightly from above. Its leaves, woven straw
 and dimensions are illustrative. No biological scale is implied.
 
 Edit `Tools/NestDrawing.swift` for the vector contours and
@@ -48,8 +58,8 @@ Edit `Tools/NestDrawing.swift` for the vector contours and
 `Tools/main.swift` rasterizes the PNG layers, menu portraits and ICNS entries.
 The desktop uses a full background with the near rim repeated above the feet.
 The small icon uses a simplified weave. `Tools/Preview.swift` composites the
-same PNGs and animation frames over a demo background. It switches pets after
-seven seconds solely to demonstrate the two choices.
+same PNGs and animation frames over a demo background. It switches pets every
+seven seconds for the demo.
 
 `Tools/ReadmeMedia.swift` renders front and side views and drives Sanko through
 the three modes with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
@@ -67,6 +77,6 @@ and runs back before hopping into the nest in Return to Nest.
 In both drag demos, check that Sanko's feet stay visible until the first
 release. The rim should then cover her feet throughout the second drag.
 
-Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
+Copy the approved `Sanko.png`, `Yaya.png`, `Hoshi.png`, `Observe.gif`, `Follow.gif`,
 `Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif`, `DragNest.gif` and
 `NestUnderBird.gif` into `docs/images/`.

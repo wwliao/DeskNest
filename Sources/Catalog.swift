@@ -38,14 +38,14 @@ struct MotionProfile {
 
 // Stable names are also the keys in DeskNest preferences and the PNG folders.
 enum Pet: String, CaseIterable, Codable, Identifiable {
-    case sanko = "Sanko", yaya = "Yaya"
+    case sanko = "Sanko", yaya = "Yaya", hoshi = "Hoshi"
     var id: String { rawValue }
     var eyeOffset: CGFloat {
-        switch self { case .sanko: return 3; case .yaya: return 44 }
+        switch self { case .sanko, .hoshi: return 3; case .yaya: return 44 }
     }
     var motion: MotionProfile {
         switch self {
-        case .sanko:
+        case .sanko, .hoshi:
             return MotionProfile(enter: { _ in Cell(8, 1) }, exit: Cell(8, 3),
                 lead: Cell(8, 1), trail: Cell(8, 3), tilts: [Cell(8, 2)],
                 leadTime: 0.12, trailTime: 0.13, pause: 0.24...0.49)
@@ -55,11 +55,25 @@ enum Pet: String, CaseIterable, Codable, Identifiable {
                 leadTime: 0.10, trailTime: 0.11, pause: 0.28...0.53)
         }
     }
-    func load(from root: URL) -> SpriteBook? {
+    // New birds only need the rows used by the desktop animation.
+    var cells: Set<Cell> {
+        var keys = Set<Cell>()
+        for (row, count) in Cell.counts.enumerated() {
+            if self == .hoshi && (5...8).contains(row) { continue }
+            for col in 0..<count { keys.insert(Cell(row, col)) }
+        }
+        if self == .hoshi { keys.formUnion([motion.lead, motion.trail] + motion.tilts) }
+        return keys
+    }
+    func load(from root: URL, reusing books: [Pet: SpriteBook] = [:]) -> SpriteBook? {
         let path = root.appendingPathComponent("Pets/\(id)/Poses")
         switch self {
         case .sanko: return SankoBook(url: path)
         case .yaya: return YayaBook(url: path)
+        case .hoshi:
+            let base = books[.sanko] as? SankoBook ?? SankoBook(url: root.appendingPathComponent("Pets/Sanko/Poses"))
+            guard let base else { return nil }
+            return HoshiBook(url: path, sanko: base)
         }
     }
 }
