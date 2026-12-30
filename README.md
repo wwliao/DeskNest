@@ -10,8 +10,10 @@ in the corner of your screen.
   <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns waving a wing from the nest">
 </p>
 
-DeskNest lives in the menu bar and works entirely offline. All artwork is
-included. You can use the app in English or Traditional Chinese.
+**[Download DeskNest for macOS](https://github.com/wwliao/DeskNest/releases/latest)** · [Build from source](#building-from-source)
+
+DeskNest lives in the menu bar. All artwork is included. You can use the
+app in English or Traditional Chinese.
 
 ## Meet the pets
 
@@ -48,15 +50,21 @@ macOS 13 or later on a Mac with Apple silicon or an Intel processor.
 
 ## Installation
 
-1. In **Releases**, look for the Mac download named `DeskNest-Mac-<version>.zip`.
-   If there is no release yet, [build from source](#building-from-source).
+1. On the [latest release page](https://github.com/wwliao/DeskNest/releases/latest),
+   download `DeskNest-Mac-<version>.zip` under **Assets**.
 2. Unzip the download and drag `DeskNest.app` into **Applications**.
 3. Open DeskNest, choose a language and a bird, then click **Start DeskNest**.
 
-This development build is signed locally and has not been notarized by Apple.
+DeskNest is signed locally and has not been notarized by Apple.
 If macOS blocks the first launch, see the [installation guide](docs/Installation.txt)
 for help interpreting the alert and deciding whether to use **Open Anyway**.
 The Mac ZIP includes the same guide as `Read Me.txt` in English and Traditional Chinese.
+
+## Privacy
+
+DeskNest works offline without a ChatGPT account. It uses the pointer
+position on your Mac to animate your bird and stores your preferences
+locally. It does not collect personal data or send analytics.
 
 ## Building from source
 
@@ -71,6 +79,11 @@ open build/DeskNest.app
 
 See the [development guide](DEVELOPMENT.md) for the project layout, artwork
 previews, bundle checks and packaging instructions.
+
+## Credits
+
+Wen-Wei Liao created Sanko and Yaya with the help of ChatGPT and refined
+their artwork and animations for DeskNest.
 
 ## License
 

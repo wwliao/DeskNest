@@ -4,7 +4,7 @@ import AppKit
 struct DeskNest {
     @MainActor static func main() {
         if CommandLine.arguments.contains("--check-bundle") {
-            guard Bundle.main.bundleIdentifier == "local.desknest.companions",
+            guard Bundle.main.bundleIdentifier == "com.wenweiliao.DeskNest",
                   let root = Bundle.main.resourceURL else { exit(1) }
             for name in ["DeskNest.icns", "Nest.png", "NestHidden.png", "Home.png", "HomeFront.png"] {
                 let file = root.appendingPathComponent(name)
