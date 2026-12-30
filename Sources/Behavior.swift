@@ -268,6 +268,7 @@ struct Behavior {
         reset(now)
     }
     mutating func jump(now: Double) {
+        guard !isReturning else { return }
         reset(now)
         jumpStart = now
         nextStep = now + 1.15

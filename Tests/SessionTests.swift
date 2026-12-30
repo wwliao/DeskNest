@@ -224,6 +224,53 @@ extension Checks {
         print("PASS  Movable nest, saved position, display changes and return lock")
     }
 
+    private static func checkReturnClicks(_ screen: CGRect) {
+        let start = CGPoint(x: 260, y: 450)
+        for pet in Pet.allCases {
+            for size in PetSize.allCases {
+                for mode in Mode.allCases {
+                    let nest = Nest(preferences: nil, screens: [screen], now: 0)
+                    nest.select(pet, now: 0)
+                    nest.resize(size, now: 0)
+                    nest.setMode(mode, now: 0)
+                    let perch = nest.model!.center
+                    let home = nest.homeFrame
+                    nest.drag(to: start, cursor: start, now: 1, released: true)
+                    nest.returnToNest(now: 2)
+                    var clickedDuringHop = false
+                    for step in 1...240 {
+                        let t = 2 + Double(step) / 60
+                        nest.tick(now: t, cursor: start)
+                        if nest.atHome { break }
+                        let bird = nest.model!
+                        let hopping = bird.cell.row == 4
+                        if step == 30 || (hopping && !clickedDuringHop) {
+                            nest.jump(now: t)
+                            check(nest.model!.isReturning && !nest.model!.isJumping && !nest.canMoveNest,
+                                  "a click must preserve the return and nest lock")
+                            check(nest.model!.center == bird.center && nest.model!.cell == bird.cell,
+                                  "a click must preserve the current position and pose")
+                            nest.moveNest(to: start, cursor: start, now: t, released: true)
+                            check(nest.homeFrame == home, "the nest stays locked after a click")
+                            if hopping { clickedDuringHop = true }
+                        }
+                    }
+                    check(clickedDuringHop && nest.atHome && nest.model!.center == perch && nest.canMoveNest,
+                          "finish the hop at the original perch and unlock the nest")
+                    nest.jump(now: 6)
+                    check(nest.model!.isJumping, "a click can trigger a jump again after landing")
+                    nest.drag(to: start, cursor: start, now: 7, released: true)
+                    nest.returnToNest(now: 8)
+                    nest.jump(now: 8.1)
+                    nest.drag(to: start, cursor: start, now: 8.2, released: true)
+                    check(!nest.model!.isReturning && !nest.atHome && nest.canMoveNest,
+                          "dragging the bird still cancels a return after an ignored click")
+                }
+            }
+        }
+        print("PASS  Ignore clicks during the run and hop, allow drag cancellation and jump after landing")
+    }
+
     private static func checkReturnControls(_ screen: CGRect, external: CGRect) {
         let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
         nest.select(.yaya, now: 0)
@@ -283,6 +330,7 @@ extension Checks {
         checkBirdDrop(screen, external: external)
         checkNestDrop(screen, external: external)
         checkNestLock(screen, external: external)
+        checkReturnClicks(screen)
         checkReturnControls(screen, external: external)
         let n = Nest(preferences: nil, screens: screens, now: 0)
         check(n.selected == nil && n.rate == 0, "chooser precedes first pet")

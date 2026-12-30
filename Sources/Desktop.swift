@@ -365,6 +365,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         precondition(!home.ignoresMouseEvents && !front.isVisible)
         let start = now
         nest.returnToNest(now: start)
+        bird.click()
+        precondition(nest.model!.isReturning && !nest.model!.isJumping)
         render(rim)
         precondition(home.ignoresMouseEvents && front.ignoresMouseEvents)
         drag(home.contentView as! NestView, to: away, cursor: away)
