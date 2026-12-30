@@ -60,6 +60,12 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 DeskNest 可單獨使用，所有圖檔都已內建，無須登入 ChatGPT。
 
+授權
+
+程式碼與文字文件採用 MIT 授權。角色、小窩、圖示與動畫等美術素材
+採用 CC BY-NC-SA 4.0（姓名標示、非商業性、相同方式分享）。
+兩份授權全文都在解壓縮後的 Licenses 資料夾內。
+
 
 English
 -------
@@ -122,3 +128,9 @@ on, turn it off in the menu bar before dragging. Hide and Show are temporary.
 Settings also includes language, Launch at Login and a pet preferences reset.
 If macOS requests approval, use the Login Items link. Resetting pets keeps the
 current selection, language and login choice. DeskNest works offline.
+
+Licenses
+
+The MIT License covers the code and written documentation. CC BY-NC-SA 4.0
+(Attribution-NonCommercial-ShareAlike) covers the pets, nest, icons and
+animations. The Licenses folder next to DeskNest.app contains both licenses.

@@ -17,6 +17,12 @@ Read the matching skills before editing. Reproduce reported defects in the exact
 - [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for floating feet, nest layers and Finder list or icon view defects.
 - [Verification](.agents/skills/desknest-verify/SKILL.md) for every implementation change, preview or release.
 
+## Licensing
+
+Keep code and written documentation under [MIT](LICENSE) and artwork under [CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This distinction applies to Swift drawing code and the images it renders. Before adding artwork, check that it can be shared under these terms and retain any required credits.
+
+When changing the build or packaging, keep both licenses in the signed app and both ZIPs. Run `./package.sh` to verify the copies against the originals.
+
 ## Finish the change
 
 Repeat the original steps on the corrected version. Add a regression test for measurable failures. Record visual checks in the relevant skill when automated tests cannot detect the defect.

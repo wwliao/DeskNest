@@ -10,10 +10,13 @@ WORK="$(mktemp -d "$DEST/assemble.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/DeskNest.app"
 CONTENTS="$APP/Contents"
-mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources"
+mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources/Licenses"
 plutil -lint Info.plist
 cp Info.plist "$CONTENTS/"
+cp LICENSE "$CONTENTS/Resources/Licenses/MIT.txt"
+cp LICENSE-ARTWORK.txt "$CONTENTS/Resources/Licenses/CC-BY-NC-SA-4.0.txt"
 ditto --norsrc --noextattr Resources/Pets "$CONTENTS/Resources/Pets"
+find "$CONTENTS/Resources/Pets" -name .DS_Store -type f -delete
 xcrun swiftc "${COMMON[@]}" Tools/main.swift Tools/NestDrawing.swift Sources/NestGeometry.swift -o "$DEST/make-icon"
 "$DEST/make-icon" "$CONTENTS/Resources" "$DEST/DeskNest.iconset"
 for arch in arm64 x86_64; do

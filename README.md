@@ -71,3 +71,20 @@ open build/DeskNest.app
 
 See the [development guide](DEVELOPMENT.md) for the project layout, artwork
 previews, bundle checks and packaging instructions.
+
+## License
+
+**Code and documentation** use the [MIT License](LICENSE). You can use the
+code commercially, including the Swift drawing tools. Keep the copyright
+and license notices with copies or substantial portions of the software.
+
+**Artwork** by Wen-Wei Liao is licensed under
+[CC BY-NC-SA 4.0](LICENSE-ARTWORK.txt). This covers Sanko, Yaya, the nest,
+icons and animations, including images rendered by the drawing tools.
+When sharing the artwork for noncommercial purposes, credit the creator,
+link to the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+and indicate any changes. Share adaptations under the same or a compatible
+license.
+
+To sell an app built with DeskNest, replace the bundled artwork with art
+you have the right to use commercially or obtain separate permission.
