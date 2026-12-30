@@ -54,8 +54,9 @@ to 192 × 208 logical units at 1.75 pixels per unit and covers Large at 2×.
 Align the torso and feet before export. Keep the origin and body scale fixed
 when a wing or tail extends. Save final colors, contours and both travel
 directions. The loader slices each strip without scaling. It reuses the first
-idle frame for neutral. The base set has 50 drawings and 51 frame keys.
-With the front run it has 58 drawings and 59 keys. Tail variants reuse the body.
+idle frame for neutral. The base set has 50 drawings and 51 body keys.
+With the front run it has 58 drawings and 59 body keys. Each tail variant
+adds a key to the same frame table and reuses the body image and hit mask.
 
 ### Pet settings
 
@@ -67,10 +68,17 @@ text. The picker sorts by `order`, then ID. Choose a `tint` from
 the card drawing and its shadow together.
 
 Measure the eye line downward from the top of the logical body. Set
-`eyeOffset` to 104 minus that measurement. In `motion`, use zero-based
-columns of `tilt.png` for `enterLeft`, `enterRight` and `exit` around a
-glance. A tilt plays `lead`, one of `peaks`, then `trail`. Set `leadTime`,
-`trailTime`, `minPause` and `maxPause` in seconds.
+`eyeOffset` to 104 minus that measurement.
+
+Use `"motion": {}` for a standard three-frame tilt and a vertical hop.
+Override only the fields that differ from the [shared defaults](Sources/Artwork/Pet.swift).
+Column numbers in `tilt.png` start at zero. Times are in seconds.
+
+| Action | Default settings |
+| --- | --- |
+| Glance | `enterLeft` and `enterRight` use column 0. `exit` uses column 2. |
+| Tilt | Play `lead` (0), one of `peaks` (`[1]`), then `trail` (2). |
+| Timing | `leadTime` is 0.12 and `trailTime` is 0.13. Hold the peak between `minPause` (0.24) and `maxPause` (0.49). |
 
 For front-facing runs on vertical returns, set `motion.verticalRun` to
 `true` and ship eight frames in `Poses/running-front.png`. Omit the flag
@@ -92,6 +100,10 @@ Without it, omitted strips have no separate tail. Override a base strip in
 `tail.strips` using its filename without `.png`. Supply one entry per frame.
 Use `null` to hide the tail or an object with a zero-based `image` index
 and an optional `rect` of `[x, y, width, height]`.
+
+For `running-left` and `running-right`, supply four placements if the tail
+repeats on the second step. Supply all eight when the steps differ.
+The body strip always has eight frames.
 
 The front run always hides the separate tail. [TailPlan](Sources/Artwork/Tail.swift)
 rejects `running-front` as a tail key even when the body strip is enabled.

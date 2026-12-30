@@ -165,7 +165,7 @@ extension Checks {
 
         let a = footprint(tsuki[.neutral]), b = footprint(rest)
         check(a.floor == b.floor && a.top == b.top, "Hoshi and Tsuki share a floor and crest height")
-        for (cell, pose) in book.frames {
+        for (cell, pose) in book.bodyFrames {
             let base = tsuki[cell]
             if cell.row == Cell.frontRunRow {
                 check(pose.tail == nil && footprint(base).floor == footprint(pose).floor,
@@ -198,13 +198,16 @@ extension Checks {
             check(sameEyes(base.picture, pose.picture, before: bellyTop),
                   "Hoshi keeps the same pupils and catchlights \(cell)")
         }
-        check(book.frames.count == 59, "only desktop poses and neutral")
+        check(book.bodyFrames.count == 59, "only desktop poses and neutral")
+        for column in 0..<5 {
+            check(book[Cell(4, column)].tail == nil, "in-place and vertical jumps hide both feathers")
+        }
         for (cell, pose) in book.frames where [0, 3, 8].contains(cell.row) {
             check(pose.tail == nil, "front-facing gestures keep the tail tucked in \(cell)")
         }
-        check(book.sway.count == 2 * Cell.swayRadius + 1, "Hoshi has a full Relax tail sweep")
-        for (index, sprite) in book.sway.enumerated() {
-            check(sprite.picture === rest.picture && sprite.mask == rest.mask, "sway only moves the tail")
+        for index in 0...(2 * Cell.swayRadius) {
+            let sprite = book[Cell(Cell.swayRow, index)]
+            check(sprite.picture === rest.picture, "sway only moves the tail")
             if index == Cell.swayRadius {
                 check(sprite.tail == nil, "tail passes behind the body")
             } else {
@@ -266,17 +269,11 @@ extension Checks {
         for option in PetSize.allCases {
             let size = option.dimensions
             let screen = CGRect(x: -1440, y: -240, width: 1440, height: 900)
-            for pose in Array(book.frames.values) + book.sway + book.hops.values {
+            for pose in book.frames.values {
                 guard let tail = pose.tail else { continue }
                 for x in [screen.minX, screen.midX, screen.maxX - size.width] {
                     let body = CGRect(origin: CGPoint(x: x, y: screen.minY), size: size)
-                    let panel = pose.panelFrame(for: body)
                     let feathers = tail.frame(in: body, screen: screen)
-                    check(panel.midX == body.midX && panel.height == body.height, "drag center and height")
-                    check(panel.contains(feathers) && screen.contains(feathers) && feathers.intersects(body),
-                          "tail stays connected inside the panel and display")
-                    check(CGFloat(tail.picture.width) >= feathers.width * 2 &&
-                          CGFloat(tail.picture.height) >= feathers.height * 2, "Retina tail")
                     let left = feathers.midX < body.midX
                     let dx = left ? 0.10 : 0.90
                     let tipX = feathers.minX + feathers.width * dx

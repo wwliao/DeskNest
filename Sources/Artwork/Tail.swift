@@ -11,18 +11,16 @@ struct TailPlan: Decodable {
     let rest: Placement?
     let strips: [String: [Placement?]]
 
-    var jumpTails: [Cell.JumpTail] {
-        Cell.JumpTail.allCases.filter { strips[$0.rawValue] != nil }
-    }
+    func hasJumpTail(_ variant: Cell.JumpTail) -> Bool { strips[variant.rawValue] != nil }
     var hasSway: Bool { strips["sway"] != nil }
 
-    func load(in folder: URL) throws -> [Cell: Tail] {
+    func apply(to frames: inout [Cell: SpriteBook.Sprite], in folder: URL) throws {
         let url = folder.appendingPathComponent("tail.png")
         let sheet = try SpriteBook.png(url)
         var layout = SpriteBook.strips.map { strip in
             (name: strip.name, cells: (0..<strip.count).map { Cell(strip.row, $0) })
         }
-        for variant in jumpTails {
+        for variant in Cell.JumpTail.allCases where hasJumpTail(variant) {
             layout.append((variant.rawValue, variant.columns.map { Cell(4, $0, jumpTail: variant) }))
         }
         if hasSway {
@@ -37,31 +35,38 @@ struct TailPlan: Decodable {
             let mask = try SpriteBook.alpha(tile, width: tile.width, height: tile.height, url: url)
             return (tile, mask)
         }
-        var tails = [Cell: Tail]()
+        func layer(_ placement: Placement, strip: String, column: Int) throws -> Tail {
+            let box = placement.rect ?? [0, 0, 192, 208]
+            guard box.count == 4, images.indices.contains(placement.image) else {
+                throw ArtworkError(url, "Invalid tail reference in \(strip) column \(column)")
+            }
+            let rect = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
+            let (picture, mask) = images[placement.image]
+            let body = CGRect(x: 0, y: 0, width: 192, height: 208)
+            guard box[2] > 0, box[3] > 0, body.intersects(rect),
+                  body.insetBy(dx: -64, dy: 0).contains(rect),
+                  CGFloat(picture.width) >= rect.width * SpriteBook.density,
+                  CGFloat(picture.height) >= rect.height * SpriteBook.density else {
+                throw ArtworkError(url, "Unreachable or undersized tail in \(strip) column \(column)")
+            }
+            return Tail(picture: picture, placement: rect, mask: mask)
+        }
+
         for strip in layout {
-            let placements = strips[strip.name] ?? Array(repeating: rest, count: strip.cells.count)
+            var placements = strips[strip.name] ?? Array(repeating: rest, count: strip.cells.count)
+            // The two steps of a side run can share the same tail cycle.
+            if (strip.name == "running-left" || strip.name == "running-right") && placements.count == 4 {
+                placements += placements
+            }
             guard placements.count == strip.cells.count else {
                 throw ArtworkError(url, "Wrong number of placements for \(strip.name)")
             }
-            for (column, placement) in placements.enumerated() {
-                guard let placement else { continue }
-                let box = placement.rect ?? [0, 0, 192, 208]
-                guard box.count == 4, images.indices.contains(placement.image) else {
-                    throw ArtworkError(url, "Invalid tail reference in \(strip.name) column \(column)")
-                }
-                let rect = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
-                let (picture, mask) = images[placement.image]
-                let body = CGRect(x: 0, y: 0, width: 192, height: 208)
-                guard box[2] > 0, box[3] > 0, body.intersects(rect),
-                      body.insetBy(dx: -64, dy: 0).contains(rect),
-                      CGFloat(picture.width) >= rect.width * SpriteBook.density,
-                      CGFloat(picture.height) >= rect.height * SpriteBook.density else {
-                    throw ArtworkError(url, "Unreachable or undersized tail in \(strip.name) column \(column)")
-                }
-                tails[strip.cells[column]] = Tail(picture: picture, placement: rect, mask: mask)
+            for (column, cell) in strip.cells.enumerated() {
+                let body = frames[cell.body]!
+                let tail = try placements[column].map { try layer($0, strip: strip.name, column: column) }
+                frames[cell] = SpriteBook.Sprite(picture: body.picture, mask: body.mask, tail: tail)
             }
         }
-        return tails
     }
 }
 
@@ -93,9 +98,9 @@ extension SpriteBook.Sprite {
         return body.insetBy(dx: -body.width / 3, dy: 0)
     }
 
-    func draw(in body: CGRect, on c: CGContext) {
+    func draw(in body: CGRect, on c: CGContext, screen: CGRect = .infinite) {
         if let tail {
-            c.draw(tail.picture, in: tail.frame(in: body))
+            c.draw(tail.picture, in: tail.frame(in: body, screen: screen))
         }
         c.draw(picture, in: body)
     }

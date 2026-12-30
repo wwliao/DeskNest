@@ -50,6 +50,11 @@ struct Cell: Equatable, Hashable {
     static let swayRow = 11
     static let frontRunRow = 12
     static let swayRadius = 10
+    // Tail-only variants reuse an existing body and its hit mask.
+    var body: Cell {
+        if row == Self.swayRow { return Cell(0, 0) }
+        return jumpTail == nil ? self : Cell(row, col)
+    }
     static func gaze(_ heading: Int) -> Cell {
         let i = (heading % 16 + 16) % 16
         return Cell(9 + i / 8, i % 8)
@@ -229,6 +234,14 @@ struct Behavior {
     private(set) var center: CGPoint
     private(set) var size: CGSize
     private(set) var cell: Cell = .neutral
+    var eyes: CGPoint { CGPoint(x: center.x, y: center.y + size.height * (pet.eyeOffset / 208)) }
+    var bodyFrame: CGRect {
+        CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+    }
+    var alignedBodyFrame: CGRect {
+        let frame = bodyFrame
+        return CGRect(x: frame.minX.rounded(), y: frame.minY.rounded(), width: size.width, height: size.height)
+    }
     private var pointer: CGPoint?
     private var parked = false
     // Returning home in Follow should not immediately chase the menu click.
@@ -322,7 +335,7 @@ struct Behavior {
     }
 
     private func hopFrame(_ col: Int, _ variant: Cell.JumpTail) -> Cell {
-        let available = pet.tail?.strips[variant.rawValue] != nil
+        let available = pet.tail?.hasJumpTail(variant) == true
         return Cell(4, col, jumpTail: available ? variant : nil)
     }
 
@@ -335,7 +348,7 @@ struct Behavior {
         let approach: Trip.Approach
         if abs(perch.x - center.x) > distance * 0.5 {
             approach = .side
-        } else if pet.motion.verticalRun == true && distance > size.height * 0.75 {
+        } else if pet.motion.verticalRun && distance > size.height * 0.75 {
             approach = .vertical
         } else {
             approach = .directHop
@@ -493,7 +506,6 @@ struct Behavior {
             cell = moving
             return
         }
-        let eyes = CGPoint(x: center.x, y: center.y + size.height * (pet.eyeOffset / 208))
         heading = Self.bearing(from: eyes, to: cursor, previous: heading)
         cell = heading.map(Cell.gaze) ?? .neutral
     }

@@ -19,12 +19,7 @@ final class SpriteBook {
         }
     }
     let frames: [Cell: Sprite]
-    let hops: [Cell: Sprite]
-    let sway: [Sprite]
-    subscript(_ cell: Cell) -> Sprite {
-        if cell.jumpTail != nil { return hops[cell]! }
-        return cell.row == Cell.swayRow ? sway[cell.col] : frames[cell]!
-    }
+    subscript(_ cell: Cell) -> Sprite { frames[cell]! }
 
     let menuBarIcon: NSImage
 
@@ -58,10 +53,9 @@ final class SpriteBook {
         menuBarIcon.isTemplate = false
         menuBarIcon.accessibilityDescription = pet.name
 
-        let tails = try pet.tail?.load(in: folder) ?? [:]
         var poses = [Cell: Sprite]()
         var strips = Self.strips
-        if pet.motion.verticalRun == true {
+        if pet.motion.verticalRun {
             strips.append(("running-front", Cell.frontRunRow, 8))
         }
         for strip in strips {
@@ -74,25 +68,12 @@ final class SpriteBook {
                 let cell = Cell(strip.row, col)
                 let picture = try Self.frame(sheet, column: col, count: strip.count, url: url)
                 let mask = try Self.alpha(picture, width: 192, height: 208, url: url)
-                poses[cell] = Sprite(picture: picture, mask: mask, tail: tails[cell])
+                poses[cell] = Sprite(picture: picture, mask: mask, tail: nil)
             }
         }
+        try pet.tail?.apply(to: &poses, in: folder)
         poses[.neutral] = poses[Cell(0, 0)]
         frames = poses
-        var variants = [Cell: Sprite]()
-        for variant in pet.tail?.jumpTails ?? [] {
-            for col in variant.columns {
-                let body = poses[Cell(4, col)]!
-                let key = Cell(4, col, jumpTail: variant)
-                variants[key] = Sprite(picture: body.picture, mask: body.mask, tail: tails[key])
-            }
-        }
-        hops = variants
-        // The tail-only strip reuses the neutral body and its hit mask.
-        let front = poses[.neutral]!
-        sway = pet.tail?.hasSway == true ? (0...(2 * Cell.swayRadius)).map {
-            Sprite(picture: front.picture, mask: front.mask, tail: tails[Cell(Cell.swayRow, $0)])
-        } : []
     }
 
     static func png(_ url: URL) throws -> CGImage {

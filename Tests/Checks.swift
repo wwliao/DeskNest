@@ -1,6 +1,10 @@
 import Foundation
 import CoreGraphics
 
+extension SpriteBook {
+    var bodyFrames: [Cell: Sprite] { frames.filter { $0.key.body == $0.key } }
+}
+
 @main
 struct Checks {
     static var checks = 0
@@ -25,15 +29,6 @@ struct Checks {
         return levels.sorted()[levels.count * 95 / 100]
     }
 
-    // Fixed input makes the long animation test reproducible.
-    private struct TestRandom: RandomNumberGenerator {
-        var state: UInt64 = 12345
-        mutating func next() -> UInt64 {
-            state = state &* 6364136223846793005 &+ 1442695040888963407
-            return state
-        }
-    }
-
     private static func checkRelax(kind: Pet, book: SpriteBook, center: CGPoint, size: CGSize, screens: [CGRect]) {
         var bird = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 0, random: TestRandom())
         var still = bird
@@ -43,8 +38,7 @@ struct Checks {
             bird.tick(now: now, cursor: step % 2 == 0 ? .zero : center, screens: screens)
             still.tick(now: now, cursor: center, screens: screens)
             check(bird.cell == still.cell && bird.center == center, "Relax ignores cursor movements")
-            check(bird.cell.row == Cell.swayRow ? book.sway.indices.contains(bird.cell.col) :
-                  book.frames[bird.cell] != nil, "Relax frame exists")
+            check(book.frames[bird.cell] != nil, "Relax frame exists")
             frames.append(bird.cell)
         }
         // Inspect what would actually appear on screen at the app's 30 Hz.
@@ -86,7 +80,13 @@ struct Checks {
             }
             let look = segment.filter { $0.row >= 9 }
             if look.isEmpty {
-                check((14...23).contains(segment.count) && segment.allSatisfy { $0.row == 8 }, "brief tilt")
+                let motion = kind.motion
+                let pause = Double(segment.count) / 30 - motion.leadTime - motion.trailTime
+                check(pause >= motion.minPause - 1.0 / 30 && pause <= motion.maxPause + 1.0 / 30,
+                      "configured tilt duration")
+                check(segment.first == Cell(8, motion.lead) && segment.last == Cell(8, motion.trail) &&
+                      segment.contains { motion.peaks.contains($0.col) } &&
+                      segment.allSatisfy { $0.row == 8 }, "configured tilt sequence")
                 tilts += 1
             } else {
                 let phases = distinctPoses(look[...])
@@ -204,10 +204,30 @@ struct Checks {
         check(feet == 2, "\(pet.id) needs two #363B43 feet in \(cell)")
     }
 
-    private static func checkVerticalReturn(_ pet: Pet, book: SpriteBook) {
+    private static func checkTailGeometry(_ book: SpriteBook) {
+        for option in PetSize.allCases {
+            let size = option.dimensions
+            let screen = CGRect(x: -1440, y: -240, width: 1440, height: 900)
+            for pose in book.frames.values {
+                guard let tail = pose.tail else { continue }
+                for x in [screen.minX, screen.midX, screen.maxX - size.width] {
+                    let body = CGRect(origin: CGPoint(x: x, y: screen.minY), size: size)
+                    let panel = pose.panelFrame(for: body)
+                    let feathers = tail.frame(in: body, screen: screen)
+                    check(panel.midX == body.midX && panel.height == body.height, "drag center and height")
+                    check(panel.contains(feathers) && screen.contains(feathers) && feathers.intersects(body),
+                          "tail stays connected inside the panel and display")
+                    check(CGFloat(tail.picture.width) >= feathers.width * 2 &&
+                          CGFloat(tail.picture.height) >= feathers.height * 2, "Retina tail")
+                }
+            }
+        }
+    }
+
+    static func checkVerticalReturn(_ pet: Pet, book: SpriteBook) {
         let screen = CGRect(x: 0, y: 0, width: 1200, height: 1000)
         let target = CGPoint(x: 600, y: 430)
-        if pet.motion.verticalRun == true {
+        if pet.motion.verticalRun {
             // Measure the contact points on each half of the body, independently of the bob.
             let strides = (0..<8).map { book[Cell(Cell.frontRunRow, $0)] }
             func foot(_ frame: Int, _ half: Int) -> Int {
@@ -252,13 +272,15 @@ struct Checks {
                         if nest.atHome { break }
                         check((bird.cell.row == Cell.frontRunRow || bird.cell.row == 4) && bird.cell.jumpTail == nil,
                               "vertical returns stay front-facing in both directions until touchdown")
-                        if pet == .hoshi { check(book[bird.cell].tail == nil, "no lateral tail on vertical returns") }
+                        if bird.cell.row == Cell.frontRunRow {
+                            check(book[bird.cell].tail == nil, "front strides never show a separate tail")
+                        }
                         check(!nest.canMoveNest, "nest locked during vertical return")
                         poses.insert(bird.cell)
                         nest.tick(now: Double(tick + 1) / 30, cursor: start)
                     }
                     let steps = poses.filter { $0.row == Cell.frontRunRow }
-                    check(steps.count == (pet.motion.verticalRun == true && abs(dy) > 40 ? 8 : 0),
+                    check(steps.count == (pet.motion.verticalRun && abs(dy) > 40 ? 8 : 0),
                           "complete the vertical stride when available")
                     check(poses.contains(Cell(4, 2)), "vertical return hops over the rim")
                     check(nest.atHome && nest.model!.center == perch && nest.canMoveNest, "land and unlock the nest")
@@ -337,15 +359,26 @@ struct Checks {
     static func run(_ kind: Pet, root: URL) throws {
         let book = try kind.load(from: root)
         var expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
-        if kind.motion.verticalRun == true {
+        if kind.motion.verticalRun {
             expected.append((Cell.frontRunRow, 8))
         }
-        let keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
+        var keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
+        for variant in Cell.JumpTail.allCases where kind.tail?.hasJumpTail(variant) == true {
+            keys += variant.columns.map { Cell(4, $0, jumpTail: variant) }
+        }
+        if kind.tail?.hasSway == true {
+            keys += (0...(2 * Cell.swayRadius)).map { Cell(Cell.swayRow, $0) }
+        }
         check(Set(book.frames.keys) == Set(keys), "exact sprite keys for \(kind.id)")
+        for cell in keys where cell.body != cell {
+            check(book[cell].picture === book[cell.body].picture && book[cell].mask == book[cell.body].mask,
+                  "\(kind.id) reuses the body for \(cell)")
+        }
+        checkTailGeometry(book)
         if kind == .tsuki { checkTsukiColors(book) }
         if kind == .hoshi { try checkHoshi(book, root: root) }
         if kind == .tsuki || kind == .hoshi {
-            for (cell, sprite) in book.frames { checkFootColor(sprite, pet: kind, cell: cell) }
+            for (cell, sprite) in book.bodyFrames { checkFootColor(sprite, pet: kind, cell: cell) }
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
             let range = levels.max()! - levels.min()!
             check(range <= 8, "\(kind.id) crest lighting stays consistent across gaze directions")
@@ -356,7 +389,7 @@ struct Checks {
         let box = CGRect(x: 0, y: 40, width: 1512, height: 910)
         let left = CGRect(x: -1930, y: -250, width: 1920, height: 1060)
         let screens = [box, left]
-        // Same lower-right starting point as Tsuki, even on a display left of the main one.
+        // Keep the same margins on a display to the left of the main one.
         for screen in screens {
             let start = Workspace.rest(in: screen, size: size)
             check(start.x == screen.maxX - 102, "medium starts 42 pt from the right edge")
@@ -495,7 +528,6 @@ struct Checks {
         for i in 0...4 {
             actor.tick(now: 2.01 + Double(i)*0.14, cursor: center, screens: screens)
             check(actor.cell == Cell(4,i),"jump sequence")
-            if kind == .hoshi { check(book[actor.cell].tail == nil, "in-place jump keeps both feathers hidden") }
         }
         actor.tick(now: 2.85, cursor: center, screens: screens)
         check(!actor.isJumping && actor.center == center, "land at origin")

@@ -5,19 +5,5 @@
   "eyeOffset": 3,
   "tint": "indigo",
   "cardOffset": 0,
-  "motion": {
-    "verticalRun": true,
-    "enterLeft": 0,
-    "enterRight": 0,
-    "exit": 2,
-    "lead": 0,
-    "trail": 2,
-    "peaks": [
-      1
-    ],
-    "leadTime": 0.12,
-    "trailTime": 0.13,
-    "minPause": 0.24,
-    "maxPause": 0.49
-  }
+  "motion": { "verticalRun": true }
 }

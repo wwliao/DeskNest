@@ -110,9 +110,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             setVisible(panel, false)
             return
         }
-        let origin = CGPoint(x: (model.center.x - model.size.width/2).rounded(),
-                             y: (model.center.y - model.size.height/2).rounded())
-        let body = CGRect(origin: origin, size: model.size)
+        let body = model.alignedBodyFrame
         let sprite = book[model.cell]
         let frame = sprite.panelFrame(for: body)
         if panel.frame != frame { panel.setFrame(frame, display: false) }
@@ -120,7 +118,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         bird.show(model.cell, book: book, bodyFrame: body.offsetBy(dx: -frame.minX, dy: -frame.minY),
                   tail: tail?.offsetBy(dx: -frame.minX, dy: -frame.minY))
         if !bird.pressed {
-            let local = CGPoint(x: cursor.x - origin.x, y: cursor.y - origin.y)
+            let local = CGPoint(x: cursor.x - body.minX, y: cursor.y - body.minY)
             let onTail = tail.map { sprite.tail?.contains(cursor, in: $0) == true } ?? false
             let ignore = nest.clickThrough || !(onTail || sprite.contains(local, size: model.size))
             if panel.ignoresMouseEvents != ignore { panel.ignoresMouseEvents = ignore }
@@ -310,8 +308,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             precondition(status.button?.image?.accessibilityDescription == pet.name)
             let body = nest.model!
             let sprite = books[pet]![body.cell]
-            let rect = CGRect(x: body.center.x - body.size.width / 2, y: body.center.y - body.size.height / 2,
-                              width: body.size.width, height: body.size.height)
+            let rect = body.alignedBodyFrame
             precondition(panel.frame.size == sprite.panelFrame(for: rect).size)
             render(body.center)
             precondition(!panel.ignoresMouseEvents)
