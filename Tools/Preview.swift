@@ -14,7 +14,10 @@ import UniformTypeIdentifiers
         let dest = URL(fileURLWithPath: CommandLine.arguments[2])
         let display = CGRect(x: 0, y: 0, width: 1200, height: 800)
         let pets = try Pet.catalog(in: root)
-        let demoID = CommandLine.arguments.dropFirst(3).first ?? pets[0].id
+        // An explicit pet ID overrides only the seven feature demos.
+        let hoshi = pets.first { $0.id == "Hoshi" }
+        let featured = hoshi ?? pets[0]
+        let demoID = CommandLine.arguments.dropFirst(3).first ?? featured.id
         guard pets.contains(where: { $0.id == demoID }) else {
             fputs("Unknown demo pet. Choose one of \(pets.map(\.id).joined(separator: ", ")).\n", stderr)
             exit(1)
@@ -39,30 +42,46 @@ import UniformTypeIdentifiers
             return c.makeImage()!
         }
 
-        var samples = [(Int, CGImage)]()
-        let ticks = 7 * 30
-        for (index, pet) in pets.enumerated() {
+        for pet in pets {
             let book = try pet.load(from: root)
             try ReadmeMedia.writePair(pet: pet, book: book, to: dest)
             if pet.id == demoID {
                 ReadmeMedia.writeDemos(pet: pet, book: book, nest: (back, front), to: dest)
             }
-            let t = Double(index) * 35
-            nest.select(pet, now: t)
+            nest.select(pet, now: 0)
             for size in PetSize.allCases {
-                nest.resize(size, now: t)
+                nest.resize(size, now: 0)
                 let file = dest.appendingPathComponent(pet.id + "-" + size.rawValue + ".png")
                 try writePNG(render(book[.neutral]), to: file)
             }
-            nest.resize(.medium, now: t)
-            nest.setMode(.relax, now: t)
-            let clip = relaxSamples(ticks: ticks, next: { time in
-                nest.tick(now: t + time, cursor: .zero)
-                return nest.model!.cell
-            }, render: { render(book[$0]) })
-            samples += clip.map { (index * ticks + $0.0, $0.1) }
+            guard pet == featured else { continue }
+            nest.resize(.medium, now: 0)
+            // A fixed seed captures every Relax gesture in one continuous take at 30 Hz.
+            var bird = Behavior(pet: pet, mode: .relax, center: nest.model!.center,
+                                size: nest.size.dimensions, now: 0, delay: nil, random: TestRandom(seed: 9444))
+            let frames = (0..<(21 * 30)).map { tick -> Cell in
+                bird.tick(now: Double(tick) / 30, cursor: .zero, screens: [display])
+                return bird.cell
+            }
+            let clip = samples(frames[...]) { render(book[$0]) }
+            if pet == hoshi { checkNestLoop(clip.map { frames[$0.0] }, motion: pet.motion) }
+            writeGIF(clip, totalTicks: frames.count, to: dest.appendingPathComponent("DeskNest.gif"))
         }
-        writeGIF(samples, totalTicks: ticks * pets.count, to: dest.appendingPathComponent("DeskNest.gif"))
+    }
+
+    // Check the poses actually sent to the GIF encoder, including both blink patterns.
+    private static func checkNestLoop(_ poses: [Cell], motion: MotionProfile) {
+        precondition(poses.first == .neutral && poses.last == .neutral, "Loop at rest")
+        let gestures = poses.split { $0 == .neutral || $0 == Cell(0, 5) }.map(Array.init)
+        let blink = (1...4).map { Cell(0, $0) }
+        precondition(gestures.contains(blink) && gestures.contains(blink + blink), "Blink and double blink")
+        precondition(poses.contains(.gaze(4)) && poses.contains(.gaze(12)), "Look both ways")
+        precondition(motion.peaks.contains { gestures.contains([Cell(8, motion.lead), Cell(8, $0), Cell(8, motion.trail)]) },
+                     "Complete a head tilt")
+        precondition(gestures.contains([0, 1, 2, 1, 2, 1, 3].map { Cell(3, $0) }), "Wave twice")
+        let sway = poses.filter { $0.row == Cell.swayRow }.map(\.col)
+        precondition(sway.first == Cell.swayRadius && sway.contains(0) && sway.contains(2 * Cell.swayRadius),
+                     "Sweep the tail to both sides")
     }
 
     static func writePNG(_ image: CGImage, to url: URL) throws {
@@ -81,11 +100,15 @@ import UniformTypeIdentifiers
         }
         let start = starts.min { abs($0 - preferred) < abs($1 - preferred) }
             ?? max(0, min(preferred, frames.count - ticks))
-        var samples = [(Int, CGImage)]()
-        for i in start..<(start + ticks) where i == start || frames[i] != frames[i - 1] {
-            samples.append((i - start, render(frames[i])))
+        return samples(frames[start..<(start + ticks)], render: render)
+    }
+
+    private static func samples(_ frames: ArraySlice<Cell>, render: (Cell) -> CGImage) -> [(Int, CGImage)] {
+        var result = [(Int, CGImage)]()
+        for i in frames.indices where i == frames.startIndex || frames[i] != frames[i - 1] {
+            result.append((i - frames.startIndex, render(frames[i])))
         }
-        return samples
+        return result
     }
 
     // Each sample starts at its 30 Hz tick. Round cumulative time to GIF centiseconds.

@@ -25,7 +25,7 @@ For the checks required by each change, see [Verification](.agents/skills/deskne
 - `Sources/Artwork` discovers [bundled pets](#bundled-pets), loads the PNG strips and builds the masks for pointer interactions.
 - [Tail.swift](Sources/Artwork/Tail.swift) validates separate tail placements and shares their geometry between drawing and hit testing.
 - [NestGeometry.swift](Sources/NestGeometry.swift) supplies landmarks for the desktop nest and [nest drawing](Tools/NestDrawing.swift).
-- [Preview.swift](Tools/Preview.swift) renders size samples and the Relax montage. [ReadmeMedia.swift](Tools/ReadmeMedia.swift) renders pet pairs and feature demos.
+- [Preview.swift](Tools/Preview.swift) renders size samples and the Relax loop. [ReadmeMedia.swift](Tools/ReadmeMedia.swift) renders pet pairs and feature demos.
 
 ## Dragging a bird or nest
 
@@ -147,27 +147,29 @@ Small icons use a simplified weave.
 
 ## README previews
 
-Run `./preview.sh` for the published demos. Pass a pet ID, for example
-`./preview.sh Hoshi`, to review another bird in all seven demos. Each run
-replaces the generated files in `dist/`. The default is Tsuki when present
-or the first pet in picker order. The Relax montage includes every pet.
+Run `./preview.sh` to render the README animations with Hoshi. A catalog
+without Hoshi uses the first pet in picker order. Pass a pet ID, for example
+`./preview.sh Yaya`, to change only the seven feature demos. Each run
+replaces the generated files in `dist/`.
 
 After [visual verification](.agents/skills/desknest-verify/SKILL.md#visual-changes),
 review the affected outputs in `dist/` against [README.md](README.md).
 
-- `DeskNest.gif` switches pets every seven seconds. Check the Relax loop
-  and each transition with the bird seated behind the rim.
+- `DeskNest.gif` shows Hoshi alone in the nest for 21 seconds. Check the
+  single and double blinks, glances to both sides, head tilt, tail sweep
+  and two wing sweeps. The rim should cover his feet throughout. Check
+  that the last frame loops smoothly into the first.
 - Each pet PNG pairs the standing pose with the first leftward running frame.
   Use the same scale for both, based on standing height without the separate
   tail. Check that the longest tail fits and the feet share a baseline.
-- In the mode demos, check Tsuki’s gaze, Follow direction changes and a
-  complete Relax wave. In Click to Jump, check that she lands where she started.
+- In the mode demos, check Hoshi’s gaze, Follow direction changes and a
+  complete Relax wave. In Click to Jump, check that he lands where he started.
 - In Return to Nest, check the side run, hop and landing. In both drag demos,
   the feet should stay visible until the first release, then remain behind
   the rim throughout the second drag.
 
 Copy only reviewed, affected files from `dist/` to [docs/images/](docs/images),
-including `DeskNest.gif` when the montage changes. Match filenames to the
+including `DeskNest.gif` when the Relax loop changes. Match filenames to the
 README image links. Run [the preview checks](Tests/ReadmeChecks.swift)
 through `./test.sh` after replacing pet PNGs.
 
