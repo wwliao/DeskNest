@@ -49,15 +49,16 @@ when the pointer reaches Sanko. A ring highlights the click or drag in the
 demos only.
 
 The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
-over Sanko's feet when she lands. Drag the Nest drops Sanko onto the nest
-with `Nest.drag` and then moves both together with `Nest.moveNest`.
+over Sanko's feet when she lands. Drag the Bird uses `Nest.drag` to drop
+Sanko into the nest. Drag the Nest uses `Nest.moveNest` to slide the empty
+nest under her feet. Both demos then move the nest with Sanko inside.
 
 After building, run `./preview.sh` and review the files in `dist/`. Check that
 Sanko completes a wave in Relax, lands where she started in Click to Jump
 and runs back before hopping into the nest in Return to Nest.
-In Drag the Nest, check that the front rim covers Sanko's feet only after
-the pointer releases her. She should stay seated while the nest moves.
+In both drag demos, check that Sanko's feet stay visible until the first
+release. The rim should then cover her feet throughout the second drag.
 
 Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
-`Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif` and `DragNest.gif` into
-`docs/images/`.
+`Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif`, `DragNest.gif` and
+`NestUnderBird.gif` into `docs/images/`.
