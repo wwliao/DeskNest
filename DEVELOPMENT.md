@@ -9,7 +9,7 @@ development copy before rebuilding. No external assets or packages are required.
 | `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
 | `./preview.sh` | Render the size previews, full-body portraits, feature demos and `dist/DeskNest.gif` |
 | `./package.sh` | Verify and package the app and source separately |
-| `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check the installed assets without a window server |
+| `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check version labels, licenses and artwork without a window server |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --smoke-test` | Check panels, picker and menus in a logged-in graphical session, then quit without saving preferences |
 
 ## Project map
@@ -18,7 +18,15 @@ development copy before rebuilding. No external assets or packages are required.
 - `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
 - `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
 - `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
+- `Sources/About.swift` reads the release version and the two bundled licenses. The About window shows `CFBundleShortVersionString`. Keep the build number in `CFBundleVersion` for distribution.
 - `Sources/Artwork` loads PNG strips under `Resources/Pets/<ID>/Poses`. To add another character, add its stable ID and pose profile to the catalog, supply a renderer for the cell layout and cover it in the tests. The shared engine needs no duplicate app target.
+
+## About DeskNest
+
+Open About DeskNest from the menu bar and the bird's context menu. Both
+should bring the same window forward. Open Licenses and switch languages
+in Settings with both windows open. Check the tagline, version, links and
+license tabs. The original license texts should remain readable offline.
 
 ## Dragging a bird or nest
 

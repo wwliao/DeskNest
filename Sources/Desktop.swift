@@ -19,6 +19,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     private var tracking = false
     private var chooser: NSWindow?
     private var settings: NSWindow?
+    private var about: NSWindow?
+    private var licenses: NSWindow?
     private var lastSave = 0.0
     private var saved: Preferences?
     private let testing = CommandLine.arguments.contains("--smoke-test")
@@ -62,6 +64,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         status.menu = menu
         LanguageStore.shared.onChange = { [weak self] in
             self?.settings?.title = tr("DeskNest Settings", "DeskNest 設定")
+            self?.about?.title = AboutInfo.title
+            self?.licenses?.title = AboutInfo.licensesTitle
             self?.sync()
         }
         observeSleep()
@@ -254,6 +258,22 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         present(settings)
     }
+    func showAbout() {
+        if about == nil {
+            let icon = NSApp.applicationIconImage ?? NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+            let content = AboutView(icon: icon) { [weak self] in self?.showLicenses() }
+            about = dialog(AboutInfo.title, content: content)
+            about?.titleVisibility = .hidden
+            about?.titlebarAppearsTransparent = true
+        }
+        present(about)
+    }
+    private func showLicenses() {
+        if licenses == nil {
+            licenses = dialog(AboutInfo.licensesTitle, content: LicensesView())
+        }
+        present(licenses)
+    }
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         if window === chooser {
@@ -261,6 +281,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             if nest.selected == nil { DispatchQueue.main.async { NSApp.terminate(nil) } }
         }
         if window === settings { settings = nil }
+        if window === about { about = nil }
+        if window === licenses { licenses = nil }
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -296,12 +318,27 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         showSettings()
         let language = LanguageStore.shared
+        let contextMenu = NSMenu()
         for choice in Language.allCases {
             language.choice = choice
             buildMenu(menu)
             precondition(menu.item(withTitle: tr("Return to Nest", "回巢")) != nil)
             precondition(menu.item(withTitle: tr("Show Nest", "顯示小窩"))?.state == .on)
+            buildMenu(contextMenu)
+            for source in [menu, contextMenu] {
+                let entry = source.item(withTitle: tr("About DeskNest", "關於 DeskNest"))!
+                let previous = about
+                precondition(NSApp.sendAction(entry.action!, to: entry.target, from: entry))
+                precondition(about!.isVisible && about!.title == entry.title)
+                precondition(previous == nil || previous === about)
+            }
+            showLicenses()
+            precondition(licenses!.isVisible && licenses!.title == tr("DeskNest Licenses", "DeskNest 授權資訊"))
         }
+        licenses?.close()
+        about?.close()
+        precondition(licenses == nil && about == nil)
+        print("PASS  About and Licenses in both languages")
         precondition(settings!.isVisible)
         settings?.close()
         let screen = nest.screens[0]

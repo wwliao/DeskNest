@@ -96,6 +96,9 @@ with the help of OpenAI Codex.
 
 ## License
 
+To read both licenses offline, choose **About DeskNest** from the menu
+bar and click **Licenses**.
+
 **Code and documentation** use the [MIT License](LICENSE). You can use the
 code commercially, including the Swift drawing tools. Keep the copyright
 and license notices with copies or substantial portions of the software.

@@ -24,8 +24,8 @@ final class LanguageStore: ObservableObject {
         choice = Language(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? (first ? .traditional : .english)
     }
 }
-func tr(_ en: String, _ zh: String) -> String {
-    LanguageStore.shared.choice == .traditional ? zh : en
+func tr(_ en: String, _ zh: String, language: Language = LanguageStore.shared.choice) -> String {
+    language == .traditional ? zh : en
 }
 
 struct MotionProfile {

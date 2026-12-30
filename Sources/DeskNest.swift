@@ -5,7 +5,13 @@ struct DeskNest {
     @MainActor static func main() {
         if CommandLine.arguments.contains("--check-bundle") {
             guard Bundle.main.bundleIdentifier == "com.wenweiliao.DeskNest",
-                  let root = Bundle.main.resourceURL else { exit(1) }
+                  let root = Bundle.main.resourceURL,
+                  let info = Bundle.main.infoDictionary,
+                  let build = info["CFBundleVersion"] as? String, !build.isEmpty,
+                  let english = AboutInfo.versionLabel(in: info, language: .english),
+                  let chinese = AboutInfo.versionLabel(in: info, language: .traditional),
+                  DeskNestLicense.allCases.allSatisfy({ $0.text() != nil }) else { exit(1) }
+            print("PASS  About · \(english) · \(chinese) · bundled licenses")
             for name in ["DeskNest.icns", "Nest.png", "NestHidden.png", "Home.png", "HomeFront.png"] {
                 let file = root.appendingPathComponent(name)
                 guard let image = CGImageSourceCreateWithURL(file as CFURL, nil),

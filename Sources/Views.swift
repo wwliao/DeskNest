@@ -5,6 +5,70 @@ import ServiceManagement
 // Use the property wrapper when building with standalone Command Line Tools.
 typealias ViewState<Value> = SwiftUI.State<Value>
 
+struct AboutView: View {
+    @ObservedObject private var language = LanguageStore.shared
+    let icon: NSImage
+    let showLicenses: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 5) {
+                Image(nsImage: icon)
+                    .resizable().interpolation(.high).scaledToFit()
+                    .frame(width: 80, height: 80).accessibilityHidden(true)
+                Text("DeskNest").font(.system(size: 21, weight: .bold, design: .rounded))
+                if let info = Bundle.main.infoDictionary,
+                   let version = AboutInfo.versionLabel(in: info, language: language.choice) {
+                    Text(version).foregroundStyle(.secondary)
+                }
+            }
+            Text(tr("A little company for your Mac.", "為你的 Mac 添一點陪伴。"))
+                .font(.system(size: 14)).italic()
+            VStack(spacing: 8) {
+                Text("© 2026 Wen-Wei Liao").font(.callout).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Link("GitHub", destination: AboutInfo.projectURL)
+                    Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Button(tr("Licenses", "授權資訊"), action: showLicenses).buttonStyle(.link)
+                }
+            }
+        }
+        .frame(width: 316)
+        .padding(.bottom, 24)
+    }
+}
+
+struct LicensesView: View {
+    @ObservedObject private var language = LanguageStore.shared
+    @ViewState private var selected = DeskNestLicense.code
+    private let documents = DeskNestLicense.allCases.reduce(into: [DeskNestLicense: String]()) { texts, license in
+        texts[license] = license.text()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Picker(tr("License scope", "授權範圍"), selection: $selected) {
+                ForEach(DeskNestLicense.allCases, id: \.self) { license in
+                    Text(license.scope).tag(license)
+                }
+            }
+            .labelsHidden().pickerStyle(.segmented)
+            Text(selected.name).font(.headline)
+            ScrollView {
+                Text(verbatim: documents[selected] ?? tr("Unable to load this license.", "無法讀取這份授權文件。"))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+            }
+            .id(selected)
+            .frame(width: 530, height: 340)
+            .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .padding(20)
+    }
+}
+
 struct LanguageSelector: View {
     @ObservedObject private var language = LanguageStore.shared
     var body: some View {

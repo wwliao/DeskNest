@@ -62,7 +62,7 @@ extension Desktop {
         } else {
             item(menu, tr("Choose Pet…", "選擇寵物⋯"), "pawprint", .choose)
         }
-        item(menu, tr("About DeskNest", "關於 DeskNest"), "info.circle", .about)
+        item(menu, AboutInfo.title, "info.circle", .about)
         menu.addItem(.separator())
         item(menu, tr("Quit DeskNest", "結束 DeskNest"), "power", .quit)
     }
@@ -79,10 +79,7 @@ extension Desktop {
         case .returnHome: nest.returnToNest(now: now)
         case .choose: showChooser(); return
         case .settings: showSettings(); return
-        case .about:
-            NSApp.activate(ignoringOtherApps: true)
-            NSApp.orderFrontStandardAboutPanel(nil)
-            return
+        case .about: showAbout(); return
         case .quit: NSApp.terminate(nil); return
         }
         sync(save: true)

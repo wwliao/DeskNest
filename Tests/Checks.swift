@@ -174,8 +174,22 @@ struct Checks {
         print("PASS  Return to Nest in every size and mode")
     }
 
+    private static func checkAbout() {
+        var info = ["CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"]
+        check(AboutInfo.versionLabel(in: info, language: .english) == "Version 1.0.0", "English About version")
+        check(AboutInfo.versionLabel(in: info, language: .traditional) == "版本 1.0.0", "Chinese About version")
+        info["CFBundleVersion"] = "72"
+        check(AboutInfo.versionLabel(in: info, language: .english) == "Version 1.0.0", "About hides the build")
+        info["CFBundleShortVersionString"] = "2.3.4"
+        check(AboutInfo.versionLabel(in: info, language: .traditional) == "版本 2.3.4", "About follows the release")
+        info["CFBundleShortVersionString"] = nil
+        check(AboutInfo.versionLabel(in: info, language: .english) == nil, "Never substitute the build")
+        print("PASS  About shows only the release version in both languages")
+    }
+
     static func main() {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
+        checkAbout()
         for kind in Pet.allCases { run(kind, root: root) }
         checkNest()
         print("Passed", checks, "checks")

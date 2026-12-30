@@ -92,7 +92,10 @@ Credits
 Wen-Wei Liao developed DeskNest and created its artwork and animations
 with the help of OpenAI Codex.
 
-Licenses
+About DeskNest and licenses
+
+Choose About DeskNest from the menu bar to see the app version. Click
+GitHub to visit the project page or Licenses to read both licenses offline.
 
 The MIT License covers the code and written documentation. CC BY-NC-SA 4.0
 (Attribution-NonCommercial-ShareAlike) covers the pets, nest, icons and
@@ -181,7 +184,10 @@ DeskNest 不會蒐集個人資料或傳送使用分析資料。
 Wen-Wei Liao 在 OpenAI Codex 的協助下開發了 DeskNest，
 並製作了美術素材與動畫。
 
-授權
+關於 DeskNest 與授權資訊
+
+從選單列選擇「關於 DeskNest」即可查看版本號。點選「GitHub」可開啟
+專案網頁，點選「授權資訊」則可離線閱讀兩份授權全文。
 
 程式碼與文字文件採用 MIT 授權。角色、小窩、圖示與動畫等美術素材
 採用 CC BY-NC-SA 4.0（姓名標示、非商業性、相同方式分享）。

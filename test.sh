@@ -3,6 +3,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 CACHE="${SWIFT_MODULE_CACHE_PATH:-$PWD/build/cache}"
 mkdir -p build "$CACHE"
-xcrun swiftc -swift-version 5 -O -module-cache-path "$CACHE" Sources/{Behavior,Catalog,Nest,NestGeometry}.swift \
+xcrun swiftc -swift-version 5 -O -module-cache-path "$CACHE" Sources/{About,Behavior,Catalog,Nest,NestGeometry}.swift \
     Sources/Artwork/*.swift Tests/*.swift -o build/checks
 build/checks "$PWD/Resources"
