@@ -17,26 +17,29 @@ func report(_ value: Any) {
 }
 
 let usage = """
-Usage: xcrun swift studio.swift plan PET_ID [--both-tilts] [--mirror-left] [--tail]
+Usage: xcrun swift studio.swift plan PET_ID [--both-tilts] [--mirror-left] [--tail] [--vertical-run]
        xcrun swift studio.swift source FILE.png [...]
        xcrun swift studio.swift inventory REVISION
        xcrun swift studio.swift measure DIRECTORY [--prototype]
 """
 
-func stripFrames(bothTilts: Bool, mirrorLeft: Bool) -> [String: Int] {
+func stripFrames(bothTilts: Bool, mirrorLeft: Bool, verticalRun: Bool) -> [String: Int] {
     var strips = ["idle.png": 6, "running-right.png": 8, "waving.png": 4,
                   "jumping.png": 5, "tilt.png": bothTilts ? 6 : 3,
                   "look-row-9.png": 8, "look-row-10.png": 8]
     if !mirrorLeft { strips["running-left.png"] = 8 }
+    if verticalRun { strips["running-front.png"] = 8 }
     return strips
 }
 
 func plan(_ id: String, _ flags: Set<String>) {
     guard id.range(of: #"^[A-Za-z][A-Za-z0-9_-]*\z"#, options: .regularExpression) != nil,
-          flags.isSubset(of: ["--both-tilts", "--mirror-left", "--tail"]) else { fail(usage) }
+          flags.isSubset(of: ["--both-tilts", "--mirror-left", "--tail", "--vertical-run"]) else { fail(usage) }
     let mirrorLeft = flags.contains("--mirror-left")
-    let strips = stripFrames(bothTilts: flags.contains("--both-tilts"), mirrorLeft: mirrorLeft)
-    let spec: [String: Any] = [
+    let verticalRun = flags.contains("--vertical-run")
+    let strips = stripFrames(bothTilts: flags.contains("--both-tilts"),
+                             mirrorLeft: mirrorLeft, verticalRun: verticalRun)
+    var spec: [String: Any] = [
         "id": id, "displayName": id, "species": "", "personality": "", "references": [String](),
         "identity": ["palette": "", "markings": "", "expression": "", "asymmetry": ""],
         "target": ["centerX": 96, "floorY": 197, "visibleHeight": 162],
@@ -45,6 +48,7 @@ func plan(_ id: String, _ flags: Set<String>) {
         "layers": flags.contains("--tail") ? ["tail.png"] : [],
         "approval": ["appearance": NSNull(), "motion": NSNull()]
     ]
+    if verticalRun { spec["verticalRun"] = true }
     report(spec)
 }
 
@@ -93,15 +97,17 @@ func inventory(_ root: URL) -> [String] {
     struct Plan: Decodable {
         let stripFrames: [String: Int]
         let mirrorLeft: Bool
+        let verticalRun: Bool?
         let layers: [String]
     }
     let poses = root.appendingPathComponent("Poses")
     do {
         let data = try Data(contentsOf: root.appendingPathComponent("character.json"))
         let spec = try JSONDecoder().decode(Plan.self, from: data)
-        let expected = stripFrames(bothTilts: spec.stripFrames["tilt.png"] == 6, mirrorLeft: spec.mirrorLeft)
+        let expected = stripFrames(bothTilts: spec.stripFrames["tilt.png"] == 6,
+                                   mirrorLeft: spec.mirrorLeft, verticalRun: spec.verticalRun == true)
         guard spec.stripFrames == expected, spec.layers.isEmpty || spec.layers == ["tail.png"] else {
-            fail("Check stripFrames, mirrorLeft and layers against the original DeskNest plan.")
+            fail("Check stripFrames, mirrorLeft, verticalRun and layers against the original DeskNest plan.")
         }
         let required = Set(expected.keys).union(spec.layers)
         let actual = Set(try FileManager.default.contentsOfDirectory(atPath: poses.path)).subtracting([".DS_Store"])
