@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Tsuki sits in a woven nest.">
+  <img src="docs/images/DeskNest-Social-Preview.png" width="100%" alt="DeskNest — A little company for your Mac. Hoshi sits in a woven nest with two long tail feathers extending to the left.">
 </p>
 
 <p align="center">

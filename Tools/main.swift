@@ -55,14 +55,17 @@ func art(_ kind: String, tiny: Bool = false) -> CGImage {
     let region = app ? CGRect(x: 144, y: 128, width: 736, height: 340)
                      : CGRect(x: 62, y: 26, width: 900, height: 416)
     let marks = nest.draw(.back, in: region)
-    // Offset the body to balance the long feathers on the left.
     let width: CGFloat = app ? 504 : 652
     let height = width * CGFloat(perched.height) / CGFloat(perched.width)
-    let center = marks.seat.x + width * 0.11
+    let center = app ? region.midX : marks.seat.x + width * 0.11
     let tailWidth: CGFloat = app ? 470 : 556
     let tailHeight = tailWidth * CGFloat(streamers.height) / CGFloat(streamers.width)
-    c.draw(streamers, in: CGRect(x: center - tailWidth, y: marks.seat.y + height * 0.12,
-                                 width: tailWidth, height: tailHeight))
+    // Raise the tail tips around the base so the bird stays centered on the tile.
+    c.saveGState()
+    c.translateBy(x: center, y: app ? marks.seat.y : marks.seat.y + height * 0.12)
+    if app { c.rotate(by: -.pi / 12) }
+    c.draw(streamers, in: CGRect(x: -tailWidth, y: 0, width: tailWidth, height: tailHeight))
+    c.restoreGState()
     c.draw(perched, in: CGRect(x: center - width / 2, y: marks.seat.y,
                                width: width, height: height))
     nest.draw(.front, in: region)
