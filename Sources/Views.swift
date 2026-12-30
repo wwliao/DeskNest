@@ -83,6 +83,7 @@ struct LanguageSelector: View {
 
 struct ChoiceView: View {
     @ObservedObject private var language = LanguageStore.shared
+    let pets: [Pet]
     let books: [Pet: SpriteBook]
     let firstRun: Bool
     let apply: (Pet) -> Void
@@ -94,10 +95,14 @@ struct ChoiceView: View {
     private func card(_ pet: Pet) -> some View {
         let picked = selection == pet
         let color: Color
-        switch pet {
-        case .sanko: color = .indigo
-        case .yaya: color = .green
-        case .hoshi: color = .purple
+        switch pet.tint {
+        case .indigo: color = .indigo
+        case .green: color = .green
+        case .purple: color = .purple
+        case .orange: color = .orange
+        case .blue: color = .blue
+        case .pink: color = .pink
+        case .teal: color = .teal
         }
         let dark = appearance == .dark
         return Button {
@@ -109,7 +114,7 @@ struct ChoiceView: View {
                         LinearGradient(colors: [color.opacity(dark ? 0.25 : 0.14), color.opacity(dark ? 0.08 : 0.04)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing)
                         Ellipse().fill(.black.opacity(dark ? 0.24 : 0.09)).frame(width: 68, height: 8)
-                            .offset(x: pet == .hoshi ? 12 : 0)
+                            .offset(x: pet.cardOffset)
                             .padding(.bottom, 15)
                         if let pose = books[pet]?[.neutral] {
                             Canvas { context, size in
@@ -122,7 +127,7 @@ struct ChoiceView: View {
                                 }
                             }
                             .frame(height: 156).padding(.bottom, 12)
-                            .offset(x: pet == .hoshi ? 12 : 0)
+                            .offset(x: pet.cardOffset)
                         }
                     }
                     .frame(height: 180)
@@ -132,7 +137,7 @@ struct ChoiceView: View {
                         .foregroundStyle(picked ? Color.white : Color.secondary.opacity(0.6), accent)
                         .padding(13)
                 }
-                Text(pet.rawValue)
+                Text(pet.name)
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .frame(maxWidth: .infinity).frame(height: 45)
                     .background(Color(nsColor: .controlBackgroundColor))
@@ -143,7 +148,7 @@ struct ChoiceView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(pet.rawValue)
+        .accessibilityLabel(pet.name)
         .accessibilityValue(picked ? tr("Selected", "已選取") : tr("Not selected", "未選取"))
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
@@ -158,8 +163,21 @@ struct ChoiceView: View {
             }
             Text(tr("One pet at a time. Switch anytime from the menu bar.", "選一隻陪你工作，隨時都能從選單列切換。"))
                 .foregroundStyle(.secondary).padding(.top, -6)
-            HStack(spacing: 14) {
-                ForEach(Pet.allCases) { pet in card(pet) }
+            if pets.count <= 3 {
+                HStack(spacing: 14) {
+                    ForEach(pets) { pet in card(pet) }
+                }
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 14) {
+                            ForEach(pets) { pet in card(pet).frame(width: 206).id(pet.id) }
+                        }
+                        .padding(.bottom, 12)
+                    }
+                    .onAppear { proxy.scrollTo(selection.id, anchor: .center) }
+                }
+                .frame(height: 237)
             }
             HStack {
                 Label(firstRun ? tr("Drag the nest to move it", "拖曳小窩即可移動") : tr("Each pet keeps its settings", "各自保留偏好設定"), systemImage: firstRun ? "house" : "slider.horizontal.3")

@@ -11,8 +11,9 @@ Run commands from the project root using [DEVELOPMENT.md](../../../DEVELOPMENT.m
 
 1. For a regression test, show that it catches the original defect and passes with the fix. Match the same view and zoom for visual comparisons.
 2. Run `./test.sh`. It compiles a subset of the app. If a shared Swift file moved or was added, check the explicit source lists in [test.sh](../../../test.sh) and [preview.sh](../../../preview.sh).
-3. Run `./build.sh`. It compiles the complete app for both architectures, signs it and runs `--check-bundle`. If the linker warns about a missing architecture, inspect the executable with `xcrun lipo -archs` and run the bundle check under each architecture available on the host.
-4. For UI changes, run `--smoke-test` in a graphical session. Then exercise the changed interaction. The smoke test pauses the animation clock, so it cannot establish pointer tracking or timing.
+3. For pet changes, check [catalog isolation](../../../Tests/CatalogChecks.swift). Each folder must load alone. Verify a renamed fixture still loads and a malformed manifest fails before playback.
+4. Run `./build.sh`. It compiles the complete app for both architectures, signs it and runs `--check-bundle`. If the linker warns about a missing architecture, inspect the executable with `xcrun lipo -archs` and run the bundle check under each architecture available on the host.
+5. For UI changes, run `--smoke-test` in a graphical session. Then exercise the changed interaction. The smoke test pauses the animation clock, so it cannot establish pointer tracking or timing.
 
 ## Visual changes
 

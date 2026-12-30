@@ -30,13 +30,13 @@ Use a 192 x 208 logical canvas with a top-left origin. Compare the torso and pla
 
 Keep the original resolution in `Poses/`. Cut at transparent gaps and record each source rectangle, alignment and scale. Anchor the torso and feet at a shared scale. Fitting every outline separately makes the body shrink when a wing extends. Preserve lift during jumps. Leave room for the crest, bill, wings and tail throughout.
 
-Follow [SpriteBook.place](../../../../Sources/Artwork/SpriteBook.swift) for a single resampling step into a 336 x 364 display frame. Each source crop must cover its destination at 1.75 pixels per logical unit without enlargement. Keep check frames separate from display artwork.
+During export, resample each original once in premultiplied RGBA with a high-quality filter into a 336 × 364 display frame. Each source crop must cover its destination at 1.75 pixels per logical unit without enlargement. Keep check frames separate from display artwork.
 
 Preview at 84 x 91, 120 x 130 and 168 x 182 points. Use [Home.perch](../../../../Sources/Nest.swift) and the [preview layer order](../../../../Tools/Preview.swift) to place the pet between `Home.png` and `HomeFront.png`. Check the feet with the nest hidden and the seat depth with the rim visible.
 
 ## Draw the poses
 
-When a new pet shares another pet’s poses, start with the complete original sequence. Preserve the eyes, outlines and motion timing wherever the design matches. Check for inherited features that should disappear, such as Sanko’s short tail on Hoshi. Compare each pair of frames and play both sequences in sync before approval.
+When using another bird as a reference, work on a copy of the complete sequence. Follow the [color and contour checks](../../desknest-pet-art/references/pose-review.md#color-and-contour-changes). Compare each pair of frames and play both sequences in sync before approval.
 
 Read the counts from `stripFrames`. Keep these poses in left-to-right playback order.
 
@@ -49,7 +49,7 @@ Read the counts from `stripFrames`. Keep these poses in left-to-right playback o
 | `tilt.png` | Lean into the tilt, hold the peak, return. For two sides, put the second sequence after the first. |
 | `look-row-9.png` and `look-row-10.png` | Turn clockwise from up in 22.5 degree steps. Split after index 7. Up, right, down and left are indices 0, 4, 8 and 12. Keep the front-facing rest separate. |
 
-Keep the directional runs for Follow. Omit `failed.png`, `waiting.png` and the work animation `running.png`. Keep `character.json`, raw inputs and previews outside `Poses/`. Skip ChatGPT exports, including `pet.json` and `spritesheet-extended.png`.
+Keep the directional runs for Follow. Omit `failed.png`, `waiting.png` and the work animation `running.png`. Keep `character.json`, raw inputs and previews outside `Poses/`. Keep ChatGPT metadata and sprite sheets out of the bundle.
 
 ## Check the frames
 
@@ -79,6 +79,6 @@ Compare each strip to the planned count and order on a numbered contact sheet. T
 
 ## Integrate on request
 
-Check the current [cell layout](../../../../Sources/Behavior.swift), [bundle check](../../../../Sources/DeskNest.swift) and [tests](../../../../Tests/Checks.swift) before [registering a pet](../../desknest-pet-art/SKILL.md#add-a-pet). Sanko and Yaya have 74 cells each. Hoshi uses 51, including the neutral alias and three tilt frames. List the required keys in `Pet.cells`. Validate the keys each pet actually uses. Keep the existing books intact and avoid padding unused rows with duplicate drawings.
+Convert the approved work folder to the [bundled pet format](../../../../DEVELOPMENT.md#bundled-pets). The studio inventory describes working files. Export both running directions even when the source was mirrored. For a two-sided tilt, select the shared transition and both peaks for the three runtime columns. Map the motion to those columns. Export the finished tail strip beside the portrait and write the DeskNest manifest.
 
-Check the new pet's wave in [manual and automatic Relax](../../desknest-motion/SKILL.md#relax-gestures). Complete [app verification](../../desknest-verify/SKILL.md) for every bundled pet.
+Follow the [registration checks](../../desknest-pet-art/SKILL.md#add-a-pet). Check the new pet’s wave in [manual and automatic Relax](../../desknest-motion/SKILL.md#relax-gestures). Complete [app verification](../../desknest-verify/SKILL.md) for every bundled pet.

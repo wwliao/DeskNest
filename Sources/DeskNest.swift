@@ -17,10 +17,15 @@ struct DeskNest {
                 guard let image = CGImageSourceCreateWithURL(file as CFURL, nil),
                       CGImageSourceCreateImageAtIndex(image, 0, nil) != nil else { exit(1) }
             }
-            for pet in Pet.allCases {
-                guard let book = pet.load(from: root), pet.cells == Set(book.frames.keys),
-                      book.menuBarIcon.size == NSSize(width: 20, height: 20) else { exit(1) }
-                print("PASS  \(pet.id) · \(book.frames.count) frames and portrait")
+            do {
+                for pet in try Pet.catalog(in: root) {
+                    let book = try pet.load(from: root)
+                    guard book.menuBarIcon.size == NSSize(width: 20, height: 20) else { exit(1) }
+                    print("PASS  \(pet.id) · \(book.frames.count) frames and portrait")
+                }
+            } catch {
+                print("Invalid pet resources", error)
+                exit(1)
             }
             return
         }

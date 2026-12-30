@@ -13,7 +13,7 @@ Follow the [preview workflow](../desknest-verify/SKILL.md#visual-changes). Check
 
 ## Finder icons
 
-A large Finder icon once looked correct while list view showed colored noise. Keep the simplified small drawing and ImageIO encoding in [Tools/main.swift](../../../Tools/main.swift). Preserve the scale-specific DPI so a 16 pt Retina image stays distinct from a 32 pt standard image.
+Use the high-resolution [icon sources](../../../Tools/Art) when changing the Finder artwork. Check the perched pose and menu faces against the approved colors. A large Finder icon once looked correct while list view showed colored noise. Keep the simplified small drawing and ImageIO encoding in [Tools/main.swift](../../../Tools/main.swift). Preserve the scale-specific DPI so a 16 pt Retina image stays distinct from a 32 pt standard image.
 
 After building, decode the actual bundle into a fresh directory.
 

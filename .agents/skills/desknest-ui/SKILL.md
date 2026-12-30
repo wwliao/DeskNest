@@ -15,7 +15,7 @@ Keep the label "Return to Nest" for the command that sends the bird to the curre
 
 In [Views.swift](../../../Sources/Views.swift), keep `ViewState` visible to the properties that use it. Making the alias private broke the Command Line Tools build. Use `tr` in [Catalog.swift](../../../Sources/Catalog.swift) for both languages. Switch languages with a window open, then reopen the menus. Check labels, window titles and button widths in each language.
 
-Switch pets while the current and incoming frames use the same neutral cell. [BirdView.show](../../../Sources/Sprites.swift) must check both the cell and the sprite book so the old image cannot linger after a switch.
+With four or more pets, scroll to the last card, select it and reopen the picker. Check the label, tint, shadow and full silhouette. Switch pets while the current and incoming frames use the same neutral cell. [BirdView.show](../../../Sources/Sprites.swift) must check both the cell and the sprite book so the old image cannot linger after a switch.
 
 ## Pointer handling
 

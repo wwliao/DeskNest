@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
         let dest = URL(fileURLWithPath: CommandLine.arguments[2])
         let display = CGRect(x:0, y:0, width:1200, height:800)
-        let nest = Nest(preferences: nil, screens: [display], now: 0)
+        let pets = try Pet.catalog(in: root)
+        let nest = Nest(preferences: nil, pets: pets, screens: [display], now: 0)
         func load(_ file: String) -> CGImage {
             let src = CGImageSourceCreateWithURL(root.appendingPathComponent(file) as CFURL,nil)!
             return CGImageSourceCreateImageAtIndex(src,0,nil)!
@@ -37,8 +38,8 @@ import UniformTypeIdentifiers
             return c.makeImage()!
         }
         var samples: [(Int,CGImage)] = []
-        for (index,pet) in Pet.allCases.enumerated() {
-            let b = pet.load(from:root)!
+        for (index,pet) in pets.enumerated() {
+            let b = try pet.load(from: root)
             try ReadmeMedia.write(pet: pet, book: b, nest: (back, front), to: dest)
             let t = Double(index)*35
             nest.select(pet, now:t)
@@ -70,7 +71,7 @@ import UniformTypeIdentifiers
                 }
             }
         }
-        writeGIF(samples, totalTicks: 210 * Pet.allCases.count, to: dest.appendingPathComponent("DeskNest.gif"))
+        writeGIF(samples, totalTicks: 210 * pets.count, to: dest.appendingPathComponent("DeskNest.gif"))
     }
 
     // Each sample starts at its 30 Hz tick. Round cumulative time to GIF centiseconds.

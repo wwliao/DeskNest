@@ -12,7 +12,7 @@ extension Checks {
         }}
         """
         defaults.set(Data(saved.utf8), forKey: Preferences.key)
-        let nest = Nest(preferences: Preferences.load(from: defaults), screens: screens, now: 0)
+        let nest = Nest(preferences: Preferences.load(from: defaults), pets: pets, screens: screens, now: 0)
         let original = nest.homeFrame
         check(original.midX == screen.maxX - 88 && nest.size == .small && !nest.autoRelax &&
               nest.delay == 8 && nest.model?.mode == .relax, "load preferences without a nest position")
@@ -22,7 +22,7 @@ extension Checks {
               "move the shared nest to a second display")
         let moved = nest.homeFrame
         let seat = NestGeometry.seat.applying(NestGeometry.transform(in: moved))
-        for pet in Pet.allCases {
+        for pet in pets {
             nest.select(pet, now: 2)
             for size in PetSize.allCases {
                 nest.resize(size, now: 3)
@@ -33,7 +33,7 @@ extension Checks {
             }
         }
         nest.preferences.save(to: defaults)
-        let restored = Nest(preferences: Preferences.load(from: defaults), screens: screens, now: 4)
+        let restored = Nest(preferences: Preferences.load(from: defaults), pets: pets, screens: screens, now: 4)
         check(restored.homeFrame == moved && restored.model?.center == nest.model?.center,
               "restore the nest and bird on the saved display")
         restored.changeScreens([screen], now: 5)
@@ -63,10 +63,10 @@ extension Checks {
         let screens = [screen, external]
         let away = CGPoint(x: 320, y: 420)
         let target = CGPoint(x: -840, y: 350)
-        for pet in Pet.allCases {
+        for pet in pets {
             for size in PetSize.allCases {
                 for mode in Mode.allCases {
-                    let nest = Nest(preferences: nil, screens: screens, now: 0)
+                    let nest = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
                     nest.select(pet, now: 0)
                     nest.resize(size, now: 0)
                     nest.setMode(mode, now: 0)
@@ -84,7 +84,7 @@ extension Checks {
                           "drop with feet in the nest and the pointer above the rim")
                     check(nest.homeFrame == home && nest.model!.mode == mode && nest.preferences.pets[pet.id]?.center == nil,
                           "keep the nest and mode and save the perched state")
-                    let restored = Nest(preferences: nest.preferences, screens: screens, now: 5)
+                    let restored = Nest(preferences: nest.preferences, pets: pets, screens: screens, now: 5)
                     check(restored.atHome && restored.model!.center == perch, "restore after a manual drop")
                     nest.tick(now: 5, cursor: grip)
                     check(nest.atHome && nest.model!.center == perch, "stay perched while the pointer rests")
@@ -95,7 +95,7 @@ extension Checks {
             }
         }
 
-        let nest = Nest(preferences: nil, screens: screens, now: 0)
+        let nest = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
         nest.select(.sanko, now: 0)
         nest.setMode(.follow, now: 0)
         let perch = nest.model!.center
@@ -134,10 +134,10 @@ extension Checks {
         // Hold the rim away from the bird. Only the position of its feet should matter.
         let grip = CGPoint(x: target.x + 42, y: target.y - 4)
         let away = CGPoint(x: 450, y: 330.5)
-        for pet in Pet.allCases {
+        for pet in pets {
             for size in PetSize.allCases {
                 for mode in Mode.allCases {
-                    let nest = Nest(preferences: nil, screens: screens, now: 0)
+                    let nest = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
                     nest.select(pet, now: 0)
                     nest.resize(size, now: 0)
                     nest.setMode(mode, now: 0)
@@ -153,7 +153,7 @@ extension Checks {
                           "release an empty nest under the bird's feet to perch it")
                     check(!nest.model!.isTraveling && nest.model!.mode == mode && nest.preferences.pets[pet.id]?.center == nil,
                           "land immediately and preserve the selected mode")
-                    let restored = Nest(preferences: nest.preferences, screens: screens, now: 5)
+                    let restored = Nest(preferences: nest.preferences, pets: pets, screens: screens, now: 5)
                     check(restored.atHome && restored.model!.center == perch, "relaunch after dropping the nest")
                     nest.tick(now: 5, cursor: grip)
                     check(nest.atHome, "stay seated at the release pointer")
@@ -163,7 +163,7 @@ extension Checks {
             }
         }
 
-        let nest = Nest(preferences: nil, screens: screens, now: 0)
+        let nest = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
         nest.select(.yaya, now: 0)
         nest.setMode(.follow, now: 0)
         let bird = home.perch(size: nest.size.dimensions)
@@ -190,9 +190,9 @@ extension Checks {
         let start = CGPoint(x: 710, y: 300)
         let destination = CGPoint(x: -940, y: 510.5)
         let other = CGPoint(x: 252, y: 240.5)
-        for pet in Pet.allCases {
+        for pet in pets {
             for mode in Mode.allCases {
-                let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
+                let nest = Nest(preferences: nil, pets: pets, screens: [screen, external], now: 0)
                 nest.select(pet, now: 0)
                 nest.setMode(mode, now: 0)
                 nest.drag(to: start, cursor: start, now: 1)
@@ -226,10 +226,10 @@ extension Checks {
 
     private static func checkReturnClicks(_ screen: CGRect) {
         let start = CGPoint(x: 260, y: 450)
-        for pet in Pet.allCases {
+        for pet in pets {
             for size in PetSize.allCases {
                 for mode in Mode.allCases {
-                    let nest = Nest(preferences: nil, screens: [screen], now: 0)
+                    let nest = Nest(preferences: nil, pets: pets, screens: [screen], now: 0)
                     nest.select(pet, now: 0)
                     nest.resize(size, now: 0)
                     nest.setMode(mode, now: 0)
@@ -272,7 +272,7 @@ extension Checks {
     }
 
     private static func checkReturnControls(_ screen: CGRect, external: CGRect) {
-        let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
+        let nest = Nest(preferences: nil, pets: pets, screens: [screen, external], now: 0)
         nest.select(.yaya, now: 0)
         nest.returnToNest(now: 0)
         check(nest.atHome && !nest.model!.isTraveling, "no extra run when already perched")
@@ -286,7 +286,7 @@ extension Checks {
         let midway = nest.model!.center
         nest.returnToNest(now: 2.3)
         check(nest.model!.center == midway && !nest.atHome, "repeat return without moving the bird")
-        let restored = Nest(preferences: nest.preferences, screens: [screen], now: 3)
+        let restored = Nest(preferences: nest.preferences, pets: pets, screens: [screen], now: 3)
         check(restored.atHome && restored.selected == .yaya, "restore at the destination after quitting mid-run")
         nest.resize(.large, now: 3)
         nest.setMode(.relax, now: 3)
@@ -332,7 +332,7 @@ extension Checks {
         checkNestLock(screen, external: external)
         checkReturnClicks(screen)
         checkReturnControls(screen, external: external)
-        let n = Nest(preferences: nil, screens: screens, now: 0)
+        let n = Nest(preferences: nil, pets: pets, screens: screens, now: 0)
         check(n.selected == nil && n.rate == 0, "chooser precedes first pet")
         n.select(.sanko, now: 1)
         let home = n.homeFrame
@@ -375,7 +375,7 @@ extension Checks {
         check(n.model?.mode == .follow && !n.hidden && n.rate == 60, "resume Follow")
         let data = try! JSONEncoder().encode(n.preferences)
         let copy = try! JSONDecoder().decode(Preferences.self, from: data)
-        let restored = Nest(preferences: copy, screens: screens, now: 10)
+        let restored = Nest(preferences: copy, pets: pets, screens: screens, now: 10)
         check(restored.preferences == n.preferences && !restored.nestVisible, "relaunch with nest hidden")
         restored.returnToNest(now: 11)
         check(restored.nestVisible && !restored.atHome && restored.model?.center == pt,

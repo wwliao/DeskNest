@@ -5,7 +5,7 @@ development copy before rebuilding. No external assets or packages are required.
 
 | Command | Result |
 | --- | --- |
-| `./test.sh` | Check all pet renderers, gaze, travel, relaxation, switching, saved positions and nest state |
+| `./test.sh` | Check the catalog, PNGs, gaze, travel, relaxation, switching, saved positions and nest state |
 | `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
 | `./preview.sh` | Render the size previews, full-body portraits, feature demos and `dist/DeskNest.gif` |
 | `./package.sh` | Verify and package the app and source separately |
@@ -14,12 +14,12 @@ development copy before rebuilding. No external assets or packages are required.
 
 ## Project map
 
-- `Sources/Catalog.swift` defines the selectable pets, artwork loader, eye height, tilt poses and local language choice.
+- `Sources/Catalog.swift` holds language settings and translated labels.
 - `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
 - `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
 - `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
 - `Sources/About.swift` reads the release version and the two bundled licenses. The About window shows `CFBundleShortVersionString`. Keep the build number in `CFBundleVersion` for distribution.
-- `Sources/Artwork` loads PNG strips under `Resources/Pets/<ID>/Poses`. To add another character, add its stable ID and pose profile to the catalog, supply a renderer for the cell layout and cover it in the tests. The shared engine needs no duplicate app target.
+- `Sources/Artwork` discovers [bundled pets](#bundled-pets), loads the PNG strips and builds the masks for pointer interactions.
 
 ## About DeskNest
 
@@ -36,23 +36,72 @@ to its feet. When the user drags an empty nest, `Home.containsFeet` checks
 the visible bird's feet against the final nest frame. The pointer can be
 anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 
+## Bundled pets
+
+Add one self-contained folder under [Resources/Pets](Resources/Pets). Use
+[Sanko](Resources/Pets/Sanko/pet.json) for a single body layer,
+[Yaya](Resources/Pets/Yaya/pet.json) for occasional tail poses or
+[Hoshi](Resources/Pets/Hoshi/pet.json) for a tail that extends past the body.
+
+| Path relative to the pet folder | What to ship |
+| --- | --- |
+| `pet.json` | DeskNest identity, picker settings, motion and optional tail placements |
+| `portrait.png` | Square transparent headshot, at least 40 pixels per side for a 20 pt menu item |
+| `Poses/` | Eight horizontal PNG strips in the order defined by [SpriteBook.strips](Sources/Artwork/SpriteBook.swift) |
+| `tail.png` | Optional horizontal strip of pre-drawn tail poses behind the body |
+
+Use a transparent 336 × 364 pixel tile for each body frame. This corresponds
+to 192 × 208 logical units at 1.75 pixels per unit and covers Large at 2×.
+Align the torso and feet before export. Keep the origin and body scale fixed
+when a wing or tail extends. Save final colors, contours and both travel
+directions. The loader slices each strip without scaling. It reuses the first
+idle frame for neutral. The eight strips contain 50 drawings.
+
+### Pet settings
+
+Use the folder name as the permanent `id`. Begin with an ASCII letter and use
+only ASCII letters, digits, hyphens and underscores. Keep IDs unique ignoring
+case. Renaming an ID disconnects saved preferences. Change `name` for display
+text. The picker sorts by `order`, then ID. Choose a `tint` from
+[Pet.Tint](Sources/Artwork/Pet.swift) and set `cardOffset` in points to shift
+the card drawing and its shadow together.
+
+Measure the eye line downward from the top of the logical body. Set
+`eyeOffset` to 104 minus that measurement. In `motion`, use zero-based
+columns of `tilt.png` for `enterLeft`, `enterRight` and `exit` around a
+glance. A tilt plays `lead`, one of `peaks`, then `trail`. Set `leadTime`,
+`trailTime`, `minPause` and `maxPause` in seconds.
+
+### Separate tails
+
+Omit both `tail` and `tail.png` when the body already includes its tail.
+For a separate layer, inspect every body frame with the tail hidden.
+Set `tail.count` to the number of equal tiles in `tail.png`. Bake direction
+and rotation into those tiles. Reuse the same tile for identical poses.
+
+`tail.rest` applies to any strip missing from `tail.strips`. Without it,
+those strips have no tail. Use the strip filename without `.png` as the key.
+Supply one entry per frame. Use null to hide the tail, or an object with a
+zero-based `image` index and an optional `rect` of `[x, y, width, height]`.
+
+Tail rectangles use logical units from the **bottom left** of the body.
+The default `[0, 0, 192, 208]` aligns a body-sized overlay. A rectangle
+can extend 64 units past either side. Keep its root inside the body and
+provide at least 1.75 pixels per unit in each direction. Drawing and hit
+testing use the same rectangle. At a display edge, the tail shortens while
+the body keeps its size and position.
+
+Run the tests, build and preview from the project root. The tests load each
+pet in isolation. Inspect the preview for swapped headings, stray outlines,
+foot drift and changes in expression that a valid manifest cannot detect.
+
 ## Illustration and sources
 
-The original poses and alignment logic for Sanko and Yaya come from
-the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. Both flycatchers start
-from the original poses in `SankoBook`. Apply `SankoPalette` only to Sanko
-after alignment. The app icon and menu artwork use that palette too.
-Keep the shared PNG strips in their original colors.
-
-`HoshiBook` uses the original poses and portrait crop. It applies a single palette sampled
-from Hoshi’s painted poses and clips Sanko’s short tail from the body
-and hit mask. Only `tail.png` is unique to Hoshi in the app bundle.
-
-When updating Sanko’s PNGs or alignment, check both flycatchers in sync.
-The clipping paths use the 336 × 364 display bitmap. Check the ankles,
-belly and both running profiles before restoring the long tail. `Tail`
-uses the same bounds for drawing and hit testing. At a screen edge,
-shorten the tail horizontally while keeping the body size and center.
+The original poses for Sanko and Yaya came from the owner's standalone
+projects. The flycatchers share proportions and motion timing. Each has
+its own finished artwork. Keep high-resolution working files and temporary
+exports outside the bundle. The Finder icon uses separate high-resolution
+sources in [Tools/Art](Tools/Art).
 
 The nest is an original stylized drawing viewed slightly from above. Its leaves, woven straw
 and dimensions are illustrative. No biological scale is implied.

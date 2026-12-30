@@ -15,12 +15,9 @@ func load(_ path: String) -> CGImage {
     let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
     return CGImageSourceCreateImageAtIndex(source, 0, nil)!
 }
-let sanko = SankoPalette.paint(load("Tools/Art/Sanko.png"), pose: .portrait)!
+let sanko = load("Tools/Art/Sanko.png")
 let yaya = load("Tools/Art/Yaya.png")
-// Use Sanko's first open-eyed pose, centered on her body and cropped above the feet.
-let perchedPose = load("Resources/Pets/Sanko/Poses/idle.png")
-    .cropping(to: CGRect(x: 4, y: 96, width: 360, height: 448))!
-let perchedSanko = SankoPalette.paint(perchedPose, pose: .portrait)!
+let perchedSanko = load("Tools/Art/Perched.png")
 func bitmap(_ n: Int) -> CGContext {
     CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
               space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!

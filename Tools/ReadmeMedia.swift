@@ -4,15 +4,11 @@ import AppKit
 enum ReadmeMedia {
     static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
         // Pair the front view with the same left-facing profile for every bird.
-        let pair = canvas(width: pet == .hoshi ? 800 : 600, height: 364)
-        // A leftward stride shows the different tails of the two flycatchers.
-        let left = pet == .yaya ? Cell.gaze(12) : Cell(2, 0)
-        let centers: [Int]
-        switch pet {
-        case .sanko: centers = [150, 450]
-        case .yaya: centers = [142, 424]
-        case .hoshi: centers = [256, 496]
-        }
+        let wide = book[.neutral].tail != nil
+        let side = book[.gaze(12)].tail != nil && !wide
+        let pair = canvas(width: wide ? 800 : 600, height: 364)
+        let left = side ? Cell.gaze(12) : Cell(2, 0)
+        let centers = wide ? [256, 496] : (side ? [142, 424] : [150, 450])
         for (center, pose) in zip(centers, [Cell.neutral, left]) {
             let frame = book[pose].picture
             let body = CGRect(x: center - frame.width / 2, y: 20, width: frame.width, height: frame.height)
@@ -21,12 +17,12 @@ enum ReadmeMedia {
         let image = NSBitmapImageRep(cgImage: pair.makeImage()!)
         try image.representation(using: .png, properties: [:])!.write(to: directory.appendingPathComponent(pet.id + ".png"))
 
-        if pet == .sanko {
+        if pet.id == "Sanko" {
             for mode in Mode.allCases {
-                demo(mode, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
+                demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
             }
-            clickToJump(book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
-            nestDemos(book: book, layers: nest, to: directory)
+            clickToJump(pet: pet, book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
+            nestDemos(pet: pet, book: book, layers: nest, to: directory)
         }
     }
 
@@ -55,10 +51,10 @@ enum ReadmeMedia {
         return frame
     }
 
-    private static func demo(_ mode: Mode, book: SpriteBook, to file: URL) {
+    private static func demo(_ mode: Mode, pet: Pet, book: SpriteBook, to file: URL) {
         let size = PetSize.medium.dimensions
         let start = CGPoint(x: mode == .follow ? 138 : screen.midX, y: 106)
-        var bird = Behavior(pet: .sanko, mode: mode, center: start, size: size,
+        var bird = Behavior(pet: pet, mode: mode, center: start, size: size,
                             now: 0, delay: nil, random: PreviewRandom())
         let ticks: Range<Int>
         switch mode {
@@ -96,15 +92,15 @@ enum ReadmeMedia {
         switch mode {
         case .observe: precondition((0..<16).allSatisfy { seen.contains(.gaze($0)) })
         case .follow: precondition(seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
-        case .relax: precondition([Cell(0, 2), Cell(8, 2), Cell(3, 2)].allSatisfy(seen.contains))
+        case .relax: precondition([Cell(0, 2), Cell(8, pet.motion.peaks[0]), Cell(3, 2)].allSatisfy(seen.contains))
         }
         Preview.writeGIF(samples, totalTicks: ticks.count, to: file)
     }
 
-    private static func clickToJump(book: SpriteBook, to file: URL) {
-        let nest = Nest(preferences: nil, screens: [screen], now: 0)
+    private static func clickToJump(pet: Pet, book: SpriteBook, to file: URL) {
+        let nest = Nest(preferences: nil, pets: [pet], screens: [screen], now: 0)
         let center = CGPoint(x: screen.midX, y: 106)
-        nest.select(.sanko, now: 0)
+        nest.select(pet, now: 0)
         nest.drag(to: center, cursor: center, now: 0)
         nest.setMode(.relax, now: 0)
         let size = nest.size.dimensions
@@ -146,12 +142,12 @@ enum ReadmeMedia {
         Preview.writeGIF(samples, totalTicks: 84, to: file)
     }
 
-    private static func nestDemos(book: SpriteBook, layers: (back: CGImage, front: CGImage), to directory: URL) {
+    private static func nestDemos(pet: Pet, book: SpriteBook, layers: (back: CGImage, front: CGImage), to directory: URL) {
         // Show the bottom of a taller display so a vertical drag has room above the nest.
         let desktop = CGRect(x: 0, y: 0, width: screen.width, height: 800)
-        let nest = Nest(preferences: nil, screens: [desktop], now: 0)
+        let nest = Nest(preferences: nil, pets: [pet], screens: [desktop], now: 0)
         let start = CGPoint(x: 78, y: 120)
-        nest.select(.sanko, now: 0)
+        nest.select(pet, now: 0)
         nest.drag(to: start, cursor: start, now: 0)
         let target = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.midY)
         nest.tick(now: 0, cursor: target)

@@ -9,7 +9,7 @@ Start with the character brief. Route an existing `spritesheet-extended.png` to 
 
 ## Plan the character
 
-1. Choose a stable ID distinct from the pets in [Catalog.swift](../../../Sources/Catalog.swift). Use a leading ASCII letter followed by letters, digits, underscores or hyphens. Keep the display name separate.
+1. Choose a stable ID distinct from the folders in [Resources/Pets](../../../Resources/Pets). Use a leading ASCII letter followed by letters, digits, underscores or hyphens. Keep the display name separate.
 2. [Create a work folder and plan](references/production.md#start-a-revision) or resume the requested revision. Record the species, personality, reference images, colors, markings, expression and left-right differences. Identify details that must stay visible at Small.
 3. Show the target size, [pose sequence](references/production.md#draw-the-poses) and file list. Resolve any missing design choices that would change the drawing. For a planning request, stop here.
 

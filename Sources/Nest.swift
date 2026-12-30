@@ -17,7 +17,7 @@ struct Preferences: Codable, Equatable {
     var nestVisible = true
     // Shared by all pets. Older profiles have no point and use the main display.
     var nestCenter: CGPoint?
-    var selected: Pet?
+    var selected: String?
     var pets: [String: PetOptions] = [:]
 
     static func load(from defaults: UserDefaults) -> Preferences? {
@@ -105,7 +105,7 @@ final class Nest {
     var preferences: Preferences {
         var snapshot = storage
         if let model {
-            snapshot.selected = model.pet
+            snapshot.selected = model.pet.id
             // Remember the perch even if the user quits or switches pets mid-run.
             snapshot.pets[model.pet.id] = PetOptions(mode: model.mode, size: size, clickThrough: clickThrough,
                 autoRelax: autoRelax, center: atHome || model.isReturning ? nil : model.center)
@@ -113,16 +113,16 @@ final class Nest {
         return snapshot
     }
 
-    init(preferences: Preferences?, screens: [CGRect], now: Double) {
+    init(preferences: Preferences?, pets: [Pet], screens: [CGRect], now: Double) {
         precondition(!screens.isEmpty)
         self.screens = screens
         storage = preferences ?? Preferences()
-        if let selected = storage.selected { select(selected, now: now) }
+        if let pet = pets.first(where: { $0.id == storage.selected }) { select(pet, now: now) }
     }
     func select(_ pet: Pet, now: Double) {
         if selected == pet { show(true, now: now); return }
         storage = preferences
-        storage.selected = pet
+        storage.selected = pet.id
         let options = storage.pets[pet.id] ?? PetOptions()
         hidden = false
         size = options.size

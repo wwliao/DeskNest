@@ -1,6 +1,6 @@
 ---
 name: desknest-pet-art
-description: Use when adding a DeskNest pet, adjusting size or shading, fixing blurry or clipped PNG poses, preserving expressions, or changing a menu bar headshot.
+description: Use when adding a DeskNest pet, changing color, contours, tails or size, fixing blurry or clipped PNG poses, preserving expressions, or changing a menu bar headshot.
 ---
 
 # Work on pet artwork
@@ -9,18 +9,16 @@ description: Use when adding a DeskNest pet, adjusting size or shading, fixing b
 
 Run the [pose review](references/pose-review.md) before and after the change for every affected pet.
 
-Use `PetSize.dimensions` in [Behavior.swift](../../../Sources/Behavior.swift) for a user-selected size. If only a turn or action looks too large, adjust the strip or pose alignment in the pet's renderer. A window resize changes every frame and its click target.
+Use `PetSize.dimensions` in [Behavior.swift](../../../Sources/Behavior.swift) for a user-selected size. If only a turn or action looks too large, correct its alignment in the PNG strip before export. A window resize changes every frame and its click target.
 
 ## Add a pet
 
-For an unchecked `spritesheet-extended.png`, start with the [sheet assessment](../desknest-import-pet/SKILL.md). Follow the [project map](../../../DEVELOPMENT.md) and use a unique, stable `Pet.id` for saved settings and the PNG folder. Derive eye height, pose anchors and portrait crop from the new pet. Sanko and Yaya have different proportions.
+For an unchecked `spritesheet-extended.png`, start with the [sheet assessment](../desknest-import-pet/SKILL.md). Prepare the [pet folder](../../../DEVELOPMENT.md#bundled-pets) from the approved artwork. Measure the eye line, pose anchors and portrait crop on the new pet. Check each drawing against its expected gesture and order. A valid strip can contain a reversed sequence.
 
-Verify every required `Cell` key and the drawing it represents. The bundle check in [DeskNest.swift](../../../Sources/DeskNest.swift) verifies the cell keys and portrait size for each loaded pet. A misassigned pose can pass those checks.
-
-Exercise selection, motion, switching away and relaunch. Check the fixed-width picker and tint choices in [Views.swift](../../../Sources/Views.swift). Give the new portrait its own expected crop in [Checks.swift](../../../Tests/Checks.swift). Run the [pose review](references/pose-review.md) on the new pet and compare existing pets against their saved frames.
+Run [verification](../desknest-verify/SKILL.md) and the [pose review](references/pose-review.md). Confirm the picker discovers the folder and the pet keeps its settings across switches and relaunch. Compare the other pets against their saved frames. If a required action cannot be represented, extend the shared format and test it with multiple pets.
 
 ## Fix a white silhouette or illegible portrait
 
-Crop `menuBarIcon` from the neutral PNG in source pixels. Follow the cheeks above the wings and preserve the crest or bill. Keep the image full color with `isTemplate = false` and the pet ID as the accessibility label.
+Export `portrait.png` from the neutral PNG in source pixels. Follow the cheeks above the wings and preserve the crest or bill. Keep the image full color with `isTemplate = false` and the display name as the accessibility label.
 
 Inspect the 20 pt portrait on light and dark menu bars. Switch pets, hide and show. The selected face should return after the gray hidden icon. For Finder, use the [app icon checks](../desknest-nest-art/SKILL.md#finder-icons).

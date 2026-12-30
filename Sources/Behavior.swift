@@ -37,7 +37,6 @@ struct Cell: Equatable, Hashable {
     let row: Int, col: Int
     init(_ row: Int, _ col: Int) { self.row = row; self.col = col }
     static let neutral = Cell(0, 6)
-    static let counts = [7, 8, 8, 4, 5, 8, 6, 6, 6, 8, 8]
     static func gaze(_ heading: Int) -> Cell {
         let i = (heading % 16 + 16) % 16
         return Cell(9 + i / 8, i % 8)
@@ -129,19 +128,19 @@ private struct RelaxMotion {
     private mutating func glance() {
         let side = Bool.random(using: &random) ? 1 : -1
         let heading = side * Int.random(in: 2...6, using: &random)
-        hold(profile.enter(side), for: 0.15)
+        hold(Cell(8, side > 0 ? profile.enterRight : profile.enterLeft), for: 0.15)
         hold(.gaze(heading + side), for: 0.18)
         hold(.gaze(heading), for: Double.random(in: 0.55...1.65, using: &random))
         hold(.gaze(heading - side), for: 0.21)
-        hold(profile.exit, for: 0.16)
+        hold(Cell(8, profile.exit), for: 0.16)
         resting = .neutral
     }
 
     private mutating func tilt() {
-        let peak = profile.tilts.randomElement(using: &random)!
-        hold(profile.lead, for: profile.leadTime)
-        hold(peak, for: Double.random(in: profile.pause, using: &random))
-        hold(profile.trail, for: profile.trailTime)
+        let peak = profile.peaks.randomElement(using: &random)!
+        hold(Cell(8, profile.lead), for: profile.leadTime)
+        hold(Cell(8, peak), for: Double.random(in: profile.minPause...profile.maxPause, using: &random))
+        hold(Cell(8, profile.trail), for: profile.trailTime)
         resting = .neutral
     }
 

@@ -4,8 +4,8 @@ import SwiftUI
 @MainActor
 final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private(set) var nest: Nest!
-    private var books = [Pet: SpriteBook]()
-    private(set) var heads = [Pet: NSImage]()
+    private var pets = [Pet]()
+    private(set) var books = [Pet: SpriteBook]()
     private var panel: Perch!
     private var bird: BirdView!
     private var home: Perch!
@@ -29,14 +29,18 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     func applicationDidFinishLaunching(_ notification: Notification) {
         let screens = NSScreen.screens.map(\.visibleFrame)
         guard !screens.isEmpty, let root = Bundle.main.resourceURL else { NSApp.terminate(nil); return }
-        saved = testing ? nil : Preferences.load(from: .standard)
-        nest = Nest(preferences: saved, screens: screens, now: now)
-        guard let originals = SankoBook.originals(from: root) else { artworkError(); return }
-        for pet in Pet.allCases {
-            guard let book = pet.load(from: root, originals: originals) else { artworkError(); return }
-            books[pet] = book
-            heads[pet] = book.menuBarIcon
+        do {
+            pets = try Pet.catalog(in: root)
+            for pet in pets {
+                books[pet] = try pet.load(from: root)
+            }
+        } catch {
+            NSLog("DeskNest artwork error: %@", String(describing: error))
+            artworkError()
+            return
         }
+        saved = testing ? nil : Preferences.load(from: .standard)
+        nest = Nest(preferences: saved, pets: pets, screens: screens, now: now)
         guard let active = NSImage(contentsOf: root.appendingPathComponent("Nest.png")),
               let inactive = NSImage(contentsOf: root.appendingPathComponent("NestHidden.png")),
               let base = NSImage(contentsOf: root.appendingPathComponent("Home.png")),
@@ -205,12 +209,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         home.contentView?.setAccessibilityHelp(help)
         front.contentView?.setAccessibilityHelp(help)
         if let pet = nest.selected {
-            panel.title = pet.id
-            bird.setAccessibilityLabel(pet.id)
+            panel.title = pet.name
+            bird.setAccessibilityLabel(pet.name)
             bird.setAccessibilityHelp(tr("Click to jump. Drag to move, or drop into the nest. Right-click for the menu.",
                                          "點一下跳躍，拖曳可移動，拖到小窩放開即可回巢。按右鍵開啟選單。"))
-            status.button?.image = nest.hidden ? hiddenIcon : heads[pet]
-            status.button?.toolTip = "DeskNest · " + pet.id + (nest.hidden ? tr(" (hidden)", "（已隱藏）") : "")
+            status.button?.image = nest.hidden ? hiddenIcon : books[pet]?.menuBarIcon
+            status.button?.toolTip = "DeskNest · " + pet.name + (nest.hidden ? tr(" (hidden)", "（已隱藏）") : "")
         } else {
             status.button?.image = nestIcon
             status.button?.toolTip = "DeskNest"
@@ -239,12 +243,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     func showChooser() {
         if chooser == nil {
             let first = nest.selected == nil
-            let content = ChoiceView(books: books, firstRun: first, apply: { [weak self] pet in
+            let content = ChoiceView(pets: pets, books: books, firstRun: first, apply: { [weak self] pet in
                 guard let self else { return }
                 self.nest.select(pet, now: self.now)
                 self.sync(save: true)
                 self.chooser?.close()
-            }, dismiss: { [weak self] in self?.chooser?.close() }, selection: nest.selected ?? .sanko)
+            }, dismiss: { [weak self] in self?.chooser?.close() }, selection: nest.selected ?? pets[0])
             chooser = dialog("DeskNest", content: content)
         }
         present(chooser)
@@ -300,11 +304,11 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     private func smokeTest() {
         showChooser()
         precondition(chooser!.contentView!.bounds.width > 400 && chooser!.contentView!.bounds.height > 320)
-        for pet in Pet.allCases {
+        for pet in pets {
             nest.select(pet, now: now)
             sync()
-            precondition(panel.isVisible && panel.title == pet.id && home.isVisible && front.isVisible)
-            precondition(status.button?.image?.accessibilityDescription == pet.id)
+            precondition(panel.isVisible && panel.title == pet.name && home.isVisible && front.isVisible)
+            precondition(status.button?.image?.accessibilityDescription == pet.name)
             let body = nest.model!
             let sprite = books[pet]![body.cell]
             let rect = CGRect(x: body.center.x - body.size.width / 2, y: body.center.y - body.size.height / 2,
@@ -313,24 +317,37 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             render(body.center)
             precondition(!panel.ignoresMouseEvents)
             if let tail = sprite.tail {
-                let feathers = tail.frame(in: rect)
-                let tip = CGPoint(x: feathers.minX + feathers.width * 0.10,
-                                  y: feathers.minY + feathers.height * 0.89)
-                render(tip)
-                precondition(!panel.ignoresMouseEvents)
-                render(CGPoint(x: tip.x, y: feathers.minY))
-                precondition(panel.ignoresMouseEvents)
-                nest.clickThrough = true
-                render(tip)
-                precondition(panel.ignoresMouseEvents)
-                nest.clickThrough = false
+                let feathers = tail.frame(in: rect, screen: Workspace.nearest(body.center, in: nest.screens))
+                // A tail can point either way or be hidden entirely behind the body.
+                var hit: CGPoint?, gap: CGPoint?
+                for x in stride(from: feathers.minX, to: feathers.maxX, by: 1) {
+                    for y in stride(from: feathers.minY, to: feathers.maxY, by: 1) {
+                        let p = CGPoint(x: x, y: y)
+                        if rect.contains(p) { continue }
+                        if tail.contains(p, in: feathers) { hit = p } else { gap = p }
+                        if hit != nil && gap != nil { break }
+                    }
+                    if hit != nil && gap != nil { break }
+                }
+                if let p = gap {
+                    render(p)
+                    precondition(panel.ignoresMouseEvents)
+                }
+                if let p = hit {
+                    render(p)
+                    precondition(!panel.ignoresMouseEvents)
+                    nest.clickThrough = true
+                    render(p)
+                    precondition(panel.ignoresMouseEvents)
+                    nest.clickThrough = false
+                }
             }
             nest.show(false, now: now)
             sync()
             precondition(!panel.isVisible && status.button?.image === hiddenIcon)
             nest.show(true, now: now)
             sync()
-            precondition(panel.isVisible && status.button?.image?.accessibilityDescription == pet.id)
+            precondition(panel.isVisible && status.button?.image?.accessibilityDescription == pet.name)
             let rim = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.minY + 11)
             render(rim)
             precondition(!front.ignoresMouseEvents)

@@ -2,7 +2,9 @@
 
 DeskNest runs offline and displays one pet at a time. Limit changes to this project. Leave the standalone Sanko and Yaya projects and ChatGPT pets untouched.
 
-Add pets during development and ship their artwork inside the app. Keep file import and asset management out of the user interface.
+Add pets during development using the [bundled pet format](DEVELOPMENT.md#bundled-pets). Ship each pet’s finished PNGs and settings in its own folder. A new pet using existing actions must work without changes to Swift. Keep runtime drawing and motion independent of pet IDs. Never load another pet’s poses, recolor feathers or erase a tail at launch.
+
+Keep file import and asset management out of the user interface.
 
 ## Choose a workflow
 
@@ -13,7 +15,7 @@ Read the matching skills before editing. Reproduce reported defects in the exact
 - [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, language, pointer interaction and Login Items.
 - [Create a pet](.agents/skills/desknest-create-pet/SKILL.md) for designing a new character from a brief or reference image and reviewing its size and motion.
 - [Import a pet](.agents/skills/desknest-import-pet/SKILL.md) for adding a character from an existing `spritesheet-extended.png`.
-- [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for pet registration, size jumps, blur, changed expressions and menu bar portraits.
+- [Pet artwork](.agents/skills/desknest-pet-art/SKILL.md) for pet folders, color and contour changes, separate tails, size jumps, blur and menu portraits.
 - [Nest and app icons](.agents/skills/desknest-nest-art/SKILL.md) for floating feet, nest layers and Finder list or icon view defects.
 - [Verification](.agents/skills/desknest-verify/SKILL.md) for every implementation change, preview or release.
 

@@ -24,9 +24,9 @@ extension Desktop {
     func buildMenu(_ menu: NSMenu) {
         menu.removeAllItems()
         if let model = nest.model {
-            let name = model.pet.id
+            let name = model.pet.name
             let change = item(menu, name + tr("  ·  Switch Pet…", "  ·  切換寵物⋯"), nil, .choose)
-            change.image = heads[model.pet]
+            change.image = books[model.pet]?.menuBarIcon
             menu.addItem(.separator())
             for mode in Mode.allCases {
                 let option = item(menu, mode.label, mode.symbol, .mode(mode), checked: model.mode == mode)

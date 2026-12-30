@@ -1,0 +1,22 @@
+{
+  "id": "Sanko",
+  "name": "Sanko",
+  "order": 0,
+  "eyeOffset": 3,
+  "tint": "indigo",
+  "cardOffset": 0,
+  "motion": {
+    "enterLeft": 0,
+    "enterRight": 0,
+    "exit": 2,
+    "lead": 0,
+    "trail": 2,
+    "peaks": [
+      1
+    ],
+    "leadTime": 0.12,
+    "trailTime": 0.13,
+    "minPause": 0.24,
+    "maxPause": 0.49
+  }
+}

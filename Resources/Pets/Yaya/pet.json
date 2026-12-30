@@ -1,0 +1,68 @@
+{
+  "id": "Yaya",
+  "name": "Yaya",
+  "order": 1,
+  "eyeOffset": 44,
+  "tint": "green",
+  "cardOffset": 0,
+  "motion": {
+    "enterLeft": 1,
+    "enterRight": 2,
+    "exit": 0,
+    "lead": 0,
+    "trail": 0,
+    "peaks": [
+      1,
+      2
+    ],
+    "leadTime": 0.1,
+    "trailTime": 0.11,
+    "minPause": 0.28,
+    "maxPause": 0.53
+  },
+  "tail": {
+    "count": 16,
+    "strips": {
+      "look-row-9": [
+        null,
+        null,
+        {"image": 8},
+        {"image": 9},
+        {"image": 10},
+        {"image": 11},
+        null,
+        null
+      ],
+      "look-row-10": [
+        null,
+        null,
+        null,
+        {"image": 12},
+        {"image": 13},
+        {"image": 14},
+        {"image": 15},
+        null
+      ],
+      "running-left": [
+        {"image": 4},
+        {"image": 5},
+        {"image": 6},
+        {"image": 7},
+        {"image": 4},
+        {"image": 5},
+        {"image": 6},
+        {"image": 7}
+      ],
+      "running-right": [
+        {"image": 0},
+        {"image": 1},
+        {"image": 2},
+        {"image": 3},
+        {"image": 0},
+        {"image": 1},
+        {"image": 2},
+        {"image": 3}
+      ]
+    }
+  }
+}

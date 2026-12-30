@@ -204,21 +204,22 @@ struct Checks {
         print("PASS  About shows only the release version in both languages")
     }
 
-    static func main() {
+    static func main() throws {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
         checkAbout()
-        for kind in Pet.allCases { run(kind, root: root) }
+        try checkCatalog(root)
+        for kind in pets { try run(kind, root: root) }
         checkNest()
         print("Passed", checks, "checks")
     }
 
-    static func run(_ kind: Pet, root: URL) {
-        let poseDirectory = root.appendingPathComponent("Pets/" + kind.id + "/Poses")
-        let book = kind.load(from: root)!
-        let body = kind == .yaya ? YayaBook(url: poseDirectory, includeTail: false)! : book
-        check(Set(book.frames.keys) == kind.cells, "exact sprite keys for \(kind.id)")
-        if kind == .sanko { checkSankoColors(book, root: root) }
-        if kind == .hoshi { checkHoshi(book, root: root) }
+    static func run(_ kind: Pet, root: URL) throws {
+        let book = try kind.load(from: root)
+        let expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
+        let keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
+        check(Set(book.frames.keys) == Set(keys), "exact sprite keys for \(kind.id)")
+        if kind == .sanko { checkSankoColors(book) }
+        if kind == .hoshi { try checkHoshi(book, root: root) }
         if kind == .sanko || kind == .hoshi {
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
             let range = levels.max()! - levels.min()!
@@ -239,16 +240,13 @@ struct Checks {
         let neutral = book[.neutral]
         let icon = book.menuBarIcon
         check(!icon.isTemplate, "full-color menu bar portrait")
-        check(icon.accessibilityDescription == kind.id, "accessible menu bar label")
+        check(icon.accessibilityDescription == kind.name, "accessible menu bar label")
         check(icon.size == CGSize(width: 20, height: 20), "square menu bar headshot")
-        let edge: Int
-        switch kind {
-        case .sanko: edge = 170
-        case .yaya: edge = 154
-        case .hoshi: edge = 170
+        let edge = icon.representations.first!.pixelsWide
+        check(edge >= 40 && edge == icon.representations.first?.pixelsHigh, "Retina portrait")
+        if let expected = ["Sanko": 170, "Hoshi": 170, "Yaya": 154][kind.id] {
+            check(edge == expected, "source resolution of cropped face")
         }
-        check(icon.representations.first?.pixelsWide == edge && icon.representations.first?.pixelsHigh == edge,
-              "source resolution of cropped face")
         print("PASS  Full-color", kind.id, "head in the menu bar")
         for image in book.frames.values {
             check(image.picture.width == 336 && image.picture.height == 364, "frame geometry")
@@ -263,16 +261,24 @@ struct Checks {
         // Use alpha coverage to compare apparent size, while allowing
         // a nod to lower the head. Check the tail separately from body scale.
         func coverage(_ s: SpriteBook.Sprite) -> Int { s.mask.filter { $0 >= 128 }.count }
+        func extraCoverage(_ sprite: SpriteBook.Sprite) -> Int {
+            let canvas = SpriteBook.context(width: 192, height: 208)!
+            sprite.draw(in: CGRect(x: 0, y: 0, width: 192, height: 208), on: canvas)
+            let pixels = canvas.makeImage()!.dataProvider!.data! as Data
+            return stride(from: 3, to: pixels.count, by: 4).filter { pixels[$0] >= 128 }.count - coverage(sprite)
+        }
         let area = coverage(neutral)
         let lower = (174 * 192)..<(208 * 192)
         let wing = 145 * 192..<(146 * 192)
         var largestChange = 0
         for i in 0..<16 {
-            let sprite = body[.gaze(i)]
-            let parrot = book[.gaze(i)]
-            let hasTail = kind == .yaya && ((2...5).contains(i) || (11...14).contains(i))
-            check(hasTail ? coverage(parrot) - coverage(sprite) > 300 : parrot.mask == sprite.mask, "tail visibility")
-            check(parrot.mask[(186 * 192)...] == neutral.mask[(186 * 192)...], "perched feet")
+            let sprite = book[.gaze(i)]
+            if kind == .yaya {
+                let visible = (2...5).contains(i) || (11...14).contains(i)
+                check((sprite.tail != nil) == visible, "gold tail visibility")
+                if visible { check(extraCoverage(sprite) > 300, "gold tail extends past the body") }
+            }
+            check(sprite.mask[(186 * 192)...] == neutral.mask[(186 * 192)...], "perched feet")
             let delta = abs(coverage(sprite) - area)
             largestChange = max(delta, largestChange)
             check(delta * 100 < area, "less than one percent silhouette change")
@@ -290,7 +296,7 @@ struct Checks {
         }
         for col in 0..<8 where kind == .yaya {
             let right = book[Cell(1,col)], left = book[Cell(2,col)]
-            check(coverage(right) - coverage(body[Cell(1,col)]) > 900,"walking tail")
+            check(extraCoverage(right) > 900 && extraCoverage(left) > 900, "walking tail")
             check(abs(coverage(right) - coverage(left)) <= 15,"matched walking profiles")
         }
         let landing = neutral.mask.lastIndex(where: { $0 >= 128 })! / 192

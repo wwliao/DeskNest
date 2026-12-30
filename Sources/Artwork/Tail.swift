@@ -1,48 +1,61 @@
+import Foundation
 import CoreGraphics
 
-// Coordinates are relative to the body, in the same 192 × 208 units as the
-// pose strips. The tail can extend beyond that canvas without changing the
-// bird's size, hit mask, perch, pointer bearing or Follow distances.
+// A strip may override the resting layer. A null entry hides it for that frame.
+struct TailPlan: Decodable {
+    struct Placement: Decodable {
+        let image: Int
+        let rect: [CGFloat]?
+    }
+    let count: Int
+    let rest: Placement?
+    let strips: [String: [Placement?]]
+
+    func load(in folder: URL) throws -> [Cell: Tail] {
+        let url = folder.appendingPathComponent("tail.png")
+        let sheet = try SpriteBook.png(url)
+        let layout = SpriteBook.strips
+        guard count > 0, count <= layout.reduce(0, { $0 + $1.count }), sheet.width % count == 0,
+              Set(strips.keys).isSubset(of: layout.map(\.name)) else {
+            throw ArtworkError(url, "Invalid tail strip or frame count")
+        }
+        let images = try (0..<count).map { index -> (CGImage, [UInt8]) in
+            let tile = try SpriteBook.frame(sheet, column: index, count: count, url: url)
+            let mask = try SpriteBook.alpha(tile, width: tile.width, height: tile.height, url: url)
+            return (tile, mask)
+        }
+        var tails = [Cell: Tail]()
+        for strip in layout {
+            let placements = strips[strip.name] ?? Array(repeating: rest, count: strip.count)
+            guard placements.count == strip.count else {
+                throw ArtworkError(url, "Wrong number of placements for \(strip.name)")
+            }
+            for (column, placement) in placements.enumerated() {
+                guard let placement else { continue }
+                let box = placement.rect ?? [0, 0, 192, 208]
+                guard box.count == 4, images.indices.contains(placement.image) else {
+                    throw ArtworkError(url, "Invalid tail reference in \(strip.name) column \(column)")
+                }
+                let rect = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
+                let (picture, mask) = images[placement.image]
+                let body = CGRect(x: 0, y: 0, width: 192, height: 208)
+                guard box[2] > 0, box[3] > 0, body.intersects(rect),
+                      body.insetBy(dx: -64, dy: 0).contains(rect),
+                      CGFloat(picture.width) >= rect.width * SpriteBook.density,
+                      CGFloat(picture.height) >= rect.height * SpriteBook.density else {
+                    throw ArtworkError(url, "Unreachable or undersized tail in \(strip.name) column \(column)")
+                }
+                tails[Cell(strip.row, column)] = Tail(picture: picture, placement: rect, mask: mask)
+            }
+        }
+        return tails
+    }
+}
+
 struct Tail {
     let picture: CGImage
-    var placement: CGRect = .zero
-    private let mask: [UInt8]
-    private static let width = 144, height = 84
-
-    static let restingSize = CGSize(width: 114, height: 71)
-    let reach: CGFloat
-    let rootInset: CGFloat
-
-    init?(image: CGImage, mirrored: Bool, dipDegrees: CGFloat = 0) {
-        let w = Self.width * 2, h = Self.height * 2
-        guard image.width >= w, image.height >= h,
-              let canvas = SpriteBook.context(width: w, height: h) else { return nil }
-        if mirrored {
-            canvas.translateBy(x: CGFloat(w), y: 0)
-            canvas.scaleBy(x: -1, y: 1)
-        }
-        // Rotate the pair as one rigid layer around its root. Allow the
-        // tips to extend sideways as they lower. The mask follows the turn.
-        let size = Self.restingSize
-        let dip = dipDegrees * .pi / 180
-        reach = ceil(size.width * cos(dip) + size.height * sin(dip))
-        // Both tips must stay inside the bitmap even near horizontal.
-        rootInset = ceil(72 * sin(dip))
-        canvas.scaleBy(x: CGFloat(w) / reach, y: CGFloat(h) / size.height)
-        canvas.translateBy(x: 0, y: rootInset)
-        canvas.rotate(by: -dip)
-        canvas.interpolationQuality = .high
-        canvas.draw(image, in: CGRect(origin: .zero, size: size))
-        guard let rendered = canvas.makeImage() else { return nil }
-        picture = rendered
-        guard let c = SpriteBook.context(width: Self.width, height: Self.height),
-              let data = c.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
-        c.draw(rendered, in: CGRect(x: 0, y: 0, width: Self.width, height: Self.height))
-        mask = withExtendedLifetime(c) {
-            stride(from: 3, to: Self.width * Self.height * 4, by: 4).map { data[$0] }
-        }
-        guard mask.contains(where: { $0 >= 128 }) else { return nil }
-    }
+    let placement: CGRect
+    let mask: [UInt8]
 
     // Foreshorten the feathers against a display edge. Keep the root fixed.
     func frame(in body: CGRect, screen: CGRect = .infinite) -> CGRect {
@@ -54,16 +67,16 @@ struct Tail {
 
     func contains(_ point: CGPoint, in rect: CGRect) -> Bool {
         guard rect.contains(point) else { return false }
-        let x = min(Self.width - 1, Int((point.x - rect.minX) * CGFloat(Self.width) / rect.width))
-        let y = min(Self.height - 1, Int((point.y - rect.minY) * CGFloat(Self.height) / rect.height))
-        return mask[(Self.height - 1 - y) * Self.width + x] > 40
+        let x = min(picture.width - 1, Int((point.x - rect.minX) * CGFloat(picture.width) / rect.width))
+        let y = min(picture.height - 1, Int((point.y - rect.minY) * CGFloat(picture.height) / rect.height))
+        return mask[(picture.height - 1 - y) * picture.width + x] > 40
     }
 }
 
 extension SpriteBook.Sprite {
     // Keep the panel centered on the body so dragging never shifts the feet.
     func panelFrame(for body: CGRect) -> CGRect {
-        guard tail != nil else { return body }
+        guard let tail, tail.placement.minX < 0 || tail.placement.maxX > 192 else { return body }
         return body.insetBy(dx: -body.width / 3, dy: 0)
     }
 

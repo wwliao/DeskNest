@@ -5,7 +5,7 @@ description: Use during DeskNest development to add a bundled character from spr
 
 # Assess an extended sprite sheet
 
-Prepare the artwork before building. [Pet.load](../../../Sources/Catalog.swift) reads bundled strips from `Resources/Pets/<ID>/Poses`. Keep the original sheet and this checker outside the app bundle.
+Prepare the artwork before building. Export the reviewed poses using the [bundled pet format](../../../DEVELOPMENT.md#bundled-pets). Keep the original sheet and this checker outside the app bundle.
 
 ## Check the input
 
@@ -28,7 +28,7 @@ Count from zero at the upper left. Compare with [Cell](../../../Sources/Behavior
 | 3 through 8 | Wave, jump, failed, waiting, running and review, in order |
 | 9 and 10 | Sixteen gaze directions clockwise from up in 22.5 degree steps |
 
-Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermediate poses for duplicates and reversals. If neutral differs from idle, review both drawings before reusing either. Map the actual blink, turn and tilt drawings in `MotionProfile`. DeskNest supplies pointer tracking and timing through `Behavior.tick`.
+Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermediate poses for duplicates and reversals. If neutral differs from idle, review both drawings before reusing either. Select the six idle poses, three tilt columns and the two gaze rows. Use the DeskNest motion fields to map tilt and glance transitions. Omit rows 5 through 7 and the duplicate neutral frame from the final strips. DeskNest supplies pointer tracking and timing through `Behavior.tick`.
 
 ## Decide how to render the pet
 
