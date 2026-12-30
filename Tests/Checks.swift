@@ -42,14 +42,26 @@ struct Checks {
             }
         }
         check(gaps.count > 10 && doubles > 0 && doubles * 2 < blinks.count, "occasional double blinks")
-        var holds = Set<Int>(), tilts = 0
-        for segment in frames.split(whereSeparator: { $0.row == 0 }).dropLast() {
+        func distinctPoses(_ cells: ArraySlice<Cell>) -> [Cell] {
+            cells.reduce(into: [Cell]()) { if $0.last != $1 { $0.append($1) } }
+        }
+        var holds = Set<Int>(), tilts = 0, waves = [Int]()
+        for segment in frames.split(whereSeparator: { $0.row == 0 }) where segment.endIndex < frames.endIndex {
+            if segment.first?.row == 3 {
+                let expected = [0, 1, 2, 1, 2, 1, 3].map { Cell(3, $0) }
+                check(distinctPoses(segment) == expected, "two sweeps in a complete wave")
+                check(segment.startIndex > 0 && frames[segment.startIndex-1] == .neutral &&
+                      frames[segment.endIndex] == .neutral, "neutral on both sides of a wave")
+                check((26...40).contains(segment.count), "brief wave at 30 Hz")
+                waves.append(segment.startIndex)
+                continue
+            }
             let look = segment.filter { $0.row >= 9 }
             if look.isEmpty {
                 check((14...23).contains(segment.count) && segment.allSatisfy { $0.row == 8 }, "brief tilt")
                 tilts += 1
             } else {
-                let phases = look.reduce(into: [Cell]()) { if $0.last != $1 { $0.append($1) } }
+                let phases = distinctPoses(look[...])
                 check(phases.count == 3, "uninterrupted turn, hold and return")
                 let count = look.filter { $0 == phases[1] }.count
                 check((16...50).contains(count), "varying but bounded glance duration")
@@ -57,6 +69,10 @@ struct Checks {
             }
         }
         check(holds.count > 5 && tilts > 0 && tilts < 25, "variable glances and occasional tilts")
+        let intervals = zip(waves, waves.dropFirst()).map { $1 - $0 }
+        check((4...9).contains(waves.count) && Set(intervals).count > 1, "occasional waves with varied spacing")
+        check(waves[0] >= 15 * 30, "settle before the first wave")
+        check(intervals.allSatisfy { $0 >= 35 * 30 }, "no back-to-back waves")
         bird.tick(now: 360, cursor: .zero, screens: screens)
         check(bird.cell == .neutral, "resume after pause without replaying actions")
         bird.setMode(.observe, now: 361)
@@ -65,7 +81,7 @@ struct Checks {
         bird.setMode(.relax, now: 362)
         bird.tick(now: 362.5, cursor: .zero, screens: screens)
         check(bird.cell == .neutral, "fresh Relax timing after switching modes")
-        print("PASS  Relax, 5 minutes,", blinks.count, "eye closures,", doubles, "pairs,", tilts, "tilts,", holds.count, "glance durations")
+        print("PASS  Relax, 5 minutes,", blinks.count, "eye closures,", doubles, "pairs,", tilts, "tilts,", waves.count, "waves,", holds.count, "glance durations")
     }
 
     private static func checkAutoRelax(kind: Pet, center: CGPoint, size: CGSize, screens: [CGRect]) {
@@ -78,16 +94,23 @@ struct Checks {
             pet.tick(now: 10.49, cursor: near, screens: screens)
             check(pet.activeMode == selected, "moving the pointer restarts the idle countdown")
 
-            // Automatic and manual Relax must play the same animations, including
-            // blinks, turns and tilts, without overwriting the selected mode.
+            // Automatic and manual Relax share the same sequence until the pointer moves.
             var manual = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 10.5, random: TestRandom())
+            var checkedWave = false
             for frame in 0...900 {
                 let now = 10.5 + Double(frame) / 30
                 pet.tick(now: now, cursor: near, screens: screens)
                 manual.tick(now: now, cursor: far, screens: screens)
                 check(pet.mode == selected && pet.activeMode == .relax, "temporary Relax after 5.5 seconds")
                 check(pet.cell == manual.cell && pet.center == center, "same motion as manual Relax")
+                if !checkedWave && pet.cell == Cell(3, 2) {
+                    var waking = pet
+                    waking.tick(now: now + 1.0/30, cursor: CGPoint(x: near.x + 1, y: near.y), screens: screens)
+                    check(waking.activeMode == selected && waking.isLooking, "pointer movement interrupts an Auto Relax wave")
+                    checkedWave = true
+                }
             }
+            check(checkedWave, "Auto Relax reaches a wave")
 
             pet.tick(now: 41, cursor: far, screens: screens)
             check(pet.activeMode == selected, "wake on first pointer change")
@@ -183,6 +206,18 @@ struct Checks {
             check(abs(coverage(right) - coverage(left)) <= 15,"matched walking profiles")
         }
         let landing = neutral.mask.lastIndex(where: { $0 >= 128 })! / 192
+        let feet = ((landing - 7) * 192)..<((landing + 1) * 192)
+        func footCenter(_ sprite: SpriteBook.Sprite) -> Int {
+            let xs = feet.filter { sprite.mask[$0] >= 128 }.map { $0 % 192 }
+            guard let left = xs.min(), let right = xs.max() else { fatalError("Missing feet on the resting floor") }
+            return (left + right) / 2
+        }
+        let restingCenter = footCenter(neutral)
+        for i in 0..<4 {
+            let wave = book[Cell(3, i)]
+            check(wave.mask.lastIndex(where: { $0 >= 128 })! / 192 == landing, "\(kind.id) wave \(i) on resting floor")
+            check(abs(footCenter(wave) - restingCenter) <= 1, "\(kind.id) wave \(i) keeps feet centered")
+        }
         let apex = book[Cell(4,2)].mask.lastIndex(where: { $0 >= 128 })! / 192
         check(landing - apex >= 16, "visible jump")
         for i in [0,4] {

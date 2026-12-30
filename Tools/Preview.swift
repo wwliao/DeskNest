@@ -37,7 +37,7 @@ import UniformTypeIdentifiers
         var samples: [(Int,CGImage)] = []
         for (index,pet) in Pet.allCases.enumerated() {
             let b = pet.load(from:root)!
-            let t = Double(index)*7
+            let t = Double(index)*35
             nest.select(pet, now:t)
             for size in PetSize.allCases {
                 nest.resize(size, now:t)
@@ -47,13 +47,23 @@ import UniformTypeIdentifiers
             }
             nest.resize(.medium, now:t)
             nest.setMode(.relax,now:t)
-            var previous:Cell?
-            for i in 0..<210 {
+            // Show seven seconds around a real wave at the normal Relax frame rate.
+            let frames = (0..<(35 * 30)).map { i -> Cell in
                 nest.tick(now:t+Double(i)/30,cursor:.zero)
-                let model=nest.model!
-                if model.cell != previous {
-                    samples.append((index*210+i,render(b[model.cell].picture,model.size)))
-                    previous=model.cell
+                return nest.model!.cell
+            }
+            guard let wave = frames.firstIndex(of: Cell(3, 0)) else {
+                fatalError("No Relax wave for \(pet.id)")
+            }
+            func resting(_ cell: Cell) -> Bool { cell.row == 0 && cell.col >= 4 }
+            let start = (0...(frames.count-210)).first { i in
+                (30...150).contains(wave-i) && resting(frames[i]) && resting(frames[i+209])
+            } ?? max(0, min(wave-90, frames.count-210))
+            var previous:Cell?
+            for (i, cell) in frames[start..<(start+210)].enumerated() {
+                if cell != previous {
+                    samples.append((index*210+i,render(b[cell].picture,nest.size.dimensions)))
+                    previous=cell
                 }
             }
         }

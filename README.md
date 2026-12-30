@@ -7,7 +7,7 @@ your companion turn toward the pointer, hop after it, or settle into a nest
 in the corner of your screen.
 
 <p align="center">
-  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns in the nest, blinking and looking around">
+  <img src="docs/images/DeskNest.gif" width="267" alt="Sanko and Yaya taking turns waving a wing from the nest">
 </p>
 
 DeskNest lives in the menu bar and works entirely offline. All artwork is
@@ -29,7 +29,7 @@ mode and preferences for Auto Relax and Click Through.
 | --- | --- |
 | **Observe** | Stays in place and turns its head to follow the pointer in 16 directions. |
 | **Follow** | Runs or hops toward the pointer. Pause on another display to bring the bird across. |
-| **Relax** | Blinks, looks around and occasionally tilts its head on its own. |
+| **Relax** | Blinks, looks around, and occasionally tilts its head or waves a wing. |
 
 With **Auto Relax** on, your bird takes a break when the pointer stops moving.
 Move it again to resume Observe or Follow. You can adjust the delay in Settings.

@@ -12,6 +12,7 @@ Use each bird's own `Cell(0, 0)` as the neutral reference. Save the original, th
 - For [Sanko](../../../../Sources/Artwork/SankoBook.swift), match the head at the shoulders. Keep the collar seam below the eyes and bill, including the deepest nod. Inspect strip cuts for clipped crest tips and stray feathers from the next pose.
 - For [Yaya](../../../../Sources/Artwork/YayaBook.swift), compare the torso with `includeTail: false`. Restore the tail behind the body for the final review. It should appear in the appropriate side views and both walking directions.
 - Keep a consistent scale through each jump. Preserve the lift at the apex and match the resting floor at takeoff and landing.
+- For waves, compare the foot center and floor in all four frames with the neutral pose. Centering a raised wing by its outline made Yaya slide sideways. Check both sweeps with the nest hidden, then restore the rim.
 
 ## When feathers blur or the face changes
 

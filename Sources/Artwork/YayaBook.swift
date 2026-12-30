@@ -57,7 +57,8 @@ final class YayaBook: SpriteBook {
     private static let strips = [
         Strip("idle", [180, 543, 904.5, 1268, 1629.5, 1992], 628, 171/526),
         run, run,
-        Strip("waving", [271, 791, 1331, 1899], 687, 169/635),
+        // Anchor the raised-wing poses to the feet so the body stays on its perch.
+        Strip("waving", [271, 814, 1356, 1899], 689, 169/635),
         Strip("jumping", [227, 658, 1084, 1510.5, 1941.5], 642, 164/520),
         Strip("failed", [136, 408, 680, 951, 1223, 1494, 1765, 2037], 558, 166/383),
         Strip("waiting", [182, 548, 913, 1272, 1628, 1990], 629, 172/537),

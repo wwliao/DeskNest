@@ -8,7 +8,7 @@ enum Mode: String, Codable, CaseIterable {
         switch self {
         case .observe: return "Stay put and watch the pointer"
         case .follow: return "Take little runs and hops toward it"
-        case .relax: return "Blink and look around independently"
+        case .relax: return "Blink, look around and occasionally wave without following the pointer"
         }
     }
     var symbol: String {
@@ -72,7 +72,6 @@ enum Workspace {
     }
 }
 
-// Use the existing front-facing blink frames only between head movements.
 // Pick the timing once per gesture so a different frame rate cannot change it.
 private struct RelaxMotion {
     // Allow repeatable sequences in motion tests without changing app randomness.
@@ -84,6 +83,7 @@ private struct RelaxMotion {
     private var blinkAt = 0.0
     private var glanceAt = 0.0
     private var tiltAt = 0.0
+    private var waveAt = 0.0
     private var readyAt = 0.0
     private var lastTick = 0.0
     private var poses: [(cell: Cell, until: Double)] = []
@@ -103,6 +103,7 @@ private struct RelaxMotion {
         blinkAt = now + Double.random(in: 1.1...2.3, using: &random)
         glanceAt = now + Double.random(in: 2.8...5.2, using: &random)
         tiltAt = now + Double.random(in: 7...15, using: &random)
+        waveAt = now + Double.random(in: 15...25, using: &random)
     }
 
     private mutating func hold(_ cell: Cell, for duration: Double) {
@@ -144,12 +145,26 @@ private struct RelaxMotion {
         resting = .neutral
     }
 
+    private mutating func wave() {
+        // Both strips start and end with the wing down. Sweep twice before settling.
+        let beat = Double.random(in: 0.12...0.15, using: &random)
+        hold(.neutral, for: 0.12)
+        hold(Cell(3, 0), for: beat)
+        for _ in 0..<2 {
+            hold(Cell(3, 1), for: beat)
+            hold(Cell(3, 2), for: beat * 1.5)
+        }
+        hold(Cell(3, 1), for: beat)
+        hold(Cell(3, 3), for: beat)
+        resting = .neutral
+    }
+
     mutating func frame(at now: Double) -> Cell {
         // Start quietly after a long pause instead of playing missed gestures.
         if now - lastTick > 2 { reset(at: now) }
         lastTick = now
         if let pose = poses.first(where: { now < $0.until }) { return pose.cell }
-        let due = min(blinkAt, glanceAt, tiltAt)
+        let due = min(blinkAt, glanceAt, tiltAt, waveAt)
         guard now >= readyAt, now >= due else { return resting }
 
         // Let the oldest pending gesture go first. Never interrupt one in progress.
@@ -161,9 +176,12 @@ private struct RelaxMotion {
         } else if due == glanceAt {
             glanceAt = now + Double.random(in: 5.5...10, using: &random)
             glance()
-        } else {
+        } else if due == tiltAt {
             tiltAt = now + Double.random(in: 12...24, using: &random)
             tilt()
+        } else {
+            waveAt = now + Double.random(in: 35...65, using: &random)
+            wave()
         }
         readyAt += Double.random(in: 0.35...0.70, using: &random)
         return poses[0].cell

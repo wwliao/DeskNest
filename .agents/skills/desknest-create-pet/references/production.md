@@ -42,7 +42,7 @@ Read the counts from `stripFrames`. Keep these poses in left-to-right playback o
 | --- | --- |
 | `idle.png` | Rest facing forward, lower the lids, close, reopen, open fully, settle. Use the first pose for neutral. |
 | `running-right.png` and `running-left.png` | Alternate foot contacts and passing poses. Close the loop without a pause. Omit the left file only when mirroring. |
-| `waving.png` | Raise one wing, sweep outward, sweep back, lower it. Keep the shoulder attached and both feet planted. |
+| `waving.png` | Start with the wing down, lift it toward the cheek, extend it outward, then lower it. Relax repeats the two middle poses for a second sweep. Keep both feet planted. |
 | `jumping.png` | Take off, rise, reach the apex, descend, land on the original floor. |
 | `tilt.png` | Lean into the tilt, hold the peak, return. For two sides, put the second sequence after the first. |
 | `look-row-9.png` and `look-row-10.png` | Turn clockwise from up in 22.5 degree steps. Split after index 7. Up, right, down and left are indices 0, 4, 8 and 12. Keep the front-facing rest separate. |
@@ -73,10 +73,10 @@ xcrun swift "$studio" measure "$run/qa" > "$run/measurements.json"
 
 Resolve errors and inspect every `review` entry. The checker counts pixels with alpha at least 128. Relative to rest, the area difference must be below 1% for each gaze and below 4% for takeoff and landing. All three must keep the resting floor. The apex must lift at least 16 logical pixels. For a nonzero wave offset, compare the feet with the neutral pose and correct any sliding.
 
-Compare each strip to the planned count and order on a numbered contact sheet. The inventory checks filenames and PNG data only. Watch a timed loop with all layers restored. Use [Behavior.swift](../../../../Sources/Behavior.swift) for existing timings and record experimental wave timing separately. Check front to profile and back, both gaze seams (7 to 8 and 15 to 0), travel loops, wave entry and exit, tilt recovery and landing. Follow the [visual checks](../../desknest-pet-art/references/pose-review.md#visual-checks) at all three sizes. Record the worst area change, any alignment fixes and outstanding visual issues.
+Compare each strip to the planned count and order on a numbered contact sheet. The inventory checks filenames and PNG data only. Watch a timed loop with all layers restored. Use [Behavior.swift](../../../../Sources/Behavior.swift) for pose order and timing. Check front to profile and back, both gaze seams (7 to 8 and 15 to 0), travel loops, wave entry and exit, tilt recovery and landing. Follow the [visual checks](../../desknest-pet-art/references/pose-review.md#visual-checks) at all three sizes. Record the worst area change, any alignment fixes and outstanding visual issues.
 
 ## Integrate on request
 
 Check the current [cell layout](../../../../Sources/Behavior.swift), [bundle check](../../../../Sources/DeskNest.swift) and [tests](../../../../Tests/Checks.swift) before [registering a pet](../../desknest-pet-art/SKILL.md#add-a-pet). The existing books supply 74 cells. These strips need a mapping for neutral, tilt and the required actions. Validate the keys each pet actually uses. Keep the existing books intact and avoid padding unused rows with duplicate drawings.
 
-The current scheduler does not play the wave. For a requested playback change, follow [motion testing](../../desknest-motion/SKILL.md) and check that a wave can finish in Relax and yield immediately when pointer movement ends Auto Relax. Complete [app verification](../../desknest-verify/SKILL.md) for every bundled pet.
+Check the new pet's wave in [manual and automatic Relax](../../desknest-motion/SKILL.md#relax-gestures). Complete [app verification](../../desknest-verify/SKILL.md) for every bundled pet.

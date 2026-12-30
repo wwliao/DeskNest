@@ -1,6 +1,6 @@
 ---
 name: desknest-motion
-description: Use for DeskNest gaze, Follow movement across displays, blink and tilt timing, or transitions into and out of Auto Relax.
+description: Use for DeskNest gaze, Follow movement across displays, Relax gestures such as blinking, tilting and waving, or transitions into and out of Auto Relax.
 ---
 
 # Change pet motion
@@ -22,3 +22,5 @@ Move the pointer by one point. Check that the chosen behavior resumes on that ti
 ## Relax gestures
 
 Sample durations when scheduling each gesture. Keep pet-specific poses and timing in `MotionProfile`. Check the seeded five-minute sequence for varied glance holds and occasional double blinks and tilts. Look for an open frame between paired blinks and a complete turn, hold and return. After a long pause, resume without replaying missed gestures.
+
+Check that each wave starts and ends in neutral and completes both sweeps without interrupting another gesture. Move the pointer while the wing is raised in Auto Relax. Observe and Follow must resume on that tick. In manual Relax the wave should finish.

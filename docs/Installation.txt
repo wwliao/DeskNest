@@ -44,7 +44,7 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 觀察    站在原地轉頭看游標，有 16 個方向。這是預設模式。
 跟隨    跑步或跳躍靠近游標。在其他螢幕停留約一秒，牠也會跟過去。
-放鬆    隨機眨眼、連眨、歪頭和四處看。手動選擇後不跟隨游標。
+放鬆    自在地眨眼、連眨和四處看，偶爾歪頭或揮揮翅膀。手動選擇後不跟隨游標。
 
 自動放鬆預設開啟。觀察或跟隨時，游標靜止 5.5 秒後會暫時放鬆，
 游標移動就會恢復。可從選單個別關閉，或在「設定」調整共用等待秒數。
@@ -109,7 +109,7 @@ the bird waits for the next pointer movement before leaving the nest.
 Observe    Stay put and turn toward the pointer in 16 directions. Default.
 Follow     Run or hop toward the pointer. Pause on another display for about
            one second to bring your pet to that display.
-Relax      Blink, glance around and occasionally tilt the head independently.
+Relax      Blink, look around and occasionally tilt the head or wave a wing.
 
 Auto Relax activates in Observe and Follow after 5.5 seconds of pointer
 inactivity. Move the pointer to resume. Choosing Relax manually keeps it on.

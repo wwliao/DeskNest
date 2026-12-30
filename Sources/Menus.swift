@@ -33,7 +33,7 @@ extension Desktop {
                 switch mode {
                 case .observe: option.toolTip = tr(mode.hint, "站在原地看著游標")
                 case .follow: option.toolTip = tr(mode.hint, "跑步或跳躍靠近游標")
-                case .relax: option.toolTip = tr(mode.hint, "自在地眨眼和轉頭，不跟隨游標")
+                case .relax: option.toolTip = tr(mode.hint, "自在地眨眼、轉頭，偶爾揮揮翅膀，不跟隨游標")
                 }
             }
             menu.addItem(.separator())
