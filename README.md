@@ -17,7 +17,7 @@ included. You can use the app in English or Traditional Chinese.
 
 | Sanko | Yaya |
 | :---: | :---: |
-| <img src="docs/images/Sanko.png" width="360" alt="Full-body views of Sanko facing forward and looking right"> | <img src="docs/images/Yaya.png" width="360" alt="Full-body views of Yaya facing forward and looking left, showing his gold-tipped tail"> |
+| <img src="docs/images/Sanko.png" width="360" alt="Full-body views of Sanko facing forward and looking left"> | <img src="docs/images/Yaya.png" width="360" alt="Full-body views of Yaya facing forward and looking left, showing his gold-tipped tail"> |
 | **Female** · Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98) | **Male** · Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA) |
 | Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. | Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
 

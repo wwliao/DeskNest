@@ -3,12 +3,12 @@ import AppKit
 // The README uses the same sprite books and motion engine as the desktop.
 enum ReadmeMedia {
     static func write(pet: Pet, book: SpriteBook, to directory: URL) throws {
-        // Show the whole bird from the front and with its head turned.
+        // Pair the front view with the same left-facing profile for every bird.
         let pair = canvas(width: 600, height: 364)
-        let side = Cell.gaze(pet == .sanko ? 4 : 12)
+        let left = Cell.gaze(12)
         // Keep the feet on one line and leave extra space for Yaya's tail.
         let centers = pet == .sanko ? [150, 450] : [142, 424]
-        for (center, pose) in zip(centers, [Cell.neutral, side]) {
+        for (center, pose) in zip(centers, [Cell.neutral, left]) {
             let frame = book[pose].picture
             pair.draw(frame, in: CGRect(x: center - frame.width / 2, y: 20, width: frame.width, height: frame.height))
         }
