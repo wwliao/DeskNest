@@ -103,6 +103,14 @@ open build/DeskNest.app
 See the [development guide](DEVELOPMENT.md) for the project layout, artwork
 previews, bundle checks and packaging instructions.
 
+## Future work
+
+- [ ] Let Hoshi and Tsuki tilt their heads to either side in Relax while
+  keeping their crests swept in the same direction.
+- [ ] Smooth out Yaya’s transitions into and out of each head tilt.
+- [ ] Use a shared six-frame sequence for all three birds, with three frames
+  per direction. Have Relax choose a direction at random for each tilt.
+
 ## Credits
 
 Wen-Wei Liao developed DeskNest and created its artwork and animations
