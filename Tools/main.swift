@@ -10,12 +10,15 @@ func color(_ hex: Int, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(red: CGFloat((hex >> 16) & 255)/255, green: CGFloat((hex >> 8) & 255)/255,
             blue: CGFloat(hex & 255)/255, alpha: alpha)
 }
-func load(_ name: String) -> CGImage {
-    let url = URL(fileURLWithPath: "Tools/Art/" + name + ".png")
+func load(_ path: String) -> CGImage {
+    let url = URL(fileURLWithPath: path)
     let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
     return CGImageSourceCreateImageAtIndex(source, 0, nil)!
 }
-let sanko = load("Sanko"), yaya = load("Yaya")
+let sanko = load("Tools/Art/Sanko.png"), yaya = load("Tools/Art/Yaya.png")
+// Use Sanko's first open-eyed pose, centered on her body and cropped above the feet.
+let perchedSanko = load("Resources/Pets/Sanko/Poses/idle.png")
+    .cropping(to: CGRect(x: 4, y: 96, width: 360, height: 448))!
 func bitmap(_ n: Int) -> CGContext {
     CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
               space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -55,11 +58,19 @@ func art(_ kind: String, tiny: Bool = false) -> CGImage {
         c.translateBy(x: -512, y: -505)
     }
     let nest = NestDrawing(c: c, tiny: tiny)
-    let region = CGRect(x:102, y:225, width:820, height:380)
+    let region = app ? CGRect(x: 144, y: 128, width: 736, height: 340)
+                     : CGRect(x: 102, y: 225, width: 820, height: 380)
     let marks = nest.draw(.back, in: region)
-    let baseline = marks.lip.y - 24
-    c.draw(yaya, in: CGRect(x:508,y:baseline+3,width:362,height:362))
-    c.draw(sanko, in: CGRect(x:153,y:baseline,width:384,height:384))
+    if app {
+        let width: CGFloat = 504
+        let height = width * CGFloat(perchedSanko.height) / CGFloat(perchedSanko.width)
+        c.draw(perchedSanko, in: CGRect(x: marks.seat.x - width / 2, y: marks.seat.y,
+                                      width: width, height: height))
+    } else {
+        let baseline = marks.lip.y - 24
+        c.draw(yaya, in: CGRect(x:508,y:baseline+3,width:362,height:362))
+        c.draw(sanko, in: CGRect(x:153,y:baseline,width:384,height:384))
+    }
     nest.draw(.front, in: region)
     if gray, let p = c.data?.assumingMemoryBound(to: UInt8.self) {
         for i in stride(from: 0, to: c.bytesPerRow * c.height, by: 4) {
