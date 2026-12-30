@@ -15,9 +15,11 @@ included. You can use the app in English or Traditional Chinese.
 
 ## Meet the pets
 
-| <img src="Tools/Art/Sanko.png" width="80" alt="Sanko"> | <img src="Tools/Art/Yaya.png" width="80" alt="Yaya"> |
+| Sanko | Yaya |
 | :---: | :---: |
-| **Sanko** has a swept-back crest and bright turquoise eye rings. | **Yaya** is a green parrot with a curved orange bill and a yellow-tipped tail. |
+| <img src="docs/images/Sanko.png" width="360" alt="Full-body views of Sanko facing forward and looking right"> | <img src="docs/images/Yaya.png" width="360" alt="Full-body views of Yaya facing forward and looking left, showing his gold-tipped tail"> |
+| **Female** · Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98) | **Male** · Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA) |
+| Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. | Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
 
 One bird joins you at a time. Click the portrait in the menu bar and choose
 **Switch Pet** to change companions. Each bird remembers its size, position,
@@ -25,11 +27,13 @@ mode and preferences for Auto Relax and Click Through.
 
 ## Features
 
-| Mode | What your bird does |
-| --- | --- |
-| **Observe** | Stays in place and turns its head to follow the pointer in 16 directions. |
-| **Follow** | Runs or hops toward the pointer. Pause on another display to bring the bird across. |
-| **Relax** | Blinks, looks around, and occasionally tilts its head or waves a wing. |
+Both birds share three modes. Choose one from the menu bar.
+
+| Mode | Sanko in action |
+| --- | :---: |
+| **Observe**<br>Sanko stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Sanko tracks a circling pointer while her feet stay planted"> |
+| **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Sanko runs to the right, then hops back as the pointer moves left"> |
+| **Relax**<br>She ignores the pointer, looks around, blinks and occasionally tilts her head or waves. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
 
 With **Auto Relax** on, your bird takes a break when the pointer stops moving.
 Move it again to resume Observe or Follow. You can adjust the delay in Settings.

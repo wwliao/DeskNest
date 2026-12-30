@@ -37,6 +37,7 @@ import UniformTypeIdentifiers
         var samples: [(Int,CGImage)] = []
         for (index,pet) in Pet.allCases.enumerated() {
             let b = pet.load(from:root)!
+            try ReadmeMedia.write(pet: pet, book: b, to: dest)
             let t = Double(index)*35
             nest.select(pet, now:t)
             for size in PetSize.allCases {
@@ -67,10 +68,14 @@ import UniformTypeIdentifiers
                 }
             }
         }
-        let url=dest.appendingPathComponent("DeskNest.gif")
+        writeGIF(samples, totalTicks: 210 * Pet.allCases.count, to: dest.appendingPathComponent("DeskNest.gif"))
+    }
+
+    // Each sample starts at its 30 Hz tick. Round cumulative time to GIF centiseconds.
+    static func writeGIF(_ samples: [(Int, CGImage)], totalTicks: Int, to url: URL) {
         let out=CGImageDestinationCreateWithURL(url as CFURL,UTType.gif.identifier as CFString,samples.count,nil)!
         CGImageDestinationSetProperties(out,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFLoopCount:0]] as CFDictionary)
-        let ticks = samples.map { $0.0 } + [210*Pet.allCases.count]
+        let ticks = samples.map { $0.0 } + [totalTicks]
         for i in 0..<samples.count {
             let delay = (round(Double(ticks[i+1])*100/30)-round(Double(ticks[i])*100/30))/100
             CGImageDestinationAddImage(out,samples[i].1,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFDelayTime:delay]] as CFDictionary)
