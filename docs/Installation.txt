@@ -67,10 +67,10 @@ DeskNest 可離線使用，無須 ChatGPT 帳號。寵物會依照游標位置�
 游標位置只在這台 Mac 上處理，偏好設定也儲存在本機。
 DeskNest 不會蒐集個人資料或傳送使用分析資料。
 
-角色創作
+開發與創作
 
-Wen-Wei Liao 在 ChatGPT 的協助下創作了 Sanko 和 Yaya，
-並為 DeskNest 調整了牠們的造型與動畫。
+Wen-Wei Liao 在 OpenAI Codex 的協助下開發了 DeskNest，
+並製作了美術素材與動畫。
 
 授權
 
@@ -152,8 +152,8 @@ locally. It does not collect personal data or send analytics.
 
 Credits
 
-Wen-Wei Liao created Sanko and Yaya with the help of ChatGPT and refined
-their artwork and animations for DeskNest.
+Wen-Wei Liao developed DeskNest and created its artwork and animations
+with the help of OpenAI Codex.
 
 Licenses
 

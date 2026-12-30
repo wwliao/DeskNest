@@ -85,8 +85,8 @@ previews, bundle checks and packaging instructions.
 
 ## Credits
 
-Wen-Wei Liao created Sanko and Yaya with the help of ChatGPT and refined
-their artwork and animations for DeskNest.
+Wen-Wei Liao developed DeskNest and created its artwork and animations
+with the help of OpenAI Codex.
 
 ## License
 
