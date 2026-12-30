@@ -110,6 +110,13 @@ previews, bundle checks and packaging instructions.
 - [ ] Smooth out Yaya’s transitions into and out of each head tilt.
 - [ ] Use a shared six-frame sequence for all three birds, with three frames
   per direction. Have Relax choose a direction at random for each tilt.
+- [ ] Create and maintain layered SVG sources for every animation frame of
+  each pet. Keep the crest, eyes, beak, wings, feet and tail independently
+  editable and use a consistent palette for each pet.
+- [ ] Automate SVG export and validation in a reproducible workflow that
+  produces the pre-rendered PNG sprite sheets DeskNest uses at runtime.
+  Check body size and proportions, foot alignment, unbroken outlines,
+  consistent colors and smooth transitions across all poses and display sizes.
 
 ## Credits
 
