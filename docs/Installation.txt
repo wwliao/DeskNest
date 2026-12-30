@@ -50,8 +50,11 @@ it settles into place. If its feet are in the nest, you can let go even
 when the pointer is above the rim.
 
 Drag the rim of the nest to move it on the same display or to another one.
-If your bird is in the nest, it moves with the nest. Otherwise, only the nest
-moves. Both birds share the nest, and DeskNest remembers its position.
+To bring your bird home, drag the empty nest under its feet and let go.
+Passing under the bird while you drag leaves it in place. Once your bird
+settles in, it moves with the nest.
+
+Both birds share the nest, and DeskNest remembers its position.
 Uncheck Show Nest to hide it without moving the bird.
 
 Choose Return to Nest to watch your bird run back and hop into the nest.
@@ -139,8 +142,11 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 點一下鳥，牠會跳一下。拖曳鳥可以移動位置。把鳥拖到小窩上放開，牠就會
 自動回巢。只要鳥的腳對準小窩，即使游標還在窩緣上方，放開後牠也會坐好。
 
-拖曳小窩的邊緣就能移動小窩，也可以拖到其他螢幕。鳥在窩裡時會跟著移動，
-離巢時則只會移動小窩。兩隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
+拖曳小窩的邊緣就能移動小窩，也可以拖到其他螢幕。把空窩拖到鳥腳下放開，
+牠也會自動回巢。拖曳途中經過鳥腳下不會觸發回巢。鳥坐好後，移動小窩時
+牠就會跟著移動。
+
+兩隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
 取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
 
 點選「回巢」，鳥就會跑回來，輕輕跳進小窩。若鳥或小窩已隱藏，也會重新顯示。

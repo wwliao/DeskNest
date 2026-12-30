@@ -42,7 +42,7 @@ return to the nest in any mode.
 | **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
 | **Click to Jump**<br>Click your bird once to make it jump in place. If nothing happens, turn off **Click Through** in the menu bar. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Sanko spread her wings, jump and land in the same spot"> |
 | **Return to Nest**<br>She runs back and hops into the nest. The nest stays locked in place until she lands. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
-| **Drag the Nest**<br>Drop your bird onto the nest and it settles into place. Drag the rim to move them together. If the bird is away, only the nest moves. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Sanko into the nest, then drags the rim to move them together"> |
+| **Drag the Nest**<br>Drop your bird into the nest, or drag the nest under your bird’s feet and let go. Once your bird settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Sanko into the nest, then drags the rim to move them together"> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the

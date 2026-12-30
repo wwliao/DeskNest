@@ -66,6 +66,11 @@ struct Home {
         landingArea.size.height += size.height * Self.footOffset
         return frame.contains(cursor) || landingArea.contains(center)
     }
+
+    func containsFeet(center: CGPoint, size: CGSize) -> Bool {
+        // The pointer is on the rim during a nest drag. Check the bird's foot position instead.
+        frame.contains(CGPoint(x: center.x, y: center.y - size.height * Self.footOffset))
+    }
 }
 
 // Exactly one active pet. Each pet keeps a separate snapshot while off the desktop.
@@ -177,18 +182,26 @@ final class Nest {
     }
     func drag(to point: CGPoint, cursor: CGPoint, now: Double, released: Bool = false) {
         guard model != nil, !hidden, !clickThrough else { return }
-        atHome = released && nestVisible && home.acceptsDrop(center: point, size: size.dimensions, cursor: cursor)
-        if atHome {
-            model?.land(at: perch, cursor: cursor, now: now)
+        if released && nestVisible && home.acceptsDrop(center: point, size: size.dimensions, cursor: cursor) {
+            land(cursor: cursor, now: now)
         } else {
+            atHome = false
             model?.place(at: point, size: size.dimensions, in: Workspace.nearest(cursor, in: screens), now: now)
         }
     }
-    func moveNest(to point: CGPoint, cursor: CGPoint, now: Double) {
+    func moveNest(to point: CGPoint, cursor: CGPoint, now: Double, released: Bool = false) {
         guard canMoveNest else { return }
-        let frame = Home(on: Workspace.nearest(cursor, in: screens), center: point).frame
-        storage.nestCenter = CGPoint(x: frame.midX, y: frame.midY)
-        if atHome { dock(now: now) }
+        let destination = Home(on: Workspace.nearest(cursor, in: screens), center: point)
+        storage.nestCenter = CGPoint(x: destination.frame.midX, y: destination.frame.midY)
+        if atHome {
+            dock(now: now)
+        } else if released, !hidden, let bird = model, destination.containsFeet(center: bird.center, size: bird.size) {
+            land(cursor: cursor, now: now)
+        }
+    }
+    private func land(cursor: CGPoint, now: Double) {
+        atHome = true
+        model?.land(at: perch, cursor: cursor, now: now)
     }
     func jump(now: Double) { model?.jump(now: now) }
     private func dock(now: Double) {

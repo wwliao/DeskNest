@@ -16,9 +16,17 @@ development copy before rebuilding. No external assets or packages are required.
 
 - `Sources/Catalog.swift` defines the selectable pets, artwork loader, eye height, tilt poses and local language choice.
 - `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
-- `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame. On release, `Home.acceptsDrop` checks the pointer and the area from the bird's center to its feet. Both a successful drop and Return to Nest call `Behavior.land`.
+- `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
 - `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
 - `Sources/Artwork` loads PNG strips under `Resources/Pets/<ID>/Poses`. To add another character, add its stable ID and pose profile to the catalog, supply a renderer for the cell layout and cover it in the tests. The shared engine needs no duplicate app target.
+
+## Dragging a bird or nest
+
+Check for a landing only on release. When the user drags a bird,
+`Home.acceptsDrop` checks the pointer and the area from the bird's center
+to its feet. When the user drags an empty nest, `Home.containsFeet` checks
+the visible bird's feet against the final nest frame. The pointer can be
+anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 
 ## Illustration and sources
 

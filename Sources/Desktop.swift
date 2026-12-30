@@ -117,7 +117,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if source === bird {
             nest.drag(to: point, cursor: cursor, now: now, released: released)
         } else {
-            nest.moveNest(to: point, cursor: cursor, now: now)
+            nest.moveNest(to: point, cursor: cursor, now: now, released: released)
         }
         if released { sync(save: true) } else { render(cursor) }
     }
@@ -190,7 +190,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if t - lastSave > 4, nest.model?.isTraveling == false { save() }
     }
     func sync(save persist: Bool = false) {
-        let help = tr("Drag the nest to move it.", "拖曳小窩即可移動。")
+        let help = tr("Drag the nest to move it. Drop it under your bird's feet to bring it home.",
+                      "拖曳小窩即可移動。把小窩拖到鳥腳下放開，牠就會回巢。")
         home.contentView?.setAccessibilityHelp(help)
         front.contentView?.setAccessibilityHelp(help)
         if let pet = nest.selected {
@@ -315,8 +316,14 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         precondition(!nest.atHome && !front.isVisible)
         drag(bird, to: perch, cursor: perch, released: true)
         precondition(nest.atHome && front.isVisible && nest.model!.center == perch)
-        drag(bird, to: away, cursor: away)
         let rim = CGPoint(x: destination.midX, y: destination.minY + 11)
+        drag(front.contentView as! NestView, to: away, cursor: away, released: true)
+        drag(bird, to: perch, cursor: perch, released: true)
+        drag(home.contentView as! NestView, to: point, cursor: rim)
+        precondition(!nest.atHome && !front.isVisible)
+        drag(home.contentView as! NestView, to: point, cursor: rim, released: true)
+        precondition(nest.atHome && front.isVisible && nest.model!.center == perch)
+        drag(bird, to: away, cursor: away)
         render(rim)
         precondition(!home.ignoresMouseEvents && !front.isVisible)
         let start = now

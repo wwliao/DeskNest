@@ -105,7 +105,7 @@ extension Checks {
         check(!nest.atHome && !nest.nestVisible, "ignore a hidden nest")
         nest.nestVisible = true
         nest.moveNest(to: rim, cursor: rim, now: 2)
-        check(!nest.atHome, "moving a nest beneath a bird does not perch it")
+        check(!nest.atHome, "keep the bird free until the nest is released")
         let beside = CGPoint(x: nest.homeFrame.minX - 10, y: perch.y)
         nest.drag(to: beside, cursor: beside, now: 3, released: true)
         check(!nest.atHome && nest.model!.center == beside, "a wing overlapping the nest is not a drop")
@@ -127,6 +127,65 @@ extension Checks {
         print("PASS  Drop onto the nest, missed drops, relaunch, moving the nest and Follow")
     }
 
+    private static func checkNestDrop(_ screen: CGRect, external: CGRect) {
+        let screens = [screen, external]
+        let target = CGPoint(x: -850, y: 210.5)
+        let home = Home(on: external, center: target)
+        // Hold the rim away from the bird. Only the position of its feet should matter.
+        let grip = CGPoint(x: target.x + 42, y: target.y - 4)
+        let away = CGPoint(x: 450, y: 330.5)
+        for pet in Pet.allCases {
+            for size in PetSize.allCases {
+                for mode in Mode.allCases {
+                    let nest = Nest(preferences: nil, screens: screens, now: 0)
+                    nest.select(pet, now: 0)
+                    nest.resize(size, now: 0)
+                    nest.setMode(mode, now: 0)
+                    let perch = home.perch(size: size.dimensions)
+                    let standing = CGPoint(x: perch.x - 16, y: perch.y + 8)
+                    nest.drag(to: standing, cursor: standing, now: 1, released: true)
+                    nest.moveNest(to: target, cursor: grip, now: 2)
+                    check(!nest.atHome && nest.model!.center == standing, "pass under the bird without picking it up")
+                    nest.moveNest(to: away, cursor: away, now: 3, released: true)
+                    check(!nest.atHome && nest.model!.center == standing, "release elsewhere after passing under the feet")
+                    nest.moveNest(to: target, cursor: grip, now: 4, released: true)
+                    check(nest.atHome && nest.homeFrame == home.frame && nest.model!.center == perch,
+                          "release an empty nest under the bird's feet to perch it")
+                    check(!nest.model!.isTraveling && nest.model!.mode == mode && nest.preferences.pets[pet.id]?.center == nil,
+                          "land immediately and preserve the selected mode")
+                    let restored = Nest(preferences: nest.preferences, screens: screens, now: 5)
+                    check(restored.atHome && restored.model!.center == perch, "relaunch after dropping the nest")
+                    nest.tick(now: 5, cursor: grip)
+                    check(nest.atHome, "stay seated at the release pointer")
+                    nest.moveNest(to: away, cursor: away, now: 6)
+                    check(nest.atHome && nest.model!.center.x == away.x, "carry the bird on the next drag")
+                }
+            }
+        }
+
+        let nest = Nest(preferences: nil, screens: screens, now: 0)
+        nest.select(.yaya, now: 0)
+        nest.setMode(.follow, now: 0)
+        let bird = home.perch(size: nest.size.dimensions)
+        nest.drag(to: bird, cursor: bird, now: 1, released: true)
+        nest.moveNest(to: bird, cursor: bird, now: 2, released: true)
+        check(!nest.atHome && nest.model!.center == bird, "a nest over the torso misses the feet")
+        nest.show(false, now: 3)
+        nest.moveNest(to: target, cursor: grip, now: 4, released: true)
+        nest.show(true, now: 5)
+        check(!nest.atHome && nest.homeFrame == home.frame, "move the nest without collecting a hidden bird")
+        nest.moveNest(to: away, cursor: away, now: 6, released: true)
+        nest.clickThrough = true
+        nest.moveNest(to: target, cursor: grip, now: 7, released: true)
+        check(!nest.atHome && nest.homeFrame.midX == away.x, "Click Through blocks a nest drop")
+        nest.clickThrough = false
+        nest.moveNest(to: target, cursor: grip, now: 8, released: true)
+        nest.tick(now: 8.1, cursor: CGPoint(x: -360, y: 460))
+        nest.tick(now: 8.3, cursor: CGPoint(x: -360, y: 460))
+        check(!nest.atHome && nest.model!.center != bird, "Follow resumes on movement after dropping the nest")
+        print("PASS  Drop the nest under a bird, pass through, miss, visibility and Follow")
+    }
+
     private static func checkNestLock(_ screen: CGRect, external: CGRect) {
         let start = CGPoint(x: 710, y: 300)
         let destination = CGPoint(x: -940, y: 510.5)
@@ -145,7 +204,7 @@ extension Checks {
                 for step in 0...240 {
                     let t = 3 + Double(step) / 60
                     check(!nest.canMoveNest, "lock starts with the command and lasts through the hop")
-                    nest.moveNest(to: other, cursor: other, now: t)
+                    nest.moveNest(to: other, cursor: other, now: t, released: true)
                     check(nest.homeFrame == frame && nest.preferences.nestCenter == destination, "ignore a locked drag")
                     if step == 24 { nest.resize(.large, now: t) }
                     nest.tick(now: t, cursor: other)
@@ -222,6 +281,7 @@ extension Checks {
         let screens = [screen, external]
         checkNestPosition(screen, external: external)
         checkBirdDrop(screen, external: external)
+        checkNestDrop(screen, external: external)
         checkNestLock(screen, external: external)
         checkReturnControls(screen, external: external)
         let n = Nest(preferences: nil, screens: screens, now: 0)
