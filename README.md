@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/wwliao/DeskNest/releases/download/v1.0.0/DeskNest-Mac-1.0.0.zip">Download DeskNest for macOS</a></strong> ·
+  <strong><a href="https://github.com/wwliao/DeskNest/releases/latest">Download DeskNest for macOS</a></strong> ·
   <a href="#building-from-source">Build from source</a>
 </p>
 
@@ -14,12 +14,19 @@ a nest you can move around your desktop.
 DeskNest lives in the menu bar. All artwork is included. You can use the
 app in English or Traditional Chinese.
 
-## Meet the pets
+## What’s new in 1.1.0
 
-The [1.0.0 download](https://github.com/wwliao/DeskNest/releases/tag/v1.0.0)
-includes Yaya and the female flycatcher with her original name and colors.
-[Build from source](#building-from-source) to meet Tsuki in her updated
-colors and try Hoshi.
+- Meet Hoshi, a male Black Paradise Flycatcher. His long tail feathers
+  follow his turns and occasionally sway in Relax.
+- The female flycatcher is now called Tsuki. She has chestnut wings and
+  a reddish-brown tail.
+- When the nest is nearly straight above or below them, all three birds
+  face forward on the way back. If the nest is close, they hop straight in.
+
+If the [latest release](https://github.com/wwliao/DeskNest/releases/latest)
+is still 1.0.0, [build from source](#building-from-source) to try all three birds.
+
+## Meet the pets
 
 Tsuki and Hoshi are modeled on the **nominate subspecies** of the Black
 Paradise Flycatcher, [*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9).
@@ -36,9 +43,6 @@ The first and third words gave the pair their names.
 To switch companions, click the portrait in the menu bar and choose
 **Switch Pet**. Each bird remembers its size, position, mode and preferences
 for Auto Relax and Click Through.
-
-If you used the female flycatcher under her previous name, select Tsuki
-in the picker. She starts with default pet preferences.
 
 <p align="center">
   <img src="docs/images/DeskNest.gif" width="267" alt="Hoshi sways his tail, waves a wing and looks around from the nest">
@@ -73,8 +77,8 @@ macOS 13 or later on a Mac with Apple silicon or an Intel processor.
 
 ## Installation
 
-1. Click **Download DeskNest for macOS** above to get the ZIP.
-   To choose a specific version, visit [Releases](https://github.com/wwliao/DeskNest/releases).
+1. Open the [latest release](https://github.com/wwliao/DeskNest/releases/latest)
+   and download `DeskNest-Mac-<version>.zip` under **Assets**.
 2. Unzip the download and drag `DeskNest.app` into **Applications**.
 3. Open DeskNest, choose a language and a bird, then click **Start DeskNest**.
 
@@ -82,6 +86,13 @@ DeskNest is signed locally and has not been notarized by Apple.
 If macOS blocks the first launch, see the [installation guide](docs/Installation.txt)
 for help interpreting the alert and deciding whether to use **Open Anyway**.
 The Mac ZIP includes the same guide as `Read Me.txt` in English and Traditional Chinese.
+
+### Upgrading from 1.0.0
+
+Quit DeskNest before replacing the app in **Applications**. If the female
+flycatcher was your last pet, DeskNest opens the picker. Choose **Tsuki**
+to bring her back. Her settings start at their defaults. Yaya’s settings
+and the shared nest position carry over.
 
 ## Privacy
 
