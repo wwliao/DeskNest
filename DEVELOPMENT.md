@@ -147,6 +147,11 @@ Small icons use a simplified weave.
 
 ## README previews
 
+Run `./preview.sh` for the published demos. Pass a pet ID, for example
+`./preview.sh Hoshi`, to review another bird in all seven demos. Each run
+replaces the generated files in `dist/`. The default is Tsuki when present
+or the first pet in picker order. The Relax montage includes every pet.
+
 After [visual verification](.agents/skills/desknest-verify/SKILL.md#visual-changes),
 review the affected outputs in `dist/` against [README.md](README.md).
 

@@ -2,7 +2,7 @@ import AppKit
 
 // The README uses the same sprite books and motion engine as the desktop.
 enum ReadmeMedia {
-    static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
+    static func writePair(pet: Pet, book: SpriteBook, to directory: URL) throws {
         // Fit the standing body once, before drawing either pose or its separate tail.
         let front = book[.neutral]
         let mask = front.mask
@@ -18,16 +18,15 @@ enum ReadmeMedia {
             let body = CGRect(x: center - width / 2, y: originY, width: width, height: height)
             book[pose].draw(in: body, on: pair)
         }
-        let image = NSBitmapImageRep(cgImage: pair.makeImage()!)
-        try image.representation(using: .png, properties: [:])!.write(to: directory.appendingPathComponent(pet.id + ".png"))
+        try Preview.writePNG(pair.makeImage()!, to: directory.appendingPathComponent(pet.id + ".png"))
+    }
 
-        if pet.id == "Tsuki" {
-            for mode in Mode.allCases {
-                demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
-            }
-            clickToJump(pet: pet, book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
-            nestDemos(pet: pet, book: book, layers: nest, to: directory)
+    static func writeDemos(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) {
+        for mode in Mode.allCases {
+            demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
         }
+        clickToJump(pet: pet, book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
+        nestDemos(pet: pet, book: book, layers: nest, to: directory)
     }
 
     private static func canvas(width: Int, height: Int) -> CGContext {
@@ -36,15 +35,6 @@ enum ReadmeMedia {
         c.setFillColor(CGColor(red: 0.89, green: 0.96, blue: 0.95, alpha: 1))
         c.fill(CGRect(x: 0, y: 0, width: width, height: height))
         return c
-    }
-
-    // A fixed seed keeps the same uncut blink, tilt, wave and glance in the short loop.
-    private struct PreviewRandom: RandomNumberGenerator {
-        var state: UInt64 = 122
-        mutating func next() -> UInt64 {
-            state = state &* 6364136223846793005 &+ 1442695040888963407
-            return state
-        }
     }
 
     private static let screen = CGRect(x: 0, y: 0, width: 480, height: 208)
@@ -59,46 +49,43 @@ enum ReadmeMedia {
         let size = PetSize.medium.dimensions
         let start = CGPoint(x: mode == .follow ? 138 : screen.midX, y: 106)
         var bird = Behavior(pet: pet, mode: mode, center: start, size: size,
-                            now: 0, delay: nil, random: PreviewRandom())
-        let ticks: Range<Int>
-        switch mode {
-        case .observe: ticks = 0..<120
-        case .follow:  ticks = 0..<117
-        case .relax:   ticks = 408..<603
-        }
-        var samples: [(Int, CGImage)] = []
+                            now: 0, delay: nil, random: TestRandom(seed: 122))
+        let ticks: Int
+        var samples = [(Int, CGImage)]()
         var seen = Set<Cell>()
-        var previous: Cell?
-        for tick in 0..<ticks.upperBound {
-            let time = Double(tick) / 30
-            let pointer: CGPoint?
-            switch mode {
-            case .observe:
-                let angle = time * .pi / 2
-                let eyeY = start.y + size.height * bird.pet.eyeOffset / 208
-                pointer = CGPoint(x: start.x + 126 * cos(angle), y: eyeY + 72 * sin(angle))
-            case .follow: pointer = followPointer(at: time, y: start.y)
-            case .relax: pointer = nil
-            }
-            bird.tick(now: time, cursor: pointer ?? .zero, screens: [screen])
-            guard ticks.contains(tick) else { continue }
-            if mode == .relax && bird.cell == previous { continue }
-            previous = bird.cell
-            seen.insert(bird.cell)
+        func render(_ cell: Cell, pointer: CGPoint? = nil) -> CGImage {
+            seen.insert(cell.body)
             let frame = demoFrame()
-            let bounds = CGRect(x: bird.center.x - size.width / 2, y: bird.center.y - size.height / 2,
-                                width: size.width, height: size.height)
-            frame.draw(book[bird.cell].picture, in: bounds)
+            book[cell].draw(in: bird.bodyFrame, on: frame, screen: screen)
             if let pointer { drawPointer(pointer, in: frame) }
-            samples.append((tick - ticks.lowerBound, frame.makeImage()!))
+            return frame.makeImage()!
+        }
+
+        if mode == .relax {
+            ticks = 195
+            samples = Preview.relaxSamples(ticks: ticks, next: { time in
+                bird.tick(now: time, cursor: .zero, screens: [screen])
+                return bird.cell
+            }, render: { render($0) })
+        } else {
+            ticks = mode == .observe ? 120 : 117
+            for tick in 0..<ticks {
+                let time = Double(tick) / 30
+                let angle = time * .pi / 2
+                let pointer = mode == .observe
+                    ? CGPoint(x: start.x + 126 * cos(angle), y: bird.eyes.y + 72 * sin(angle))
+                    : followPointer(at: time, y: start.y)
+                bird.tick(now: time, cursor: pointer, screens: [screen])
+                samples.append((tick, render(bird.cell, pointer: pointer)))
+            }
         }
         precondition(bird.center.distance(to: start) < 1, "The demo must loop without a position jump")
         switch mode {
         case .observe: precondition((0..<16).allSatisfy { seen.contains(.gaze($0)) })
         case .follow: precondition(seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
-        case .relax: precondition([Cell(0, 2), Cell(8, pet.motion.peaks[0]), Cell(3, 2)].allSatisfy(seen.contains))
+        case .relax: precondition((0..<4).allSatisfy { seen.contains(Cell(3, $0)) })
         }
-        Preview.writeGIF(samples, totalTicks: ticks.count, to: file)
+        Preview.writeGIF(samples, totalTicks: ticks, to: file)
     }
 
     private static func clickToJump(pet: Pet, book: SpriteBook, to file: URL) {
@@ -107,9 +94,7 @@ enum ReadmeMedia {
         nest.select(pet, now: 0)
         nest.drag(to: center, cursor: center, now: 0)
         nest.setMode(.relax, now: 0)
-        let size = nest.size.dimensions
-        let bounds = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2,
-                            width: size.width, height: size.height)
+        let bounds = nest.model!.bodyFrame
         let start = CGPoint(x: center.x + 116, y: center.y - 38)
         let target = CGPoint(x: center.x + 10, y: center.y - 21)
         let click = 24
@@ -121,14 +106,14 @@ enum ReadmeMedia {
             let pointer = target.toward(start, by: (1 - cos(.pi * distance)) / 2)
             if tick == click {
                 let point = CGPoint(x: pointer.x - bounds.minX, y: pointer.y - bounds.minY)
-                precondition(book[nest.model!.cell].contains(point, size: size))
+                precondition(book[nest.model!.cell].contains(point, size: bounds.size))
                 nest.jump(now: time)
             }
             nest.tick(now: time, cursor: pointer)
             let bird = nest.model!
             if bird.isJumping { poses.insert(bird.cell) }
             let frame = demoFrame()
-            frame.draw(book[bird.cell].picture, in: bounds)
+            book[bird.cell].draw(in: bounds, on: frame, screen: screen)
             // Mark the click at the contact point as the pointer moves away.
             if (0..<10).contains(tick - click) {
                 let progress = CGFloat(tick - click) / 10
@@ -159,11 +144,8 @@ enum ReadmeMedia {
         func render() -> CGContext {
             let bird = nest.model!
             let frame = demoFrame()
-            let bounds = CGRect(x: (bird.center.x - bird.size.width / 2).rounded(),
-                                y: (bird.center.y - bird.size.height / 2).rounded(),
-                                width: bird.size.width, height: bird.size.height)
             frame.draw(layers.back, in: nest.homeFrame)
-            frame.draw(book[bird.cell].picture, in: bounds)
+            book[bird.cell].draw(in: bird.alignedBodyFrame, on: frame, screen: desktop)
             if nest.atHome { frame.draw(layers.front, in: nest.homeFrame) }
             return frame
         }
@@ -174,7 +156,7 @@ enum ReadmeMedia {
         nest.returnToNest(now: Double(departure) / 30)
         for tick in departure..<(departure + 120) {
             nest.tick(now: Double(tick) / 30, cursor: target)
-            seen.insert(nest.model!.cell)
+            seen.insert(nest.model!.cell.body)
             samples.append((tick, render().makeImage()!))
             if nest.atHome { break }
         }
@@ -192,7 +174,7 @@ enum ReadmeMedia {
         return (1 - cos(.pi * t)) / 2
     }
 
-    // Grip the right side of the front rim, clear of Tsuki's wing.
+    // Grip the right side of the front rim, clear of the bird’s wing.
     private static func rimGrip(in frame: CGRect) -> CGPoint {
         CGPoint(x: 242, y: 81).applying(NestGeometry.transform(in: frame))
     }
@@ -214,7 +196,7 @@ enum ReadmeMedia {
             let pointer: CGPoint
             let pressed: Bool
             if tick <= release {
-                // Release slightly off center, with Tsuki's feet in the nest.
+                // Release slightly off center, with the bird’s feet in the nest.
                 let center = birdStart.toward(drop, by: ease(tick, 20...53))
                 let approach = 1 - ease(tick, 4...16)
                 pointer = CGPoint(x: center.x + 10 + 80 * approach, y: center.y - 20 - 30 * approach)

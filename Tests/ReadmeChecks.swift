@@ -4,8 +4,9 @@ import ImageIO
 extension Checks {
     static func checkPetPreviews(_ project: URL) throws {
         let readme = try String(contentsOf: project.appendingPathComponent("README.md"), encoding: .utf8)
-        for pet in [Pet.hoshi, .tsuki, .yaya] {
+        for pet in pets {
             let path = "docs/images/\(pet.id).png"
+            guard pickerOrder.contains(pet.id) || readme.contains(path) else { continue }
             let url = project.appendingPathComponent(path)
             guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
                   let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
