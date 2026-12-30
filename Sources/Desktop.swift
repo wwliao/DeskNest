@@ -76,8 +76,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         observeSleep()
         sync()
         buildMenu(menu)
-        if testing { smokeTest(); return }
-        if saved == nil { showChooser() }
+        if nest.selected == nil { showChooser() }
+        if testing { smokeTest() }
     }
 
     private func nestLayer(_ image: NSImage, offset: Int) -> Perch {
@@ -302,7 +302,6 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     func menuDidClose(_ menu: NSMenu) { tracking = false; updateClock() }
 
     private func smokeTest() {
-        showChooser()
         precondition(chooser!.contentView!.bounds.width > 400 && chooser!.contentView!.bounds.height > 320)
         for pet in pets {
             nest.select(pet, now: now)

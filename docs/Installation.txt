@@ -43,8 +43,9 @@ Start DeskNest. Hoshi is selected by default on first launch.
 Your pet starts in the nest at the lower right of the main display.
 There is no Dock icon.
 
-If you used the female flycatcher under her previous name, select Tsuki
-in the picker. She starts with default pet preferences.
+If your last pet is missing after an update, DeskNest opens the picker.
+If you used the female flycatcher under her previous name, select Tsuki.
+She starts with default pet preferences.
 
 Interacting with your pet
 
@@ -154,6 +155,7 @@ https://github.com/wwliao/DeskNest/releases/latest
 首次開啟時會預先選取 Hoshi。寵物會出現在主螢幕右下角的小窩裡。按選單列頭像或在鳥身上按右鍵開啟選單。
 DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
+如果更新後找不到上次使用的寵物，DeskNest 會開啟寵物選擇畫面。
 如果你曾使用改名前的雌鳥，請重新選擇 Tsuki。她會使用預設的寵物偏好設定。
 
 與寵物互動
