@@ -7,7 +7,7 @@ description: Use for DeskNest pet selection, preferences, restore and reset, dis
 
 ## First launch
 
-Start with empty DeskNest preferences in an isolated test. The chooser should appear before any bird. Try each pet as the first choice and compare its initial settings with [README.txt](../../../README.txt). The bird should start inside the visible nest at the lower right of the main display regardless of the cursor location or which standalone apps are running. Keep DeskNest independent of their defaults and launch order.
+Start with empty DeskNest preferences in an isolated test. The chooser should appear before any bird. Try each pet as the first choice and compare its initial settings with the [installation guide](../../../docs/Installation.txt). The bird should start inside the visible nest at the lower right of the main display regardless of the cursor location or which standalone apps are running. Keep DeskNest independent of their defaults and launch order.
 
 ## Save and switch pets
 

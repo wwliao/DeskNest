@@ -20,7 +20,9 @@ Read the matching skills before editing. Reproduce reported defects in the exact
 
 Repeat the original steps on the corrected version. Add a regression test for measurable failures. Record visual checks in the relevant skill when automated tests cannot detect the defect.
 
-When user-visible behavior changes, update both languages in [README.txt](README.txt). Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
+Keep [README.md](README.md) in English. Update the overview when features, requirements or build steps change. When the preview changes, copy the reviewed GIF from `dist/DeskNest.gif` to [docs/images/DeskNest.gif](docs/images/DeskNest.gif).
+
+Update both English and Traditional Chinese in the [installation guide](docs/Installation.txt) when setup or user-visible behavior changes. The Mac ZIP ships this file as `Read Me.txt`. Keep build commands and the project map in [DEVELOPMENT.md](DEVELOPMENT.md). Write developer guidance in English.
 
 For changes confined to these instructions and skills, check links, validate each changed skill's name and description, and run any changed helper on valid and invalid inputs. Skip the app build.
 

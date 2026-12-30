@@ -13,8 +13,9 @@ stage="$(mktemp -d "$PWD/build/package.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/DeskNest for Mac" "$stage/DeskNest"
 ditto --noextattr --norsrc "$app" "$stage/DeskNest for Mac/DeskNest.app"
-cp README.txt "$stage/DeskNest for Mac/Read Me.txt"
-cp -R .gitignore README.txt DEVELOPMENT.md Info.plist build.sh test.sh preview.sh package.sh Sources Tests Tools Resources "$stage/DeskNest/"
+cp docs/Installation.txt "$stage/DeskNest for Mac/Read Me.txt"
+cp -R .gitignore README.md DEVELOPMENT.md docs Info.plist build.sh test.sh preview.sh package.sh \
+    Sources Tests Tools Resources "$stage/DeskNest/"
 find "$stage/DeskNest" -name .DS_Store -type f -delete
 for kind in Mac Swift-source; do
     folder=DeskNest
@@ -29,5 +30,9 @@ copy="$stage/unpacked/DeskNest for Mac/DeskNest.app"
 codesign --verify --strict --deep --all-architectures "$copy"
 "$copy/Contents/MacOS/DeskNest" --check-bundle
 test -x "$stage/unpacked/DeskNest/build.sh"
+cmp docs/Installation.txt "$stage/unpacked/DeskNest for Mac/Read Me.txt"
+cmp docs/Installation.txt "$stage/unpacked/DeskNest/docs/Installation.txt"
+cmp README.md "$stage/unpacked/DeskNest/README.md"
+cmp docs/images/DeskNest.gif "$stage/unpacked/DeskNest/docs/images/DeskNest.gif"
 cp "$stage"/DeskNest-*-"$version".zip dist/
 cp "$app/Contents/Resources/Home.png" dist/DeskNest-Nest.png
