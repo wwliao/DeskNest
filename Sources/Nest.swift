@@ -58,6 +58,14 @@ struct Home {
         let point = CGPoint(x: frame.minX + Self.seat.x, y: frame.minY + Self.seat.y + size.height * Self.footOffset)
         return Workspace.clamp(point, size: size, in: screen)
     }
+
+    func acceptsDrop(center: CGPoint, size: CGSize, cursor: CGPoint) -> Bool {
+        // A bird held by its head can have its feet in the nest while the pointer is above it.
+        guard screen.contains(cursor) else { return false }
+        var landingArea = frame
+        landingArea.size.height += size.height * Self.footOffset
+        return frame.contains(cursor) || landingArea.contains(center)
+    }
 }
 
 // Exactly one active pet. Each pet keeps a separate snapshot while off the desktop.
@@ -167,9 +175,14 @@ final class Nest {
         model?.setMode(mode, now: now)
         if atHome { model?.stayUntilPointerMoves() }
     }
-    func drag(to point: CGPoint, cursor: CGPoint, now: Double) {
-        atHome = false
-        model?.place(at: point, size: size.dimensions, in: Workspace.nearest(cursor, in: screens), now: now)
+    func drag(to point: CGPoint, cursor: CGPoint, now: Double, released: Bool = false) {
+        guard model != nil, !hidden, !clickThrough else { return }
+        atHome = released && nestVisible && home.acceptsDrop(center: point, size: size.dimensions, cursor: cursor)
+        if atHome {
+            model?.land(at: perch, cursor: cursor, now: now)
+        } else {
+            model?.place(at: point, size: size.dimensions, in: Workspace.nearest(cursor, in: screens), now: now)
+        }
     }
     func moveNest(to point: CGPoint, cursor: CGPoint, now: Double) {
         guard canMoveNest else { return }

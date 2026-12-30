@@ -45,7 +45,9 @@ There is no Dock icon.
 Interacting with your pet
 
 Click the menu bar portrait or right-click the bird for controls. Click the
-bird to make it jump or drag it to a new spot.
+bird to make it jump or drag it to a new spot. Drop it onto the nest and
+it settles into place. If its feet are in the nest, you can let go even
+when the pointer is above the rim.
 
 Drag the rim of the nest to move it on the same display or to another one.
 If your bird is in the nest, it moves with the nest. Otherwise, only the nest
@@ -134,7 +136,8 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 與寵物互動
 
-點一下鳥，牠會跳一下。拖曳鳥可以移動位置。
+點一下鳥，牠會跳一下。拖曳鳥可以移動位置。把鳥拖到小窩上放開，牠就會
+自動回巢。只要鳥的腳對準小窩，即使游標還在窩緣上方，放開後牠也會坐好。
 
 拖曳小窩的邊緣就能移動小窩，也可以拖到其他螢幕。鳥在窩裡時會跟著移動，
 離巢時則只會移動小窩。兩隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。

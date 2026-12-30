@@ -175,7 +175,6 @@ enum ReadmeMedia {
         precondition(nest.atHome && seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
         writeWithFade(samples, to: directory.appendingPathComponent("ReturnToNest.gif"))
 
-        // Continue from the landing. Manually placing the bird here would leave nest.atHome false.
         dragNest(nest, after: samples.last!.0, render: render, to: directory.appendingPathComponent("DragNest.gif"))
     }
 
@@ -184,29 +183,48 @@ enum ReadmeMedia {
         let start = CGPoint(x: origin.midX, y: origin.midY)
         let end = CGPoint(x: 110, y: start.y + 38)
         let perch = nest.model!.center
+        let birdStart = CGPoint(x: 104, y: 116)
+        let drop = CGPoint(x: perch.x - 12, y: perch.y + 9)
+        let release = 57
         // Grip the right side of the front rim, clear of Sanko's wing.
         let grip = CGPoint(x: 242, y: 81).applying(NestGeometry.transform(in: origin))
         nest.setMode(.relax, now: Double(landing) / 30)
+        nest.drag(to: birdStart, cursor: birdStart, now: Double(landing) / 30)
         var samples: [(Int, CGImage)] = []
-        for tick in 0...84 {
+        for tick in 0...144 {
             func ease(_ from: Int, _ to: Int) -> CGFloat {
                 let t = min(1, max(0, CGFloat(tick - from) / CGFloat(to - from)))
                 return (1 - cos(.pi * t)) / 2
             }
             let time = Double(landing + tick) / 30
-            let center = start.toward(end, by: ease(25, 63))
-            let away = 1 - ease(5, 20) + ease(69, 84)
-            let pointer = CGPoint(x: grip.x + center.x - start.x + 27 * away,
-                                  y: grip.y + center.y - start.y + 54 * away)
-            let pressed = (21...67).contains(tick)
-            if pressed {
-                nest.moveNest(to: center, cursor: pointer, now: time)
+            let pointer: CGPoint
+            let pressed: Bool
+            if tick <= release {
+                // Release slightly off center, with Sanko's feet in the nest.
+                let center = birdStart.toward(drop, by: ease(20, 53))
+                let approach = 1 - ease(4, 16)
+                pointer = CGPoint(x: center.x + 10 + 80 * approach, y: center.y - 20 - 30 * approach)
+                pressed = (17..<release).contains(tick)
+                if pressed || tick == release {
+                    nest.drag(to: center, cursor: pointer, now: time, released: tick == release)
+                }
+                precondition(nest.atHome == (tick == release))
             } else {
-                nest.tick(now: time, cursor: pointer)
+                let center = start.toward(end, by: ease(85, 123))
+                let reach = CGPoint(x: drop.x + 10, y: drop.y - 20).toward(grip, by: ease(65, 80))
+                let away = ease(129, 144)
+                pointer = CGPoint(x: reach.x + center.x - start.x + 27 * away,
+                                  y: reach.y + center.y - start.y + 54 * away)
+                pressed = (81...127).contains(tick)
+                if pressed {
+                    nest.moveNest(to: center, cursor: pointer, now: time)
+                } else {
+                    nest.tick(now: time, cursor: pointer)
+                }
+                let expected = CGPoint(x: perch.x + nest.homeFrame.minX - origin.minX,
+                                       y: perch.y + nest.homeFrame.minY - origin.minY)
+                precondition(nest.atHome && nest.model!.center.distance(to: expected) < 0.01)
             }
-            let expected = CGPoint(x: perch.x + nest.homeFrame.minX - origin.minX,
-                                   y: perch.y + nest.homeFrame.minY - origin.minY)
-            precondition(nest.atHome && nest.model!.center.distance(to: expected) < 0.01)
             let frame = render()
             if pressed {
                 frame.setStrokeColor(CGColor(red: 0, green: 0.55, blue: 0.58, alpha: 1))

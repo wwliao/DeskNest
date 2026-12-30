@@ -16,7 +16,7 @@ development copy before rebuilding. No external assets or packages are required.
 
 - `Sources/Catalog.swift` defines the selectable pets, artwork loader, eye height, tilt poses and local language choice.
 - `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
-- `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
+- `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame. On release, `Home.acceptsDrop` checks the pointer and the area from the bird's center to its feet. Both a successful drop and Return to Nest call `Behavior.land`.
 - `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls. No network access is needed.
 - `Sources/Artwork` loads PNG strips under `Resources/Pets/<ID>/Poses`. To add another character, add its stable ID and pose profile to the catalog, supply a renderer for the cell layout and cover it in the tests. The shared engine needs no duplicate app target.
 
@@ -41,15 +41,14 @@ when the pointer reaches Sanko. A ring highlights the click or drag in the
 demos only.
 
 The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
-over Sanko's feet when she lands. Drag the Nest continues from that landing
-and calls `Nest.moveNest`. Dragging Sanko onto the nest by hand leaves her
-in place when the nest moves.
+over Sanko's feet when she lands. Drag the Nest drops Sanko onto the nest
+with `Nest.drag` and then moves both together with `Nest.moveNest`.
 
 After building, run `./preview.sh` and review the files in `dist/`. Check that
 Sanko completes a wave in Relax, lands where she started in Click to Jump
 and runs back before hopping into the nest in Return to Nest.
-In Drag the Nest, check that the pointer holds the rim and Sanko stays
-seated throughout the drag.
+In Drag the Nest, check that the front rim covers Sanko's feet only after
+the pointer releases her. She should stay seated while the nest moves.
 
 Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
 `Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif` and `DragNest.gif` into

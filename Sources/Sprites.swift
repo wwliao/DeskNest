@@ -35,23 +35,28 @@ final class Perch: NSPanel {
     override func mouseDown(with event: NSEvent) {
         if event.modifierFlags.contains(.control) { rightMouseDown(with: event); return }
         guard let window else { return }
-        downAt = NSEvent.mouseLocation
+        downAt = window.convertPoint(toScreen: event.locationInWindow)
         startingCenter = CGPoint(x: window.frame.midX, y: window.frame.midY)
         dragging = false
     }
+    private func drag(from start: CGPoint, to cursor: CGPoint, released: Bool) {
+        let center = CGPoint(x: startingCenter.x + cursor.x - start.x, y: startingCenter.y + cursor.y - start.y)
+        controller?.drag(self, to: center, cursor: cursor, released: released)
+    }
     override func mouseDragged(with event: NSEvent) {
-        guard let start = downAt else { return }
-        let p = NSEvent.mouseLocation
-        guard dragging || start.distance(to: p) > 3 else { return }
+        guard let start = downAt, let window else { return }
+        let cursor = window.convertPoint(toScreen: event.locationInWindow)
+        guard dragging || start.distance(to: cursor) > 3 else { return }
         dragging = true
-        let center = CGPoint(x: startingCenter.x + p.x - start.x, y: startingCenter.y + p.y - start.y)
-        controller?.drag(self, to: center, cursor: p)
+        drag(from: start, to: cursor, released: false)
     }
     override func mouseUp(with event: NSEvent) {
-        guard downAt != nil else { return }
+        guard let start = downAt else { return }
         downAt = nil
-        if dragging { controller?.endDrag() } else { click() }
+        guard dragging else { click(); return }
         dragging = false
+        guard let window else { return }
+        drag(from: start, to: window.convertPoint(toScreen: event.locationInWindow), released: true)
     }
     override func rightMouseDown(with event: NSEvent) {
         downAt = nil

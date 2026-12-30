@@ -286,16 +286,20 @@ struct Behavior {
         cell = run.runFrame(at: now)
     }
 
+    // Both a drop and a completed run park Follow at the landing pointer.
+    mutating func land(at perch: CGPoint, cursor: CGPoint, now: Double) {
+        center = perch
+        reset(now)
+        pointer = cursor
+        nextStep = now
+        stayUntilPointerMoves()
+    }
+
     private mutating func advanceHome(_ run: Trip, now: Double, cursor: CGPoint, screens: [CGRect]) {
         let elapsed = max(0, now - run.start)
         let remaining = run.duration - elapsed
         guard remaining > 0 else {
-            center = run.to
-            reset(now)
-            // Park on the landing cursor, without the usual delay before a Follow step.
-            pointer = cursor
-            nextStep = now
-            stayUntilPointerMoves()
+            land(at: run.to, cursor: cursor, now: now)
             return
         }
 

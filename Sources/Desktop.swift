@@ -113,15 +113,14 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         setVisible(panel, true)
     }
-    func drag(_ source: DragView, to point: CGPoint, cursor: CGPoint) {
+    func drag(_ source: DragView, to point: CGPoint, cursor: CGPoint, released: Bool = false) {
         if source === bird {
-            nest.drag(to: point, cursor: cursor, now: now)
+            nest.drag(to: point, cursor: cursor, now: now, released: released)
         } else {
             nest.moveNest(to: point, cursor: cursor, now: now)
         }
-        render(cursor)
+        if released { sync(save: true) } else { render(cursor) }
     }
-    func endDrag() { sync(save: true) }
     func jump() { nest.jump(now: now); sync() }
     func openMenu(with event: NSEvent, from view: NSView) {
         let menu = NSMenu()
@@ -197,8 +196,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if let pet = nest.selected {
             panel.title = pet.id
             bird.setAccessibilityLabel(pet.id)
-            bird.setAccessibilityHelp(tr("Click to jump, drag to move, or right-click for the menu.",
-                                         "點一下跳躍，拖曳移動，按右鍵開啟選單。"))
+            bird.setAccessibilityHelp(tr("Click to jump. Drag to move, or drop into the nest. Right-click for the menu.",
+                                         "點一下跳躍，拖曳可移動，拖到小窩放開即可回巢。按右鍵開啟選單。"))
             status.button?.image = nest.hidden ? hiddenIcon : heads[pet]
             status.button?.toolTip = "DeskNest · " + pet.id + (nest.hidden ? tr(" (hidden)", "（已隱藏）") : "")
         } else {
@@ -310,6 +309,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         let destination = nest.homeFrame
         precondition(home.frame == destination && front.frame == destination && nest.atHome)
         let away = CGPoint(x: screen.minX + 88, y: screen.minY + 110)
+        let perch = nest.model!.center
+        drag(bird, to: away, cursor: away, released: true)
+        drag(bird, to: perch, cursor: perch)
+        precondition(!nest.atHome && !front.isVisible)
+        drag(bird, to: perch, cursor: perch, released: true)
+        precondition(nest.atHome && front.isVisible && nest.model!.center == perch)
         drag(bird, to: away, cursor: away)
         let rim = CGPoint(x: destination.midX, y: destination.minY + 11)
         render(rim)
