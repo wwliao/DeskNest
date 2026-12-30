@@ -20,7 +20,7 @@ enum ReadmeMedia {
                 demo(mode, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
             }
             clickToJump(book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
-            returnToNest(book: book, layers: nest, to: directory.appendingPathComponent("ReturnToNest.gif"))
+            nestDemos(book: book, layers: nest, to: directory)
         }
     }
 
@@ -140,15 +140,17 @@ enum ReadmeMedia {
         Preview.writeGIF(samples, totalTicks: 84, to: file)
     }
 
-    private static func returnToNest(book: SpriteBook, layers: (back: CGImage, front: CGImage), to file: URL) {
-        let nest = Nest(preferences: nil, screens: [screen], now: 0)
+    private static func nestDemos(book: SpriteBook, layers: (back: CGImage, front: CGImage), to directory: URL) {
+        // Show the bottom of a taller display so a vertical drag has room above the nest.
+        let desktop = CGRect(x: 0, y: 0, width: screen.width, height: 800)
+        let nest = Nest(preferences: nil, screens: [desktop], now: 0)
         let start = CGPoint(x: 78, y: 120)
         nest.select(.sanko, now: 0)
         nest.drag(to: start, cursor: start, now: 0)
         let target = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.midY)
         nest.tick(now: 0, cursor: target)
 
-        func render() -> CGImage {
+        func render() -> CGContext {
             let bird = nest.model!
             let frame = demoFrame()
             let bounds = CGRect(x: (bird.center.x - bird.size.width / 2).rounded(),
@@ -157,24 +159,72 @@ enum ReadmeMedia {
             frame.draw(layers.back, in: nest.homeFrame)
             frame.draw(book[bird.cell].picture, in: bounds)
             if nest.atHome { frame.draw(layers.front, in: nest.homeFrame) }
-            return frame.makeImage()!
+            return frame
         }
 
-        let first = render()
-        var samples = [(0, first)]
+        var samples = [(0, render().makeImage()!)]
         var seen = Set<Cell>()
         let departure = 21
         nest.returnToNest(now: Double(departure) / 30)
         for tick in departure..<(departure + 120) {
             nest.tick(now: Double(tick) / 30, cursor: target)
             seen.insert(nest.model!.cell)
-            samples.append((tick, render()))
+            samples.append((tick, render().makeImage()!))
             if nest.atHome { break }
         }
         precondition(nest.atHome && seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
+        writeWithFade(samples, to: directory.appendingPathComponent("ReturnToNest.gif"))
 
-        // Hold the landing, then fade through the background to restart the one-way trip.
-        let (arrival, last) = samples.last!
+        // Continue from the landing. Manually placing the bird here would leave nest.atHome false.
+        dragNest(nest, after: samples.last!.0, render: render, to: directory.appendingPathComponent("DragNest.gif"))
+    }
+
+    private static func dragNest(_ nest: Nest, after landing: Int, render: () -> CGContext, to file: URL) {
+        let origin = nest.homeFrame
+        let start = CGPoint(x: origin.midX, y: origin.midY)
+        let end = CGPoint(x: 110, y: start.y + 38)
+        let perch = nest.model!.center
+        // Grip the right side of the front rim, clear of Sanko's wing.
+        let grip = CGPoint(x: 242, y: 81).applying(NestGeometry.transform(in: origin))
+        nest.setMode(.relax, now: Double(landing) / 30)
+        var samples: [(Int, CGImage)] = []
+        for tick in 0...84 {
+            func ease(_ from: Int, _ to: Int) -> CGFloat {
+                let t = min(1, max(0, CGFloat(tick - from) / CGFloat(to - from)))
+                return (1 - cos(.pi * t)) / 2
+            }
+            let time = Double(landing + tick) / 30
+            let center = start.toward(end, by: ease(25, 63))
+            let away = 1 - ease(5, 20) + ease(69, 84)
+            let pointer = CGPoint(x: grip.x + center.x - start.x + 27 * away,
+                                  y: grip.y + center.y - start.y + 54 * away)
+            let pressed = (21...67).contains(tick)
+            if pressed {
+                nest.moveNest(to: center, cursor: pointer, now: time)
+            } else {
+                nest.tick(now: time, cursor: pointer)
+            }
+            let expected = CGPoint(x: perch.x + nest.homeFrame.minX - origin.minX,
+                                   y: perch.y + nest.homeFrame.minY - origin.minY)
+            precondition(nest.atHome && nest.model!.center.distance(to: expected) < 0.01)
+            let frame = render()
+            if pressed {
+                frame.setStrokeColor(CGColor(red: 0, green: 0.55, blue: 0.58, alpha: 1))
+                frame.setLineWidth(3)
+                frame.strokeEllipse(in: CGRect(x: pointer.x - 8, y: pointer.y - 8, width: 16, height: 16))
+            }
+            drawPointer(pointer, in: frame)
+            samples.append((tick, frame.makeImage()!))
+        }
+        precondition(nest.preferences.nestCenter == end)
+        writeWithFade(samples, to: file)
+    }
+
+    // Hold the final position, then fade through the background before restarting.
+    private static func writeWithFade(_ frames: [(Int, CGImage)], to file: URL) {
+        var samples = frames
+        let first = frames[0].1
+        let (arrival, last) = frames.last!
         for step in 1..<12 {
             let frame = demoFrame()
             frame.setAlpha(CGFloat(abs(step - 6)) / 6)

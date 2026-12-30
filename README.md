@@ -42,15 +42,15 @@ return to the nest in any mode.
 | **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
 | **Click to Jump**<br>Click your bird once to make it jump in place. If nothing happens, turn off **Click Through** in the menu bar. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Sanko spread her wings, jump and land in the same spot"> |
 | **Return to Nest**<br>She runs back and hops into the nest. The nest stays locked in place until she lands. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
+| **Drag the Nest**<br>After your bird leaves, choose **Return to Nest**. Once it lands, drag the rim to move both together. If you drag the bird onto the nest by hand, only the nest moves. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer grabs the rim and drags the nest to the left with Sanko seated inside"> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the
 pointer to resume the selected mode. You can adjust the delay in Settings.
 
-With **Click Through** off, drag your bird to a new spot or drag the rim of
-the nest to move it, even to another display. A bird sitting in the nest
-moves with it. Both birds share the nest, and DeskNest remembers where you
-put it. Hiding the nest leaves the bird in place.
+With **Click Through** off, you can drag your bird or the nest to another
+spot or display. Both birds share the nest, and DeskNest remembers where
+you put it. Hiding the nest leaves the bird in place.
 
 ## Requirements
 

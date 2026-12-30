@@ -37,12 +37,20 @@ seven seconds solely to demonstrate the two choices.
 
 `Tools/ReadmeMedia.swift` renders front and side views and drives Sanko through
 the three modes with `Behavior.tick`. The Click to Jump demo calls `Nest.jump`
-when the pointer reaches Sanko. The ring marks the click in the demo only.
+when the pointer reaches Sanko. A ring highlights the click or drag in the
+demos only.
+
 The Return to Nest demo calls `Nest.returnToNest` and draws the front rim
-over Sanko's feet when she lands.
+over Sanko's feet when she lands. Drag the Nest continues from that landing
+and calls `Nest.moveNest`. Dragging Sanko onto the nest by hand leaves her
+in place when the nest moves.
 
 After building, run `./preview.sh` and review the files in `dist/`. Check that
 Sanko completes a wave in Relax, lands where she started in Click to Jump
 and runs back before hopping into the nest in Return to Nest.
+In Drag the Nest, check that the pointer holds the rim and Sanko stays
+seated throughout the drag.
+
 Copy the approved `Sanko.png`, `Yaya.png`, `Observe.gif`, `Follow.gif`,
-`Relax.gif`, `ClickToJump.gif` and `ReturnToNest.gif` into `docs/images/`.
+`Relax.gif`, `ClickToJump.gif`, `ReturnToNest.gif` and `DragNest.gif` into
+`docs/images/`.
