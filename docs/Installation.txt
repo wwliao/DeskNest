@@ -45,12 +45,17 @@ There is no Dock icon.
 Interacting with your pet
 
 Click the menu bar portrait or right-click the bird for controls. Click the
-bird to jump or drag to move. Clicks pass through the nest. Uncheck Show Nest
-to hide it without moving the bird.
+bird to make it jump or drag it to a new spot.
+
+Drag the rim of the nest to move it on the same display or to another one.
+If your bird is in the nest, it moves with the nest. Otherwise, only the nest
+moves. Both birds share the nest, and DeskNest remembers its position.
+Uncheck Show Nest to hide it without moving the bird.
 
 Choose Return to Nest to watch your bird run back and hop into the nest.
-This also shows the bird and nest if hidden. In Follow, the bird stays in
-the nest until you move the pointer after it lands.
+This also shows the bird and nest if hidden. You cannot move the nest until
+the bird lands. Dragging the bird cancels the return. In Follow, the bird
+stays in the nest until you move the pointer after it lands.
 
 Observe    Stay put and turn toward the pointer in 16 directions. Default.
 Follow     Run or hop toward the pointer. Pause on another display for about
@@ -63,11 +68,13 @@ Use Settings to adjust the shared delay from 0.5 to 120 seconds.
 
 Switch Pet keeps a separate position, size, mode, Auto Relax switch and Click
 Through setting for each pet. Medium is the default size. If Click Through is
-on, turn it off in the menu bar before dragging. Hide and Show are temporary.
+on, turn it off in the menu bar before dragging the bird or nest. Hide and
+Show are temporary.
 
 Settings also includes language, Launch at Login and a pet preferences reset.
-If macOS requests approval, use the Login Items link. Resetting pets keeps the
-current selection, language and login choice.
+If macOS requests approval, use the Login Items link. Resetting pets moves
+the nest back to the lower right of the main display and keeps the current
+selection, language and login choice.
 
 Privacy
 
@@ -127,10 +134,14 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 與寵物互動
 
-點一下鳥，牠會跳一下。拖曳鳥可以移動位置。小窩固定在主螢幕右下角，
-點擊會穿透小窩。取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
+點一下鳥，牠會跳一下。拖曳鳥可以移動位置。
+
+拖曳小窩的邊緣就能移動小窩，也可以拖到其他螢幕。鳥在窩裡時會跟著移動，
+離巢時則只會移動小窩。兩隻鳥共用同一個小窩，DeskNest 會記住小窩的位置。
+取消勾選「顯示小窩」可隱藏小窩，鳥會留在原位。
 
 點選「回巢」，鳥就會跑回來，輕輕跳進小窩。若鳥或小窩已隱藏，也會重新顯示。
+回巢途中小窩會固定在原位，等鳥落地後才能再次拖曳。拖曳鳥可以取消回巢。
 在跟隨模式下，鳥會留在窩裡，直到你在牠落地後再次移動游標。
 
 觀察    站在原地轉頭看游標，有 16 個方向。這是預設模式。
@@ -144,10 +155,11 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 按選單最上方的「切換寵物」換另一隻，兩隻各自記住位置、模式、大小、
 自動放鬆開關和點擊穿透。預設中型，點擊穿透關閉。若開啟點擊穿透，
-請從選單列關閉後再拖曳。暫時隱藏寵物後，從選單列點「顯示」即可找回。
+請從選單列關閉後再拖曳鳥或小窩。暫時隱藏寵物後，從選單列點「顯示」即可找回。
 
 「設定」可更換語言、設定登入時啟動及恢復寵物預設值。若 macOS 要求核准
-登入項目，可按設定頁的連結前往系統設定。重設寵物不會更改語言或登入選項。
+登入項目，可按設定頁的連結前往系統設定。恢復預設值會將小窩移回主螢幕
+右下角，並保留目前選擇的寵物、語言和登入設定。
 
 隱私權
 

@@ -9,7 +9,7 @@ description: Use for DeskNest nest illustration, perch and rim alignment, missin
 
 For a redraw, use `illustrate-science` when available. Match the birds' dark contours and rounded shapes. Keep the woven straw and leaves readable at desktop size. Edit [NestDrawing.swift](../../../Tools/NestDrawing.swift) and share the rim and seat landmarks through [NestGeometry.swift](../../../Sources/NestGeometry.swift). Its transform flips the top-left artwork coordinates into AppKit coordinates. Trace `Home.perch` through that transform if the feet float.
 
-Follow the [preview workflow](../desknest-verify/SKILL.md#visual-changes). Check each pet in every size. Feet should sit behind the front rim with the breast visible. In the app, drag the bird away, then choose Return to Nest. The full nest should remain intact when empty. Show the extra foreground rim only while the visible bird is perched in a visible nest. Verify clicks reach the desktop through both nest layers.
+Follow the [preview workflow](../desknest-verify/SKILL.md#visual-changes). Check each pet in every size. Feet should sit behind the front rim with the breast visible. Drag the rim and check that both layers stay aligned with the perched bird. Drag the bird away, move the empty nest and choose Return to Nest. The full nest should remain intact when empty. Show the extra foreground rim only while the visible bird is perched in a visible nest. Transparent pixels should pass clicks through. With Click Through enabled, both layers must pass all clicks through.
 
 ## Finder icons
 

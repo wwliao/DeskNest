@@ -9,7 +9,7 @@
 
 DeskNest brings **one pet at a time** to your desktop. Pick Sanko or Yaya
 and watch your bird turn toward the pointer, hop after it, or settle into
-a nest in the corner of your screen.
+a nest you can move around your desktop.
 
 DeskNest lives in the menu bar. All artwork is included. You can use the
 app in English or Traditional Chinese.
@@ -40,14 +40,17 @@ the nest in any mode.
 | **Observe**<br>Sanko stays put and turns her head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Sanko tracks a circling pointer while her feet stay planted"> |
 | **Follow**<br>She runs or hops toward the pointer. Pause on another display to bring her across. | <img src="docs/images/Follow.gif" width="400" alt="Sanko runs to the right, then hops back as the pointer moves left"> |
 | **Relax**<br>She blinks, looks around and occasionally tilts her head or waves. She ignores the pointer until you switch modes. | <img src="docs/images/Relax.gif" width="400" alt="Sanko blinks, tilts her head, waves twice and glances to the side"> |
-| **Return to Nest**<br>She runs back and hops into the nest at the lower right of the main display. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
+| **Return to Nest**<br>She runs back and hops into the nest. The nest stays locked in place until she lands. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Sanko runs to the right, spreads her wings and lands in the nest"> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the
 pointer to resume the selected mode. You can adjust the delay in Settings.
 
-Click the bird to make it jump or drag it to a new spot. You can hide the
-nest without moving the bird.
+Click the bird to make it jump or drag it to a new spot. Drag the rim of the
+nest to move it to another spot or display. A bird sitting in the nest moves
+with it. Both birds share the nest, and DeskNest remembers where you put it.
+Turn off **Click Through** before dragging. Hiding the nest leaves the bird
+in place.
 
 ## Requirements
 

@@ -84,7 +84,7 @@ struct ChoiceView: View {
                 ForEach(Pet.allCases) { pet in card(pet) }
             }
             HStack {
-                Label(firstRun ? tr("Nest in the bottom right", "小窩在螢幕右下角") : tr("Each pet keeps its settings", "各自保留偏好設定"), systemImage: firstRun ? "house" : "slider.horizontal.3")
+                Label(firstRun ? tr("Drag the nest to move it", "拖曳小窩即可移動") : tr("Each pet keeps its settings", "各自保留偏好設定"), systemImage: firstRun ? "house" : "slider.horizontal.3")
                     .font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button(firstRun ? tr("Quit", "結束") : tr("Cancel", "取消"), action: dismiss)
@@ -159,8 +159,8 @@ struct SettingsView: View {
             Button(tr("Cancel", "取消"), role: .cancel) {}
             Button(tr("Reset", "恢復"), role: .destructive) { seconds = 5.5; reset() }
         } message: {
-            Text(tr("Restore the nest, reset both pets and keep the current pet, language and login setting.",
-                    "重新顯示小窩並重設兩隻寵物的偏好。保留目前選擇的寵物、語言和登入設定。"))
+            Text(tr("Show the nest in the lower right and reset both pets. Keep the current pet, language and login setting.",
+                    "將小窩移回右下角並顯示，重設兩隻寵物的偏好。保留目前選擇的寵物、語言和登入設定。"))
         }
         .alert(tr("Login setting unavailable", "無法更新登入設定"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } })) {

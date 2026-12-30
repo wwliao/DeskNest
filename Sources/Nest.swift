@@ -15,6 +15,8 @@ struct Preferences: Codable, Equatable {
     static let delayRange = 0.5...120.0
     var delay = 5.5
     var nestVisible = true
+    // Shared by both pets. Older profiles have no point and use the main display.
+    var nestCenter: CGPoint?
     var selected: Pet?
     var pets: [String: PetOptions] = [:]
 
@@ -30,16 +32,31 @@ struct Preferences: Codable, Equatable {
     }
 }
 
-enum Home {
-    // NSScreen.screens.first is the main display. The nest never follows the cursor.
-    static func frame(on screen: CGRect) -> CGRect {
-        let size = CGSize(width: NestGeometry.canvas.width * 0.41, height: NestGeometry.canvas.height * 0.41)
-        return CGRect(x: screen.maxX - 88 - size.width / 2, y: screen.minY + 9,
-                      width: size.width, height: size.height).integral
+struct Home {
+    let screen: CGRect
+    let frame: CGRect
+    private static let footOffset: CGFloat = 0.45
+    private static let size = CGSize(width: ceil(NestGeometry.canvas.width * 0.41),
+                                     height: ceil(NestGeometry.canvas.height * 0.41))
+    private static let seat = NestGeometry.seat.applying(
+        NestGeometry.transform(in: CGRect(origin: .zero, size: size)))
+
+    init(on screen: CGRect, center: CGPoint? = nil) {
+        self.screen = screen
+        let size = Self.size
+        let target = center ?? CGPoint(x: screen.maxX - 88, y: screen.minY + 9 + size.height / 2)
+        // Leave room for a Large bird so resizing never moves the nest during a return.
+        let bird = PetSize.large.dimensions
+        let margin = min(screen.width / 2, max(size.width, bird.width) / 2)
+        let height = max(size.height, ceil(Self.seat.y + bird.height * (0.5 + Self.footOffset)))
+        let x = min(max(target.x, screen.minX + margin), screen.maxX - margin)
+        let y = max(screen.minY, min(target.y - size.height / 2, screen.maxY - height))
+        frame = CGRect(x: (x - size.width / 2).rounded(), y: y.rounded(), width: size.width, height: size.height)
     }
-    static func perch(on screen: CGRect, size: CGSize) -> CGPoint {
-        let foot = NestGeometry.seat.applying(NestGeometry.transform(in: frame(on: screen)))
-        return Workspace.clamp(CGPoint(x:foot.x, y:foot.y + size.height * 0.45), size:size, in:screen)
+
+    func perch(size: CGSize) -> CGPoint {
+        let point = CGPoint(x: frame.minX + Self.seat.x, y: frame.minY + Self.seat.y + size.height * Self.footOffset)
+        return Workspace.clamp(point, size: size, in: screen)
     }
 }
 
@@ -59,8 +76,15 @@ final class Nest {
     var delay: Double { storage.delay }
     var selected: Pet? { model?.pet }
     var autoRelax: Bool { model?.autoRelaxDelay != nil }
-    var homeFrame: CGRect { Home.frame(on: screens[0]) }
-    private var perch: CGPoint { Home.perch(on: screens[0], size: size.dimensions) }
+    private var home: Home {
+        if let center = storage.nestCenter, let screen = screens.first(where: { $0.contains(center) }) {
+            return Home(on: screen, center: center)
+        }
+        return Home(on: screens[0])
+    }
+    var homeFrame: CGRect { home.frame }
+    private var perch: CGPoint { home.perch(size: size.dimensions) }
+    var canMoveNest: Bool { nestVisible && !clickThrough && model?.isReturning == false }
     var rate: Int {
         guard let model, !hidden else { return 0 }
         return model.activeMode == .relax && !model.isReturning ? 30 : 60
@@ -147,10 +171,16 @@ final class Nest {
         atHome = false
         model?.place(at: point, size: size.dimensions, in: Workspace.nearest(cursor, in: screens), now: now)
     }
+    func moveNest(to point: CGPoint, cursor: CGPoint, now: Double) {
+        guard canMoveNest else { return }
+        let frame = Home(on: Workspace.nearest(cursor, in: screens), center: point).frame
+        storage.nestCenter = CGPoint(x: frame.midX, y: frame.midY)
+        if atHome { dock(now: now) }
+    }
     func jump(now: Double) { model?.jump(now: now) }
     private func dock(now: Double) {
         atHome = true
-        model?.place(at: perch, size: size.dimensions, in: screens[0], now: now)
+        model?.place(at: perch, size: size.dimensions, in: home.screen, now: now)
         model?.stayUntilPointerMoves()
     }
     func returnToNest(now: Double) {

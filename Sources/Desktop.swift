@@ -74,10 +74,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     private func nestLayer(_ image: NSImage, offset: Int) -> Perch {
         let layer = Perch(title: "DeskNest", size: nest.homeFrame.size)
         layer.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + offset)
-        layer.ignoresMouseEvents = true
-        let view = NSImageView(frame: CGRect(origin: .zero, size: nest.homeFrame.size))
-        view.image = image
-        view.imageScaling = .scaleAxesIndependently
+        let view = NestView(image: image, size: nest.homeFrame.size)
+        view.controller = self
         layer.contentView = view
         return layer
     }
@@ -85,10 +83,20 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if show && !window.isVisible { window.orderFrontRegardless() }
         if !show && window.isVisible { window.orderOut(nil) }
     }
+    private func renderNest(_ layer: Perch, visible: Bool, cursor: CGPoint) {
+        if layer.frame != nest.homeFrame { layer.setFrame(nest.homeFrame, display: false) }
+        let view = layer.contentView as! NestView
+        let point = CGPoint(x: cursor.x - layer.frame.minX, y: cursor.y - layer.frame.minY)
+        // While the bird is hidden the clock stops. Let the view hit-test the empty nest.
+        let acceptsDrag = view.pressed || nest.hidden || view.containsArtwork(at: point)
+        let ignore = !visible || !nest.canMoveNest || !acceptsDrag
+        if layer.ignoresMouseEvents != ignore { layer.ignoresMouseEvents = ignore }
+        setVisible(layer, visible)
+    }
     private func render(_ cursor: CGPoint) {
         let showHome = nest.selected != nil && nest.nestVisible
-        setVisible(home, showHome)
-        setVisible(front, showHome && nest.atHome && !nest.hidden)
+        renderNest(home, visible: showHome, cursor: cursor)
+        renderNest(front, visible: showHome && nest.atHome && !nest.hidden, cursor: cursor)
         guard let model = nest.model, let book = books[model.pet], !nest.hidden else {
             setVisible(panel, false)
             return
@@ -105,8 +113,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         setVisible(panel, true)
     }
-    func drag(to point: CGPoint, cursor: CGPoint) {
-        nest.drag(to: point, cursor: cursor, now: now)
+    func drag(_ source: DragView, to point: CGPoint, cursor: CGPoint) {
+        if source === bird {
+            nest.drag(to: point, cursor: cursor, now: now)
+        } else {
+            nest.moveNest(to: point, cursor: cursor, now: now)
+        }
         render(cursor)
     }
     func endDrag() { sync(save: true) }
@@ -171,7 +183,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         timer = clock
     }
     @objc private func update() {
-        if bird.pressed { return }
+        if bird.pressed || home.pressed || front.pressed { return }
         let t = now, cursor = NSEvent.mouseLocation
         nest.tick(now: t, cursor: cursor)
         render(cursor)
@@ -179,9 +191,9 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if t - lastSave > 4, nest.model?.isTraveling == false { save() }
     }
     func sync(save persist: Bool = false) {
-        for layer in [home!, front!] where layer.frame != nest.homeFrame {
-            layer.setFrame(nest.homeFrame, display: false)
-        }
+        let help = tr("Drag the nest to move it.", "拖曳小窩即可移動。")
+        home.contentView?.setAccessibilityHelp(help)
+        front.contentView?.setAccessibilityHelp(help)
         if let pet = nest.selected {
             panel.title = pet.id
             bird.setAccessibilityLabel(pet.id)
@@ -264,7 +276,15 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             nest.select(pet, now: now)
             sync()
             precondition(panel.isVisible && panel.title == pet.id && home.isVisible && front.isVisible)
+            let rim = CGPoint(x: nest.homeFrame.midX, y: nest.homeFrame.minY + 11)
+            render(rim)
+            precondition(!front.ignoresMouseEvents)
+            render(nest.homeFrame.origin)
             precondition(home.ignoresMouseEvents && front.ignoresMouseEvents)
+            nest.clickThrough = true
+            render(rim)
+            precondition(home.ignoresMouseEvents && front.ignoresMouseEvents)
+            nest.clickThrough = false
         }
         chooser?.close()
         let menu = status.menu!
@@ -284,6 +304,25 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         precondition(settings!.isVisible)
         settings?.close()
+        let screen = nest.screens[0]
+        let point = CGPoint(x: screen.midX, y: screen.midY)
+        drag(front.contentView as! NestView, to: point, cursor: point)
+        let destination = nest.homeFrame
+        precondition(home.frame == destination && front.frame == destination && nest.atHome)
+        let away = CGPoint(x: screen.minX + 88, y: screen.minY + 110)
+        drag(bird, to: away, cursor: away)
+        let rim = CGPoint(x: destination.midX, y: destination.minY + 11)
+        render(rim)
+        precondition(!home.ignoresMouseEvents && !front.isVisible)
+        let start = now
+        nest.returnToNest(now: start)
+        render(rim)
+        precondition(home.ignoresMouseEvents && front.ignoresMouseEvents)
+        drag(home.contentView as! NestView, to: away, cursor: away)
+        precondition(home.frame == destination)
+        nest.tick(now: start + 4, cursor: rim)
+        render(rim)
+        precondition(nest.atHome && front.isVisible && !front.ignoresMouseEvents)
         nest.nestVisible = false
         sync()
         precondition(!home.isVisible && !front.isVisible && panel.isVisible)

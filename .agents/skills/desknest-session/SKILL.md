@@ -21,12 +21,16 @@ When changing the Codable schema, decode a saved DeskNest fixture without the ne
 
 A missing `center` means the bird is perched. Recompute `Home.perch` on resize or display changes. Away from the nest, resize the bird and verify the feet stay on the same baseline unless the screen edge forces a correction. Test a saved position on a secondary display, then remove that display. The bird should return to a reachable perch.
 
+## Move the nest
+
+Drag the nest across displays with a perched bird and with an empty nest. Only a perched bird should move with it. Switch pets and relaunch to check that both use the same saved position. Test the top edge with a Large bird, then disconnect the display. The nest must remain reachable. Reset to Defaults should restore the lower-right position.
+
 ## Change visibility
 
 Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. The bird and nest should reappear at their original positions.
 
 ## Return to Nest
 
-Start away from the nest in each mode. Check that the bird runs from its current position, hops over the rim and lands on the perch. Move the pointer during the run, then hold it still. In Follow, only movement after landing should draw the bird away. Dragging during the run should cancel it.
+Start away from the nest in each mode. Check that the bird runs from its current position, hops over the rim and lands on the perch. Try moving the nest during the run and hop. Its position must stay fixed until the bird lands. Dragging the bird cancels the return and releases the lock. In Follow, only pointer movement after landing should draw the bird away.
 
 Switch pets or quit during a return. The bird should be perched when restored. Keep first launch, reset and recovery from a disconnected display immediate.

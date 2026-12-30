@@ -49,10 +49,11 @@ extension Desktop {
             relax.toolTip = tr("Applies to Observe and Follow. Change the delay in Settings.",
                                "適用於觀察與跟隨，可在設定中調整等待時間。")
             let click = item(menu, tr("Click Through", "點擊穿透"), "cursorarrow", .through, checked: nest.clickThrough)
-            click.toolTip = tr("Clicks go to the app behind the pet. Turn this off from the menu bar.",
-                               "點擊會傳到後方的視窗。可從選單列關閉此功能。")
+            click.toolTip = tr("Clicks pass through the bird and nest. Turn this off to drag either one.",
+                               "點擊會穿透鳥和小窩。關閉後即可拖曳。")
             menu.addItem(.separator())
-            item(menu, tr("Return to Nest", "回巢"), "house", .returnHome)
+            let home = item(menu, tr("Return to Nest", "回巢"), "house", .returnHome)
+            home.toolTip = tr("The nest stays in place until your bird lands.", "回巢途中，小窩會固定在原位，直到鳥跳進窩裡。")
             item(menu, tr("Show Nest", "顯示小窩"), "leaf", .nestVisibility, checked: nest.nestVisible)
             item(menu, nest.hidden ? tr("Show " + name, "顯示 " + name) : tr("Hide " + name, "隱藏 " + name),
                  nest.hidden ? "eye" : "eye.slash", .petVisibility)

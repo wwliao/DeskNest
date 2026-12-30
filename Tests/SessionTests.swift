@@ -1,6 +1,102 @@
 import Foundation
 
 extension Checks {
+    private static func checkNestPosition(_ screen: CGRect, external: CGRect) {
+        let screens = [screen, external]
+        let suite = "DeskNest.Tests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let saved = """
+        {"delay":8,"nestVisible":true,"selected":"Sanko","pets":{
+            "Sanko":{"mode":"Relax","size":"Small","clickThrough":false,"autoRelax":false}
+        }}
+        """
+        defaults.set(Data(saved.utf8), forKey: Preferences.key)
+        let nest = Nest(preferences: Preferences.load(from: defaults), screens: screens, now: 0)
+        let original = nest.homeFrame
+        check(original.midX == screen.maxX - 88 && nest.size == .small && !nest.autoRelax &&
+              nest.delay == 8 && nest.model?.mode == .relax, "load preferences without a nest position")
+        let target = CGPoint(x: -780, y: 390.5)
+        nest.moveNest(to: target, cursor: target, now: 1)
+        check(nest.homeFrame.midX == -780 && nest.homeFrame.midY == 390.5,
+              "move the shared nest to a second display")
+        let moved = nest.homeFrame
+        let seat = NestGeometry.seat.applying(NestGeometry.transform(in: moved))
+        for pet in Pet.allCases {
+            nest.select(pet, now: 2)
+            for size in PetSize.allCases {
+                nest.resize(size, now: 3)
+                let bird = nest.model!
+                check(nest.atHome && nest.homeFrame == moved && bird.center.x == seat.x &&
+                      abs(bird.center.y - size.dimensions.height * 0.45 - seat.y) < 0.01,
+                      "a perched bird moves with the nest and keeps its footing across sizes and pets")
+            }
+        }
+        nest.preferences.save(to: defaults)
+        let restored = Nest(preferences: Preferences.load(from: defaults), screens: screens, now: 4)
+        check(restored.homeFrame == moved && restored.model?.center == nest.model?.center,
+              "restore the nest and bird on the saved display")
+        restored.changeScreens([screen], now: 5)
+        check(restored.homeFrame == original && screen.contains(restored.model!.center), "recover after display removal")
+        nest.clickThrough = true
+        nest.moveNest(to: .zero, cursor: .zero, now: 6)
+        check(!nest.canMoveNest && nest.homeFrame == moved, "Click Through disables nest dragging")
+        nest.clickThrough = false
+        nest.nestVisible = false
+        nest.moveNest(to: .zero, cursor: .zero, now: 7)
+        check(!nest.canMoveNest && nest.homeFrame == moved, "hidden nest keeps its position")
+        nest.nestVisible = true
+        nest.show(false, now: 8)
+        let corner = CGPoint(x: screen.minX, y: screen.maxY)
+        nest.moveNest(to: corner, cursor: corner, now: 9)
+        nest.show(true, now: 10)
+        let bird = nest.model!
+        let bounds = CGRect(x: bird.center.x - bird.size.width / 2, y: bird.center.y - bird.size.height / 2,
+                            width: bird.size.width, height: bird.size.height)
+        check(screen.contains(nest.homeFrame) && screen.contains(bounds) && nest.homeFrame.midX == bird.center.x,
+              "keep the nest and returning bird visible at the edge")
+        nest.reset(now: 11)
+        check(nest.homeFrame == original && nest.preferences.nestCenter == nil, "reset the nest to the lower right")
+    }
+
+    private static func checkNestLock(_ screen: CGRect, external: CGRect) {
+        let start = CGPoint(x: 710, y: 300)
+        let destination = CGPoint(x: -940, y: 510.5)
+        let other = CGPoint(x: 252, y: 240.5)
+        for pet in Pet.allCases {
+            for mode in Mode.allCases {
+                let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
+                nest.select(pet, now: 0)
+                nest.setMode(mode, now: 0)
+                nest.drag(to: start, cursor: start, now: 1)
+                nest.moveNest(to: destination, cursor: destination, now: 2)
+                let frame = nest.homeFrame
+                check(nest.model?.center == start && !nest.atHome, "moving an empty nest leaves the bird in place")
+                nest.returnToNest(now: 3)
+                var sawHop = false
+                for step in 0...240 {
+                    let t = 3 + Double(step) / 60
+                    check(!nest.canMoveNest, "lock starts with the command and lasts through the hop")
+                    nest.moveNest(to: other, cursor: other, now: t)
+                    check(nest.homeFrame == frame && nest.preferences.nestCenter == destination, "ignore a locked drag")
+                    if step == 24 { nest.resize(.large, now: t) }
+                    nest.tick(now: t, cursor: other)
+                    if nest.model!.cell.row == 4 { sawHop = true }
+                    if nest.atHome { break }
+                }
+                check(sawHop && nest.atHome && nest.canMoveNest && nest.model!.center.x == destination.x &&
+                      nest.homeFrame == frame, "land at the locked destination and immediately unlock")
+                nest.moveNest(to: other, cursor: other, now: 8)
+                check(nest.homeFrame.midX == other.x && nest.model!.center.x == other.x, "move again after landing")
+                nest.drag(to: start, cursor: start, now: 9)
+                nest.returnToNest(now: 9)
+                nest.drag(to: start, cursor: start, now: 9.1)
+                check(nest.canMoveNest && !nest.atHome, "cancelling a return by dragging the bird releases the lock")
+            }
+        }
+        print("PASS  Movable nest, saved position, display changes and return lock")
+    }
+
     private static func checkReturnControls(_ screen: CGRect, external: CGRect) {
         let nest = Nest(preferences: nil, screens: [screen, external], now: 0)
         nest.select(.yaya, now: 0)
@@ -22,7 +118,7 @@ extension Checks {
         nest.setMode(.relax, now: 3)
         check(nest.model!.isReturning && nest.rate == 60, "continue after resize and mode change")
         nest.tick(now: 7, cursor: start)
-        check(nest.atHome && nest.rate == 30 && nest.model!.center == Home.perch(on: screen, size: nest.size.dimensions),
+        check(nest.atHome && nest.rate == 30 && nest.model!.center == Home(on: screen).perch(size: nest.size.dimensions),
               "land at the new size and resume Relax")
 
         nest.drag(to: start, cursor: start, now: 8)
@@ -31,7 +127,7 @@ extension Checks {
         nest.tick(now: 8.3, cursor: start)
         check(nest.model!.cell.row == 2 && nest.model!.center.x < start.x, "run left toward the new main display")
         nest.tick(now: 12, cursor: start)
-        check(nest.atHome && nest.model!.center == Home.perch(on: external, size: nest.size.dimensions),
+        check(nest.atHome && nest.model!.center == Home(on: external).perch(size: nest.size.dimensions),
               "land on the new main display")
         nest.drag(to: start, cursor: start, now: 13)
         nest.returnToNest(now: 13)
@@ -56,6 +152,8 @@ extension Checks {
         let screen = CGRect(x: 0, y: 80, width: 1512, height: 865)
         let external = CGRect(x: -1680, y: -130, width: 1680, height: 982)
         let screens = [screen, external]
+        checkNestPosition(screen, external: external)
+        checkNestLock(screen, external: external)
         checkReturnControls(screen, external: external)
         let n = Nest(preferences: nil, screens: screens, now: 0)
         check(n.selected == nil && n.rate == 0, "chooser precedes first pet")

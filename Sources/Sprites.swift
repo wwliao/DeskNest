@@ -3,6 +3,7 @@ import AppKit
 final class Perch: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+    var pressed: Bool { (contentView as? DragView)?.pressed == true }
     init(title label: String, size: CGSize) {
         super.init(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
@@ -21,30 +22,15 @@ final class Perch: NSPanel {
     }
 }
 
-@MainActor final class BirdView: NSView {
+@MainActor class DragView: NSView {
     private var downAt: CGPoint?
     private var startingCenter = CGPoint.zero
     private var dragging = false
     var pressed: Bool { downAt != nil }
     weak var controller: Desktop?
-    private weak var displayedBook: SpriteBook?
-    private(set) var displayed: Cell?
     override var isOpaque: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
-
-    func show(_ cell: Cell, book: SpriteBook) {
-        guard displayed != cell || displayedBook !== book else { return }
-        displayedBook = book
-        displayed = cell
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer?.contents = book[cell].picture
-        layer?.contentsGravity = .resizeAspect
-        layer?.magnificationFilter = .linear
-        layer?.minificationFilter = .trilinear
-        CATransaction.commit()
-    }
 
     override func mouseDown(with event: NSEvent) {
         if event.modifierFlags.contains(.control) { rightMouseDown(with: event); return }
@@ -58,17 +44,58 @@ final class Perch: NSPanel {
         let p = NSEvent.mouseLocation
         guard dragging || start.distance(to: p) > 3 else { return }
         dragging = true
-        controller?.drag(to: CGPoint(x: startingCenter.x + p.x - start.x, y: startingCenter.y + p.y - start.y), cursor: p)
+        let center = CGPoint(x: startingCenter.x + p.x - start.x, y: startingCenter.y + p.y - start.y)
+        controller?.drag(self, to: center, cursor: p)
     }
     override func mouseUp(with event: NSEvent) {
         guard downAt != nil else { return }
         downAt = nil
-        if dragging { controller?.endDrag() } else { controller?.jump() }
+        if dragging { controller?.endDrag() } else { click() }
         dragging = false
     }
     override func rightMouseDown(with event: NSEvent) {
         downAt = nil
         dragging = false
         controller?.openMenu(with: event, from: self)
+    }
+    func click() {}
+}
+
+@MainActor final class NestView: DragView {
+    let image: NSImage
+
+    init(image: NSImage, size: CGSize) {
+        self.image = image
+        super.init(frame: CGRect(origin: .zero, size: size))
+    }
+    required init?(coder: NSCoder) { nil }
+    override func draw(_ dirtyRect: NSRect) { image.draw(in: bounds) }
+
+    func containsArtwork(at p: CGPoint) -> Bool {
+        guard bounds.contains(p) else { return false }
+        let pixel = CGRect(x: p.x - 0.5, y: p.y - 0.5, width: 1, height: 1)
+        return image.hitTest(pixel, withDestinationRect: bounds, context: nil, hints: nil, flipped: false)
+    }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        containsArtwork(at: convert(point, from: superview)) ? super.hitTest(point) : nil
+    }
+}
+
+@MainActor final class BirdView: DragView {
+    private weak var displayedBook: SpriteBook?
+    private(set) var displayed: Cell?
+    override func click() { controller?.jump() }
+
+    func show(_ cell: Cell, book: SpriteBook) {
+        guard displayed != cell || displayedBook !== book else { return }
+        displayedBook = book
+        displayed = cell
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer?.contents = book[cell].picture
+        layer?.contentsGravity = .resizeAspect
+        layer?.magnificationFilter = .linear
+        layer?.minificationFilter = .trilinear
+        CATransaction.commit()
     }
 }

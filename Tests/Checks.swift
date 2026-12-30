@@ -132,7 +132,7 @@ struct Checks {
 
     private static func checkReturn(_ pet: Pet, screen: CGRect) {
         for size in PetSize.allCases {
-            let perch = Home.perch(on: screen, size: size.dimensions)
+            let perch = Home(on: screen).perch(size: size.dimensions)
             for mode in Mode.allCases {
                 let origin = CGPoint(x: 280, y: 550)
                 var bird = Behavior(pet: pet, mode: mode, center: origin, size: size.dimensions,
