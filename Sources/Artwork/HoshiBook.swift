@@ -1,13 +1,13 @@
 import AppKit
 import ImageIO
 
-// Hoshi shares Sanko's finished poses, including the gaze seams, eye highlights,
+// Hoshi shares Sanko's original poses, including the gaze seams, eye highlights,
 // toe corrections and portrait crop. Only the plumage and long tail differ.
 final class HoshiBook: SpriteBook {
     private let portrait: NSImage
     override var menuBarIcon: NSImage { portrait }
 
-    init?(url: URL, sanko: SankoBook) {
+    init?(url: URL, originals: SankoBook.Originals) {
         let file = url.appendingPathComponent("tail.png")
         guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
@@ -19,7 +19,8 @@ final class HoshiBook: SpriteBook {
               let falling = Tail(image: crop, mirrored: true, dipDegrees: 12) else { return nil }
         let jump = [left, rising, apex, falling, left]
 
-        let icon = sanko.menuBarIcon
+        guard let neutral = originals.frames[.neutral] else { return nil }
+        let icon = SankoBook.portrait(neutral.picture)
         guard let face = (icon.representations.first as? NSBitmapImageRep)?.cgImage,
               let tinted = Self.plumage(face) else { return nil }
         let bitmap = NSBitmapImageRep(cgImage: tinted)
@@ -31,7 +32,7 @@ final class HoshiBook: SpriteBook {
 
         var poses = [Cell: Sprite]()
         for cell in Pet.hoshi.cells where cell != .neutral {
-            guard let original = sanko.frames[cell],
+            guard let original = originals.frames[cell],
                   let picture = Self.plumage(original.picture, cell: cell),
                   let mask = Self.hitMask(picture) else { return nil }
             // A glance turns only the head. During travel the feathers trail the rump.

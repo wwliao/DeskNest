@@ -17,11 +17,12 @@ app in English or Traditional Chinese.
 ## Meet the pets
 
 The [1.0.0 download](https://github.com/wwliao/DeskNest/releases/tag/v1.0.0)
-includes Sanko and Yaya. To try Hoshi, [build from source](#building-from-source).
+includes Sanko in her original colors and Yaya. To see Sanko’s updated colors
+or try Hoshi, [build from source](#building-from-source).
 
 | Pet | About the bird |
 | :---: | :--- |
-| <img src="docs/images/Sanko.png" width="300" alt="Sanko facing forward and looking left"> | **Sanko** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Sanko is a curious fledgling with turquoise eye rings and chestnut wings. When she tilts her head, she looks as if she’s checking your work. |
+| <img src="docs/images/Sanko.png" width="300" alt="Sanko standing and running to the left, showing her short reddish-brown tail"> | **Sanko** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Sanko has turquoise eye rings, chestnut wings and a short reddish-brown tail. When she tilts her head, she looks as if she’s checking your work. |
 | <img src="docs/images/Yaya.png" width="300" alt="Yaya facing forward and looking left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he turns, look for the golden band at the tip of his tail. |
 | <img src="docs/images/Hoshi.png" width="400" alt="Hoshi standing and running to the left, with two long tail feathers behind him"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=11453A98)<br><br>Hoshi shares Sanko’s bright eye rings. He has plum-colored wings and two long tail feathers that rise above the rim of the nest. |
 

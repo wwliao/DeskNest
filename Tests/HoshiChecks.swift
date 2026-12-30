@@ -24,7 +24,8 @@ extension Checks {
     }
 
     static func checkHoshi(_ book: SpriteBook, root: URL) {
-        let sanko = Pet.sanko.load(from: root)!
+        let originals = SankoBook.originals(from: root)!
+        let sanko = Pet.sanko.load(from: root, originals: originals)!
         let rest = book[.neutral]
         func footprint(_ pose: SpriteBook.Sprite) -> (top: Int, floor: Int, area: Int) {
             let solid = pose.mask.indices.filter { pose.mask[$0] >= 128 }
@@ -50,7 +51,8 @@ extension Checks {
             let tip = tipY * 192 + tipX
             check(pose.mask[tip] < 40, "no short feather at the rump \(cell)")
             check(first.area > second.area, "short feathers removed \(cell)")
-            check(sameEyes(base.picture, pose.picture), "pupils, reflections and cyan markings \(cell)")
+            check(sameEyes(originals.frames[cell]!.picture, pose.picture),
+                  "Hoshi keeps the original pupils, reflections and cyan markings \(cell)")
         }
         check(book.frames.count == 51, "only desktop poses and neutral")
         for heading in 0..<16 {

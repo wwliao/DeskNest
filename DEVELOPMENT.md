@@ -39,8 +39,12 @@ anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 ## Illustration and sources
 
 The original poses and alignment logic for Sanko and Yaya come from
-the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. `HoshiBook` uses Sanko’s
-original poses and portrait crop. It applies a single palette sampled
+the owner's Sanko 1.3.6 and Yaya 1.0.6 projects. Both flycatchers start
+from the original poses in `SankoBook`. Apply `SankoPalette` only to Sanko
+after alignment. The app icon and menu artwork use that palette too.
+Keep the shared PNG strips in their original colors.
+
+`HoshiBook` uses the original poses and portrait crop. It applies a single palette sampled
 from Hoshi’s painted poses and clips Sanko’s short tail from the body
 and hit mask. Only `tail.png` is unique to Hoshi in the app bundle.
 

@@ -31,8 +31,9 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         guard !screens.isEmpty, let root = Bundle.main.resourceURL else { NSApp.terminate(nil); return }
         saved = testing ? nil : Preferences.load(from: .standard)
         nest = Nest(preferences: saved, screens: screens, now: now)
+        guard let originals = SankoBook.originals(from: root) else { artworkError(); return }
         for pet in Pet.allCases {
-            guard let book = pet.load(from: root, reusing: books) else { artworkError(); return }
+            guard let book = pet.load(from: root, originals: originals) else { artworkError(); return }
             books[pet] = book
             heads[pet] = book.menuBarIcon
         }

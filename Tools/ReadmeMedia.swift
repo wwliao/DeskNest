@@ -5,8 +5,8 @@ enum ReadmeMedia {
     static func write(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) throws {
         // Pair the front view with the same left-facing profile for every bird.
         let pair = canvas(width: pet == .hoshi ? 800 : 600, height: 364)
-        // Show Hoshi in a leftward stride so the feathers trail his body.
-        let left = pet == .hoshi ? Cell(2, 0) : Cell.gaze(12)
+        // A leftward stride shows the different tails of the two flycatchers.
+        let left = pet == .yaya ? Cell.gaze(12) : Cell(2, 0)
         let centers: [Int]
         switch pet {
         case .sanko: centers = [150, 450]

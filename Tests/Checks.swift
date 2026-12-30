@@ -217,6 +217,7 @@ struct Checks {
         let book = kind.load(from: root)!
         let body = kind == .yaya ? YayaBook(url: poseDirectory, includeTail: false)! : book
         check(Set(book.frames.keys) == kind.cells, "exact sprite keys for \(kind.id)")
+        if kind == .sanko { checkSankoColors(book, root: root) }
         if kind == .hoshi { checkHoshi(book, root: root) }
         if kind == .sanko || kind == .hoshi {
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }

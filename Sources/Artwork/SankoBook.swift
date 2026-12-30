@@ -5,7 +5,10 @@ final class SankoBook: SpriteBook {
     // The status item uses a square close-up of the stationary PNG.
     // Crop in source pixels, then follow the cheeks above the wings.
     override var menuBarIcon: NSImage {
-        let portrait = self[.neutral].picture
+        Self.portrait(self[.neutral].picture)
+    }
+
+    static func portrait(_ portrait: CGImage) -> NSImage {
         let crop = CGRect(x: 85, y: 70, width: 170, height: 170)
         let size = NSSize(width: 20, height: 20)
         guard let face = portrait.cropping(to: crop),
@@ -171,7 +174,14 @@ final class SankoBook: SpriteBook {
         }
     }
 
-    init?(url: URL) {
+    // Both palettes start from the same aligned artwork. Keep it only while
+    // loading the books, so neither bird can inherit the other's colors.
+    struct Originals {
+        let frames: [Cell: Sprite]
+    }
+
+    static func originals(from root: URL) -> Originals? {
+        let url = root.appendingPathComponent("Pets/Sanko/Poses")
         var result: [Cell: Sprite] = [:]
         for (row, strip) in Self.strips.enumerated() {
             let file = url.appendingPathComponent(strip.file).appendingPathExtension("png")
@@ -186,6 +196,22 @@ final class SankoBook: SpriteBook {
         }
         result[.neutral] = result[Cell(0,0)]
         guard result.count == Cell.counts.reduce(0, +) else { return nil }
-        super.init(frames: result)
+        return Originals(frames: result)
+    }
+
+    init?(originals: Originals) {
+        var poses = [Cell: Sprite]()
+        for (cell, source) in originals.frames where cell != .neutral {
+            let pose: SankoPalette.Pose
+            switch cell.row {
+            case 1, 2: pose = .stride(facingLeft: cell.row == 2)
+            case 4: pose = .front(lift: [0, 31, 61, 32, 0][cell.col])
+            default: pose = .front(lift: 0)
+            }
+            guard let image = SankoPalette.paint(source.picture, pose: pose) else { return nil }
+            poses[cell] = Sprite(picture: image, mask: source.mask)
+        }
+        poses[.neutral] = poses[Cell(0, 0)]
+        super.init(frames: poses)
     }
 }

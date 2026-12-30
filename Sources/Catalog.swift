@@ -65,15 +65,16 @@ enum Pet: String, CaseIterable, Codable, Identifiable {
         if self == .hoshi { keys.formUnion([motion.lead, motion.trail] + motion.tilts) }
         return keys
     }
-    func load(from root: URL, reusing books: [Pet: SpriteBook] = [:]) -> SpriteBook? {
+    func load(from root: URL, originals: SankoBook.Originals? = nil) -> SpriteBook? {
         let path = root.appendingPathComponent("Pets/\(id)/Poses")
         switch self {
-        case .sanko: return SankoBook(url: path)
+        case .sanko:
+            guard let base = originals ?? SankoBook.originals(from: root) else { return nil }
+            return SankoBook(originals: base)
         case .yaya: return YayaBook(url: path)
         case .hoshi:
-            let base = books[.sanko] as? SankoBook ?? SankoBook(url: root.appendingPathComponent("Pets/Sanko/Poses"))
-            guard let base else { return nil }
-            return HoshiBook(url: path, sanko: base)
+            guard let base = originals ?? SankoBook.originals(from: root) else { return nil }
+            return HoshiBook(url: path, originals: base)
         }
     }
 }
