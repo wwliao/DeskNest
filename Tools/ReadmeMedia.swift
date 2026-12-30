@@ -12,7 +12,9 @@ enum ReadmeMedia {
         let width = CGFloat(front.picture.width) * scale
         let height = CGFloat(front.picture.height) * scale
         let originY = (36 - CGFloat(207 - bottom) * SpriteBook.density * scale).rounded()
-        let pair = canvas(width: 800, height: 364)
+        // Render the same composition at twice the README width of 600 pixels.
+        let pair = canvas(width: 1200, height: 546)
+        pair.scaleBy(x: 1.5, y: 1.5)
         let poses: [(CGFloat, Cell)] = [(256, .neutral), (496, Cell(2, 0))]
         for (center, pose) in poses {
             let body = CGRect(x: center - width / 2, y: originY, width: width, height: height)

@@ -12,21 +12,23 @@ extension Checks {
                   let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
                 throw ArtworkError(url, "Missing README preview")
             }
-            check(image.width == 800 && image.height == 364 &&
-                  readme.contains("src=\"\(path)\" width=\"400\""), "\(pet.id) uses the shared README scale")
+            let width = 600, height = 273
+            check(image.width == width * 2 && image.height == height * 2 &&
+                  readme.contains("src=\"\(path)\" width=\"\(width)\""), "\(pet.id) uses the shared README scale")
 
-            let canvas = SpriteBook.context(width: image.width, height: image.height)!
-            canvas.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            // Measure the standing and running poses at the README display size.
+            let canvas = SpriteBook.context(width: width, height: height)!
+            canvas.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             let pixels = canvas.data!.assumingMemoryBound(to: UInt8.self)
             withExtendedLifetime(canvas) {
                 // Sample dark outlines against the pale background, away from both tails.
                 func ink(_ x: Int, _ y: Int) -> Bool { pixels[y * canvas.bytesPerRow + x * 4 + 1] < 128 }
-                let rows = (0..<image.height).filter { y in (170..<350).contains { ink($0, y) } }
-                check(abs((rows.first ?? 0) - 57) <= 2 && abs((rows.last ?? 0) - 327) <= 2,
+                let rows = (0..<height).filter { y in (128..<263).contains { ink($0, y) } }
+                check(abs((rows.first ?? 0) - 43) <= 2 && abs((rows.last ?? 0) - 245) <= 2,
                       "\(pet.id) stands at the shared height and baseline")
                 // The leading and trailing feet are farther apart mid-stride than in a head turn.
-                let feet = (400..<650).filter { x in (306..<322).contains { ink(x, $0) } }
-                check((feet.last ?? 0) - (feet.first ?? 0) > 120, "\(pet.id) runs in the right preview")
+                let feet = (300..<488).filter { x in (230..<242).contains { ink(x, $0) } }
+                check((feet.last ?? 0) - (feet.first ?? 0) > 90, "\(pet.id) runs in the right preview")
             }
         }
     }
