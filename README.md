@@ -8,8 +8,8 @@
 </p>
 
 DeskNest brings **one pet at a time** to your desktop. Pick Hoshi, Tsuki or Yaya
-and watch your bird turn toward the pointer, hop after it, or settle into
-a nest you can move around your desktop.
+and watch your bird follow the pointer, explore the desktop on its own
+or curl up for a nap in a nest you can move.
 
 DeskNest lives in the menu bar. All artwork is included. You can use the
 app in English or Traditional Chinese.
@@ -26,7 +26,7 @@ The first and third words gave the pair their names.
 | :---: | :--- |
 | <img src="docs/images/Hoshi.png" width="600" alt="Hoshi facing forward with his tail hidden, then running left with both tail feathers extended"> | **Hoshi** · Male Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Hoshi has turquoise eye rings and plum-colored wings. In Observe, his long tail feathers stay hidden until he turns, then extend on the opposite side. In Relax, he sometimes sways them slowly from side to side. |
 | <img src="docs/images/Tsuki.png" width="600" alt="Tsuki standing and running to the left, showing her short reddish-brown tail"> | **Tsuki** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Tsuki shares Hoshi’s turquoise eye rings. Her short reddish-brown tail peeks out beneath her chestnut wing. |
-| <img src="docs/images/Yaya.png" width="600" alt="Yaya standing and running to the left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. The running pose reveals red and blue wing feathers and a golden band at the tip of his tail. |
+| <img src="docs/images/Yaya.png" width="600" alt="Yaya standing and running to the left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he runs, red and blue feathers show beneath his wings. In Relax, he faces forward as his gold-tipped tail sways from side to side. |
 
 To switch companions, click the portrait in the menu bar and choose
 **Switch Pet**. Each bird remembers its size, position, mode and preferences
@@ -38,25 +38,30 @@ for Auto Relax and Click Through.
 
 ## Features
 
-Choose Observe, Follow or Relax from the menu bar. Each bird can jump and
+Choose Observe, Follow, Relax or Wander from the menu bar. Each bird can jump and
 return to the nest in any mode.
 
 | Feature | Hoshi in action |
 | --- | :---: |
 | **Observe**<br>Hoshi stays put and turns his head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Hoshi tracks a circling pointer while his feet stay planted"> |
 | **Follow**<br>He runs or hops toward the pointer. Pause on another display to bring him across. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>He blinks, looks around and occasionally tilts his head or waves. He ignores pointer movement. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi tilts his head, glances to the side, waves twice and blinks"> |
-| **Click to Jump**<br>With **Click Through** off, click your bird once to make it jump in place. If your bird is returning to the nest, wait until it lands. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Hoshi spread his wings, jump and land in the same spot"> |
+| **Relax**<br>Hoshi watches an imaginary insect fly or crawl by his feet. Between looks he often faces forward and slowly sways his tail. He occasionally tilts his head for a second or two, waves less often and rarely hops in place. Even after a long rest he may just close his eyes for a few seconds. Longer naps happen only in the nest. Moving the pointer leaves him undisturbed. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi looks both ways, sways his tail and waves"> |
+| **Wander**<br>Hoshi explores nearby spots first, then ventures farther with each stop. He favors the edges of his display, sometimes glances at a nearby pointer and comes home for a nap. This preview shortens the pauses. | <img src="docs/images/Wander.gif" width="400" alt="Hoshi nods off in the nest, wakes up, hops across the desktop and returns"> |
+| **Click to Jump**<br>With **Click Through** off, click an awake bird to make it jump in place. A click wakes a dozing bird. Wait for it to land before clicking during a return. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Hoshi spread his wings, jump and land in the same spot"> |
 | **Return to Nest**<br>He runs toward the nest and hops in. He faces forward when running up or down the screen. The nest stays locked in place until he lands. Drag him to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
 | **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Hoshi into the nest, then drags the rim to move them together"> |
 | **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Hoshi’s feet. He settles in on release and rides along as the nest moves again."> |
 
 **Auto Relax** is a separate menu toggle for Observe and Follow. By default,
 your bird rests after the pointer stays still for 5.5 seconds. Move the
-pointer to resume the selected mode. You can adjust the delay in Settings.
+pointer to resume the selected mode, even during a nap. You can adjust the delay in Settings.
 
 With **Click Through** off, you can drag your bird or the nest to another
-spot or display. All three birds share the nest, and DeskNest remembers where
+spot or display. In Wander, dragging your bird gives it a break at the new
+spot. He starts exploring close to where you drop him. Choose Return to Nest for a longer stay. Hide the nest to keep your
+bird exploring its current display without returning home.
+
+All three birds share the nest, and DeskNest remembers where
 you put it. Hiding the nest leaves the bird in place.
 
 ## Requirements

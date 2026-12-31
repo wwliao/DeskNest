@@ -49,8 +49,8 @@ She starts with default pet preferences.
 
 Interacting with your pet
 
-Click the menu bar portrait or right-click the bird for controls. Click the
-bird to make it jump or drag it to a new spot. Drop it onto the nest and
+Click the menu bar portrait or right-click the bird for controls. Click an
+awake bird to make it jump, or drag it to a new spot. Drop it onto the nest and
 it settles into place. If its feet are in the nest, you can let go even
 when the pointer is above the rim.
 
@@ -79,8 +79,27 @@ Observe    Stay put and turn toward the pointer in 16 directions. Default.
            the opposite side as he turns.
 Follow     Run or hop toward the pointer. Pause on another display for about
            one second to bring your pet to that display.
-Relax      Blink, look around and occasionally tilt the head or wave a wing.
-           Hoshi sometimes sways his tail slowly from side to side.
+Relax      Follow an imaginary insect through the air or along the ground.
+           Sometimes the bird watches one spot for a few seconds. After
+           looking around, it occasionally tilts its head for a second or
+           two. It waves less often and rarely hops in place.
+           Between looks, the bird pauses facing forward. Hoshi and
+           Yaya often sway their tails slowly from side to side.
+Wander     Explore nearby spots first, then gradually range farther across
+           the current display. The bird favors the edges, sometimes looks
+           at a nearby pointer and returns to the nest for naps. Drag it
+           to start exploring around a new spot.
+           Choose Return to Nest for a longer stay. Hide the nest to stop
+           automatic returns, including one already underway.
+
+In Relax, Auto Relax and Wander, the bird may close its eyes for just a
+few seconds, even after a long time in the nest. In Relax and Auto Relax,
+it stays awake for at least 75 seconds between rests. When dozing, it
+nods and sometimes peeks as it lifts its head.
+For a longer nap it settles low in the nest, facing forward with its head
+tucked into its chest feathers. With Click Through off, click once to wake it in
+place. Once it is awake, another click makes it jump.
+Pointer movement wakes the bird only in Auto Relax.
 
 Auto Relax activates in Observe and Follow after 5.5 seconds of pointer
 inactivity. Move the pointer to resume. Choosing Relax manually keeps it on.
@@ -160,7 +179,7 @@ DeskNest 不在 Dock 顯示圖示。再次開啟 App 也能叫出選擇畫面。
 
 與寵物互動
 
-點一下鳥，牠會跳一下。拖曳鳥可以移動位置。把鳥拖到小窩上放開，牠就會
+鳥醒著時，點一下就會跳。拖曳鳥可以移動位置。把鳥拖到小窩上放開，牠就會
 自動回巢。只要鳥的腳對準小窩，即使游標還在窩緣上方，放開後牠也會坐好。
 
 拖曳小窩的邊緣就能移動小窩，也可以拖到其他螢幕。把空窩拖到鳥腳下放開，
@@ -184,8 +203,21 @@ Hoshi 原地跳躍或從上、下方回巢時，雙尾會藏在身後。
 觀察    站在原地轉頭看游標，有 16 個方向。這是預設模式。
         Hoshi 面向正前方時，兩根長尾羽藏在身後。轉頭時，尾羽會從另一側逐漸露出。
 跟隨    跑步或跳躍靠近游標。在其他螢幕停留約一秒，牠也會跟過去。
-放鬆    自在地眨眼、連眨和四處看，偶爾歪頭或揮揮翅膀。手動選擇後不跟隨游標。
-        Hoshi 偶爾會面向正前方，讓雙尾在身後緩緩左右擺動。
+放鬆    像追著飛蟲一樣看向四周，有時低頭看著腳邊，沿著地面慢慢移動視線。
+        牠會盯著一處看幾秒，偶爾回正後歪著頭停留一兩秒。
+        揮翅更少見，極偶爾會原地小跳。手動選擇放鬆後，鳥不會跟隨游標。
+        看累了，牠會面向正前方安靜待一會兒。Hoshi 的雙尾和 Yaya 的金色尾羽
+        常會在這時緩緩左右擺動。
+漫遊    先在附近探索，每次停留後逐漸擴大活動範圍。鳥偏好目前螢幕的邊緣，
+        偶爾會看看靠近的游標，或自己回巢小睡。拖曳鳥後，牠會在新位置
+        休息一會兒，再從附近開始探索。選擇「回巢」後，
+        牠會在窩裡待久一點。隱藏小窩會暫停自主回巢，也會中止進行中的自主回巢。
+
+在放鬆、自動放鬆和漫遊時，即使已經在窩裡待了很久，鳥也可能只閉眼幾秒就繼續看四周。
+持續放鬆或自動放鬆時，兩次休息之間至少會清醒 75 秒。打瞌睡時，牠會點頭，抬起頭時
+偶爾半睜眼。只有在小窩裡，牠才會蹲低熟睡，頭朝前縮進胸羽，身體隨呼吸輕輕起伏。
+關閉點擊穿透後，點一下打瞌睡的鳥，牠會在原地醒來。等牠醒來再點一下，牠才會跳。
+只有自動放鬆會因游標移動而醒來。
 
 自動放鬆預設開啟。觀察或跟隨時，游標靜止 5.5 秒後會暫時放鬆，
 游標移動就會恢復。可從選單個別關閉，或在「設定」調整共用等待秒數。

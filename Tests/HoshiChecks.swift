@@ -167,6 +167,13 @@ extension Checks {
         check(a.floor == b.floor && a.top == b.top, "Hoshi and Tsuki share a floor and crest height")
         for (cell, pose) in book.bodyFrames {
             let base = tsuki[cell]
+            if cell.row == Cell.dozeRow {
+                let sleeping = footprint(pose)
+                check(pose.tail == nil && sleeping.floor == b.floor && sleeping.top > b.top &&
+                      sleeping.top == footprint(base).top && sleeping.area < footprint(base).area,
+                      "aligned lowered crests, planted feet and tucked tail")
+                continue
+            }
             if cell.row == Cell.frontRunRow {
                 check(pose.tail == nil && footprint(base).floor == footprint(pose).floor,
                       "front strides match without long tail feathers")
@@ -198,7 +205,7 @@ extension Checks {
             check(sameEyes(base.picture, pose.picture, before: bellyTop),
                   "Hoshi keeps the same pupils and catchlights \(cell)")
         }
-        check(book.bodyFrames.count == 59, "only desktop poses and neutral")
+        check(book.bodyFrames.count == 66, "only desktop poses and neutral")
         for column in 0..<5 {
             check(book[Cell(4, column)].tail == nil, "in-place and vertical jumps hide both feathers")
         }

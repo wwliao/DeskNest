@@ -57,16 +57,31 @@ struct Checks {
         func distinctPoses(_ cells: ArraySlice<Cell>) -> [Cell] {
             cells.reduce(into: [Cell]()) { if $0.last != $1 { $0.append($1) } }
         }
-        var holds = Set<Int>(), tilts = 0, waves = [Int]()
+        var holds = Set<Int>(), tilts = [Int](), waves = [Int]()
         var sways = [Int]()
+        var crossings = 0, groundLooks = 0, groundScans = 0
+        var directions = Set<Cell>(), focuses = 0, scans = 0, longLooks = 0
         for segment in frames.split(whereSeparator: { $0.row == 0 }) where segment.endIndex < frames.endIndex {
+            if segment.first?.row == Cell.dozeRow {
+                check(segment.allSatisfy { $0.row == Cell.dozeRow }, "sleep finishes before any waking gesture")
+                continue
+            }
             if segment.first?.row == Cell.swayRow {
                 let reach = segment.map { $0.col - Cell.swayRadius }
                 check(segment.allSatisfy { $0.row == Cell.swayRow } && (83...85).contains(segment.count),
                       "one slow tail sweep without interrupting other gestures")
                 check(reach.first == 0 && reach.min() == -Cell.swayRadius && reach.max() == Cell.swayRadius &&
                       zip(reach, reach.dropFirst()).allSatisfy { abs($0 - $1) <= 1 }, "smooth sway on both sides")
+                let pause = frames[segment.endIndex...].prefix(45)
+                check(!pause.contains { (9...10).contains($0.row) }, "stay facing forward after a tail sweep")
                 sways.append(segment.startIndex)
+                continue
+            }
+            if segment.first?.row == 4 {
+                check(distinctPoses(segment) == [0, 1, 3, 4].map { Cell(4, $0) }, "low hop skips the high apex")
+                check(segment.startIndex >= 180 * 30 && (12...15).contains(segment.count)
+                      && frames[segment.startIndex-1] == .neutral && frames[segment.endIndex] == .neutral,
+                      "rare Relax hop takes off and lands facing forward")
                 continue
             }
             if segment.first?.row == 3 {
@@ -87,22 +102,77 @@ struct Checks {
                 check(segment.first == Cell(8, motion.lead) && segment.last == Cell(8, motion.trail) &&
                       segment.contains { motion.peaks.contains($0.col) } &&
                       segment.allSatisfy { $0.row == 8 }, "configured tilt sequence")
-                tilts += 1
+                if pickerOrder.contains(kind.id) {
+                    let held = segment.filter { motion.peaks.contains($0.col) }.count
+                    check((36...66).contains(held), "hold the tilted pose for 1.2–2.2 seconds, got \(held) ticks")
+                }
+                let pauseFrames = frames[..<segment.startIndex].reversed().prefix { $0 == .neutral }.count
+                let end = segment.startIndex - pauseFrames
+                check((9...18).contains(pauseFrames) && end > 0 && (9...10).contains(frames[end - 1].row), "tilt after looking around and pausing at center")
+                tilts.append(segment.startIndex)
             } else {
-                let phases = distinctPoses(look[...])
-                check(phases.count == 3, "uninterrupted turn, hold and return")
-                let count = look.filter { $0 == phases[1] }.count
-                check((16...50).contains(count), "varying but bounded glance duration")
-                holds.insert(count)
+                check(segment.startIndex > 0 && frames[segment.startIndex - 1] == .neutral
+                      && segment.first == look.first, "turn directly from neutral without a preliminary tilt")
+                check(look.prefix(while: { $0 == look.first }).count >= 12,
+                      "hold the first focus without flashing a neighboring heading")
+                check(segment.count == look.count && frames[segment.endIndex] == .neutral,
+                      "return directly to neutral without a tilt frame")
+                check(look.reversed().prefix(while: { $0 == look.last }).count >= 12,
+                      "return from the last focus without a passing glance")
+                let headings = distinctPoses(look[...]).map { ($0.row - 9) * 8 + $0.col }
+                if headings == [8] && look.count >= 90 { groundLooks += 1 }
+                if headings == [7, 8] || headings == [9, 8] ||
+                    headings == [7, 8, 9] || headings == [9, 8, 7] {
+                    check(headings.allSatisfy { h in look.filter { $0 == .gaze(h) }.count >= 27 },
+                          "track a crawl more slowly than a flight")
+                    groundScans += 1
+                }
+                let steps = zip(headings, headings.dropFirst()).map { ($1 - $0 + 16) % 16 }
+                check(steps.allSatisfy { $0 == 1 || $0 == 15 }, "move through neighboring gaze sectors")
+                let reversals = zip(steps, steps.dropFirst()).filter { $0 != $1 }
+                check(reversals.count <= 1, "track one flight path without zigzagging")
+                var stops = 0, run = 0
+                var watchedLeft = false, watchedRight = false
+                for i in look.indices {
+                    run += 1
+                    if i + 1 < look.count && look[i] == look[i + 1] { continue }
+                    if run >= 8 {
+                        check((12...60).contains(run) || (90...150).contains(run), "brief look or sustained attention")
+                        if run >= 90 { longLooks += 1 }
+                        if look[i].col != 0 {
+                            if look[i].row == 9 { watchedRight = true } else { watchedLeft = true }
+                        }
+                        stops += 1
+                        holds.insert(run)
+                        directions.insert(look[i])
+                    } else {
+                        check(run >= 4, "give each intermediate heading time to register at 30 Hz")
+                    }
+                    run = 0
+                }
+                check((1...4).contains(stops), "watch up to four points before returning")
+                if watchedLeft && watchedRight {
+                    check(headings.contains(0) || headings.contains(8), "keep moving through the vertical heading")
+                    crossings += 1
+                }
+                focuses += stops
+                if stops > 1 { scans += 1 }
             }
         }
-        check(kind.tail?.hasSway == true ? (8...19).contains(sways.count) : sways.isEmpty,
-              "only pets with a sway strip occasionally sweep their tails")
-        check(holds.count > 5 && tilts > 0 && tilts < 25, "variable glances and occasional tilts")
+        check(groundLooks > 0 && groundScans > 0, "both stare and follow movement on the ground")
+        check(crossings > 0 && crossings < scans, "mix continuous changes of side with shorter scans")
+        check(longLooks > 0 && longLooks * 3 < focuses, "occasionally watch one spot for several seconds")
+        check(focuses >= 40 && scans >= 8 && directions.count >= 10,
+              "frequent varied looks: \(focuses) stops, \(scans) scans, \(directions.count) directions")
+        check(kind.tail?.hasSway == true ? (13...22).contains(sways.count) : sways.isEmpty,
+              "frequent forward-facing sweeps only for pets with a sway strip")
+        check(holds.count > 5 && (3...5).contains(tilts.count), "variable glances and occasional tilts")
+        check(tilts[0] >= 21 * 30 && zip(tilts, tilts.dropFirst()).allSatisfy { $1 - $0 >= 40 * 30 }, "space out complete head tilts")
         let intervals = zip(waves, waves.dropFirst()).map { $1 - $0 }
-        check((4...9).contains(waves.count) && Set(intervals).count > 1, "occasional waves with varied spacing")
-        check(waves[0] >= 15 * 30, "settle before the first wave")
-        check(intervals.allSatisfy { $0 >= 35 * 30 }, "no back-to-back waves")
+        check((1...2).contains(waves.count), "one or two waves in the seeded five-minute replay")
+        check(focuses > tilts.count && tilts.count > waves.count, "looks outnumber tilts and tilts outnumber waves")
+        check(waves[0] >= 50 * 30, "settle before the first wave")
+        check(intervals.allSatisfy { $0 >= 100 * 30 }, "no back-to-back waves")
         bird.tick(now: 360, cursor: .zero, screens: screens)
         check(bird.cell == .neutral, "resume after pause without replaying actions")
         bird.setMode(.observe, now: 361)
@@ -111,7 +181,42 @@ struct Checks {
         bird.setMode(.relax, now: 362)
         bird.tick(now: 362.5, cursor: .zero, screens: screens)
         check(bird.cell == .neutral, "fresh Relax timing after switching modes")
-        print("PASS  Relax, 5 minutes,", blinks.count, "eye closures,", doubles, "pairs,", tilts, "tilts,", waves.count, "waves,", holds.count, "glance durations")
+        print("PASS  Relax, 5 minutes,", blinks.count, "eye closures,", doubles, "pairs,", sways.count, "sways,", tilts.count, "tilts,", waves.count, "waves,", focuses, "looks,", scans, "scans,", crossings, "crossings,", groundLooks, "ground looks,", groundScans, "ground scans,", longLooks, "long looks")
+    }
+
+    private static func checkRelaxHops(kind: Pet, center: CGPoint, size: CGSize, screens: [CGRect]) {
+        for mode in [Mode.relax, .observe, .follow] {
+            var bird = Behavior(pet: kind, mode: mode, center: center, size: size, now: 0, random: TestRandom())
+            var hops = [Int](), waves = [Int]()
+            var last = Cell.neutral
+            var lastSleep = -Double.infinity
+            for tick in 0...(720 * 30) {
+                let now = Double(tick) / 30
+                bird.tick(now: now, cursor: center, screens: screens, inNest: mode == .relax)
+                if bird.cell.row == Cell.dozeRow { lastSleep = now }
+                if bird.cell.row == 3 && last.row != 3 { waves.append(tick) }
+                if bird.cell == Cell(4, 1) && last != bird.cell {
+                    check(bird.isJumping && bird.activeMode == .relax && bird.center == center,
+                          "autonomous hop stays in Relax at the original position")
+                    check(now - lastSleep >= 8, "allow time to wake before hopping")
+                    hops.append(tick)
+                    var returning = bird
+                    returning.runHome(to: CGPoint(x: center.x - 160, y: center.y), now: now)
+                    check(returning.isReturning && !returning.isJumping, "return takes priority over an idle hop")
+                    var moved = bird
+                    moved.tick(now: now + 1.0 / 30, cursor: CGPoint(x: center.x + 80, y: center.y), screens: screens)
+                    check(mode == .relax ? moved.isJumping : moved.activeMode == mode && moved.isLooking,
+                          "only Auto Relax interrupts a hop on pointer movement")
+                }
+                last = bird.cell
+            }
+            let intervals = zip(waves, waves.dropFirst()).map { $1 - $0 }
+            check(Set(intervals).count > 1 && intervals.allSatisfy { $0 >= 100 * 30 },
+                  "waves vary in spacing and stay at least 100 seconds apart")
+            check((2...4).contains(hops.count) && hops[0] >= 180 * 30
+                  && zip(hops, hops.dropFirst()).allSatisfy { $1 - $0 >= 180 * 30 },
+                  "only a few autonomous hops in twelve minutes")
+        }
     }
 
     private static func checkAutoRelax(kind: Pet, center: CGPoint, size: CGSize, screens: [CGRect]) {
@@ -127,7 +232,9 @@ struct Checks {
             // Automatic and manual Relax share the same sequence until the pointer moves.
             var manual = Behavior(pet: kind, mode: .relax, center: center, size: size, now: 10.5, random: TestRandom())
             var checkedWave = false, checkedSway = false
-            for frame in 0...900 {
+            // Allow for a nap or a long look before the first wave.
+            let duration = 120
+            for frame in 0...(duration * 30) {
                 let now = 10.5 + Double(frame) / 30
                 pet.tick(now: now, cursor: near, screens: screens)
                 manual.tick(now: now, cursor: far, screens: screens)
@@ -151,19 +258,20 @@ struct Checks {
             check(checkedWave, "Auto Relax reaches a wave")
             check(checkedSway == (kind.tail?.hasSway == true), "Auto Relax uses the optional sway")
 
-            pet.tick(now: 41, cursor: far, screens: screens)
+            let wake = 11 + Double(duration)
+            pet.tick(now: wake, cursor: far, screens: screens)
             check(pet.activeMode == selected, "wake on first pointer change")
             check(selected == .follow ? pet.isTraveling : pet.isLooking, "immediate response in selected mode")
-            pet.tick(now: 41.25, cursor: far, screens: screens)
+            pet.tick(now: wake + 0.25, cursor: far, screens: screens)
             check(selected == .follow ? pet.center.x < center.x : pet.center == center, "resume the chosen behavior")
-            pet.tick(now: 46.5, cursor: far, screens: screens)
+            pet.tick(now: wake + 5.5, cursor: far, screens: screens)
             check(pet.activeMode == .relax && !pet.isTraveling, "second idle period cancels any unfinished trip")
-            pet.tick(now: 46.6, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
+            pet.tick(now: wake + 5.6, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
             check(pet.activeMode == selected, "even one point of movement wakes the bird")
-            pet.tick(now: 52.2, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
-            pet.setMode(.relax, now: 53)
-            pet.tick(now: 54, cursor: center, screens: screens)
-            pet.tick(now: 55, cursor: far, screens: screens)
+            pet.tick(now: wake + 11.2, cursor: CGPoint(x: far.x + 1, y: far.y), screens: screens)
+            pet.setMode(.relax, now: wake + 12)
+            pet.tick(now: wake + 13, cursor: center, screens: screens)
+            pet.tick(now: wake + 14, cursor: far, screens: screens)
             check(pet.mode == .relax && pet.activeMode == .relax && !pet.isTraveling, "manual Relax stays selected")
         }
         print("PASS  Automatic Relax, same-tick wake, repeated idle periods and manual override")
@@ -353,15 +461,18 @@ struct Checks {
         try checkPetPreviews(root.deletingLastPathComponent())
         for kind in pets { try run(kind, root: root) }
         checkNest()
+        checkWanderSession()
         print("Passed", checks, "checks")
     }
 
     static func run(_ kind: Pet, root: URL) throws {
         let book = try kind.load(from: root)
+        checkRestAndWander(kind, book: book)
         var expected = [(0,7), (1,8), (2,8), (3,4), (4,5), (8,3), (9,8), (10,8)]
         if kind.motion.verticalRun {
             expected.append((Cell.frontRunRow, 8))
         }
+        if kind.motion.dozing { expected.append((Cell.dozeRow, 7)) }
         var keys = expected.flatMap { row, count in (0..<count).map { Cell(row, $0) } }
         for variant in Cell.JumpTail.allCases where kind.tail?.hasJumpTail(variant) == true {
             keys += variant.columns.map { Cell(4, $0, jumpTail: variant) }
@@ -378,7 +489,10 @@ struct Checks {
         if kind == .tsuki { checkTsukiColors(book) }
         if kind == .hoshi { try checkHoshi(book, root: root) }
         if kind == .tsuki || kind == .hoshi {
-            for (cell, sprite) in book.bodyFrames { checkFootColor(sprite, pet: kind, cell: cell) }
+            // The belly covers the toes during dozing. WanderChecks measures those frames separately.
+            for (cell, sprite) in book.bodyFrames where cell.row != Cell.dozeRow {
+                checkFootColor(sprite, pet: kind, cell: cell)
+            }
             let levels = (0..<16).map { crestBrightness(book[.gaze($0)]) }
             let range = levels.max()! - levels.min()!
             check(range <= 8, "\(kind.id) crest lighting stays consistent across gaze directions")
@@ -426,6 +540,23 @@ struct Checks {
             return stride(from: 3, to: pixels.count, by: 4).filter { pixels[$0] >= 128 }.count - coverage(sprite)
         }
         let area = coverage(neutral)
+        if kind == .yaya {
+            let middle = Cell.swayRadius
+            check(kind.tail?.hasSway == true && book[Cell(Cell.swayRow, middle)].tail == nil,
+                  "Yaya tucks his tail at the center of a sweep")
+            for side in [-1, 1] {
+                let profile = book[.gaze(side < 0 ? 4 : 12)]
+                var visible = 0
+                for step in 1...middle {
+                    let sprite = book[Cell(Cell.swayRow, middle + side * step)]
+                    let coverage = extraCoverage(sprite)
+                    check(sprite.tail?.picture === profile.tail?.picture && coverage > visible,
+                          "Yaya gradually reveals the matching profile feathers")
+                    visible = coverage
+                }
+                check(visible > 800, "Yaya's gold tips clear the wing on both sides")
+            }
+        }
         let lower = (174 * 192)..<(208 * 192)
         let wing = 145 * 192..<(146 * 192)
         var largestChange = 0
@@ -518,13 +649,14 @@ struct Checks {
         checkReturn(kind, screen: box)
         checkVerticalReturn(kind, book: book)
         checkAutoRelax(kind: kind, center: center, size: size, screens: screens)
+        checkRelaxHops(kind: kind, center: center, size: size, screens: screens)
         checkRelax(kind: kind, book: book, center: center, size: size, screens: screens)
         var actor = Behavior(pet: kind, mode: .follow, center: center, size: size, now: 0)
         actor.tick(now: 1, cursor: CGPoint(x: 200, y: 200), screens: screens)
         check(actor.isTraveling,"started run")
         actor.setMode(.observe, now: 1.1)
         check(!actor.isTraveling,"cancel run")
-        actor.jump(now: 2)
+        actor.clickBird(now: 2)
         for i in 0...4 {
             actor.tick(now: 2.01 + Double(i)*0.14, cursor: center, screens: screens)
             check(actor.cell == Cell(4,i),"jump sequence")

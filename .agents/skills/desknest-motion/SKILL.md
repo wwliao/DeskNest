@@ -1,6 +1,6 @@
 ---
 name: desknest-motion
-description: DeskNest gaze, Follow travel, jumps, Return to Nest routes, tail motion and manual or Auto Relax timing.
+description: DeskNest gaze, Follow travel, Wander, dozing, jumps, Return to Nest routes, tail motion and manual or Auto Relax timing.
 ---
 
 # Change pet motion
@@ -29,6 +29,7 @@ Use [Hoshi’s checks](../../../Tests/HoshiChecks.swift) for his configured [tai
 
 - In Observe, start at eye level, look straight up and down, then sweep to both profiles. Hoshi’s tucked tail should extend opposite the turn and retract smoothly on the way back.
 - In Relax, sample the seeded sequence at 30 Hz for pets with `sway`. A sweep takes 2.8 seconds, passes through the center, reaches both extremes and returns to rest without moving the body. In Auto Relax, move the pointer at an extreme and check [wake timing](#idle-transitions).
+- Compare Yaya’s sweep with both Follow profiles at every size. Watch the gold tips pass behind the blue wing edges and disappear at center. Check for a flash at the change of side, then watch the forward pause before the next scan.
 - Hoshi tucks his tail for in-place jumps and vertical returns. During a Follow hop, both feathers dip with the body. On side returns they trail the final stride and fold out of sight before touchdown.
 
 ## Idle transitions
@@ -41,4 +42,45 @@ Move the pointer by one point. Check that the chosen behavior resumes on that ti
 
 Sample durations when scheduling each gesture. Set the tilt columns and durations in the manifest. Verify each configured peak appears between the lead and trail poses. Check the seeded five-minute sequence for varied glance holds and occasional double blinks and tilts. Look for an open frame between paired blinks and a complete turn, hold and return. After a long pause, resume without replaying missed gestures.
 
+Replay both directions at 30 Hz. Check that the first and last gaze
+poses are sustained looks. Enter and leave a scan directly from neutral,
+without a passing glance or tilt. A separate tilt can follow after
+0.30–0.58 seconds at center.
+
+Trace a flight across neighboring headings. Keep moving past the upward
+or downward heading when changing sides, with the tail tucking at that
+point. Check the 0.15–0.21 second transitions, a hover and an occasional
+reversal after a pause. Compare a steady 3–5 second look straight down
+with a slower crawl through headings 7, 8 and 9 in either direction.
+In five minutes, expect more looks than tilts and more tilts than waves.
+
+Replay twelve minutes of Relax. Check the rare low hop against a click
+jump. Both should land on the original toes, but the low hop skips the
+highest pose. Move the pointer mid-hop in manual and Auto Relax. Only
+Auto Relax should yield to the pointer. Check that a nap postpones a hop.
+
 Check that each wave starts and ends in neutral and completes both sweeps without interrupting another gesture. Move the pointer while the wing is raised in Auto Relax. Observe and Follow must resume on that tick. In manual Relax the wave should finish.
+
+## Wander and naps
+
+Run [WanderChecks.swift](../../../Tests/WanderChecks.swift) through the test suite.
+Watch the Wander preview with the actual sprite book. Check the pause facing
+each destination, the hop over the rim and the landing behind it. On a left
+hop, Hoshi’s feathers must stay on the right until tucked. Reverse this
+check for a right hop.
+
+Review every size in the generated `*-Doze.png` sheets. Compare the closed
+eyes, bill, crest, shoulders and planted feet through the deepest nod.
+Compare dozing and sleeping on the same background without the rim.
+During a doze the body stays upright, the toes remain visible and the
+head dips, rebounds and occasionally peeks. In a nest nap the bird
+keeps its bill centered and breathes without a repeated nod. Only
+the deep crouch should spread the wings and breast into a wide oval.
+Check the transition back to standing for sudden changes in beak width
+or crest size. Review the same frames without the rim. Belly feathers should gradually
+cover both feet, with just the toe tips visible at the deepest crouch.
+Breathing must leave the toes in place. Click during a nod or nap, check
+that the bird wakes in place, then click again after its eyes open to jump.
+Hide the nest during a nap and check that the bird stands up
+at the same point. In Auto Relax, move the pointer mid-nod and check for
+an immediate gaze or Follow step.

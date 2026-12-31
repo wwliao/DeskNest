@@ -34,6 +34,7 @@ extension Mode {
         case .observe: return tr(rawValue, "觀察")
         case .follow: return tr(rawValue, "跟隨")
         case .relax: return tr(rawValue, "放鬆")
+        case .wander: return tr(rawValue, "漫遊")
         }
     }
 }

@@ -245,7 +245,7 @@ extension Checks {
                         let bird = nest.model!
                         let hopping = bird.cell.row == 4
                         if step == 30 || (hopping && !clickedDuringHop) {
-                            nest.jump(now: t)
+                            nest.clickBird(now: t)
                             check(nest.model!.isReturning && !nest.model!.isJumping && !nest.canMoveNest,
                                   "a click must preserve the return and nest lock")
                             check(nest.model!.center == bird.center && nest.model!.cell == bird.cell,
@@ -257,11 +257,11 @@ extension Checks {
                     }
                     check(clickedDuringHop && nest.atHome && nest.model!.center == perch && nest.canMoveNest,
                           "finish the hop at the original perch and unlock the nest")
-                    nest.jump(now: 6)
+                    nest.clickBird(now: 6)
                     check(nest.model!.isJumping, "a click can trigger a jump again after landing")
                     nest.drag(to: start, cursor: start, now: 7, released: true)
                     nest.returnToNest(now: 8)
-                    nest.jump(now: 8.1)
+                    nest.clickBird(now: 8.1)
                     nest.drag(to: start, cursor: start, now: 8.2, released: true)
                     check(!nest.model!.isReturning && !nest.atHome && nest.canMoveNest,
                           "dragging the bird still cancels a return after an ignored click")

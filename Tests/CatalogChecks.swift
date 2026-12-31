@@ -29,7 +29,7 @@ extension Checks {
             let only = try Pet.catalog(in: tmp)
             check(only == [pet], "discover one pet")
             let book = try only[0].load(from: tmp)
-            check(book.bodyFrames.count == (pet.motion.verticalRun ? 59 : 51), "\(pet.id) loads without sibling assets")
+            check(book.bodyFrames.count == (pet.motion.verticalRun ? 59 : 51) + (pet.motion.dozing ? 7 : 0), "\(pet.id) loads without sibling assets")
             try fm.removeItem(at: isolated)
         }
         let extra = folder.appendingPathComponent("TestBird")
@@ -64,21 +64,27 @@ extension Checks {
         spec["motion"] = ["verticalRun": true, "peaks": [2], "trailTime": 0.2] as [String: Any]
         try save()
         let partial = try Pet.catalog(in: tmp)[0].motion
-        check(partial.verticalRun && partial.enterLeft == 0 && partial.enterRight == 0 &&
-              partial.exit == 2 && partial.lead == 0 && partial.trail == 2 && partial.peaks == [2] &&
+        check(partial.verticalRun && partial.lead == 0 && partial.trail == 2 && partial.peaks == [2] &&
               partial.leadTime == 0.12 && partial.trailTime == 0.2 &&
-              partial.minPause == 0.24 && partial.maxPause == 0.49, "shared motion with individual overrides")
+              partial.minPause == 1.2 && partial.maxPause == 2.2, "shared motion with individual overrides")
         let stride = extra.appendingPathComponent("Poses/running-front.png")
         try fm.removeItem(at: stride)
         check((try? renamed.load(from: tmp)) == nil, "declared front run needs its strip")
-        spec["motion"] = motion.filter { $0.key != "verticalRun" }
+        let sleep = extra.appendingPathComponent("Poses/dozing.png")
+        try fm.removeItem(at: sleep)
+        spec["motion"] = ["dozing": true]
+        try save()
+        let missing = try Pet.catalog(in: tmp)[0]
+        check((try? missing.load(from: tmp)) == nil, "declared dozing needs its strip")
+        spec["motion"] = [:] as [String: Any]
         try save()
         let legacy = try Pet.catalog(in: tmp)[0]
         let legacyBook = try legacy.load(from: tmp)
         check(legacyBook.bodyFrames.count == 51, "older pet folders still load without a front run")
         checkVerticalReturn(legacy, book: legacyBook)
+        try fm.copyItem(at: root.appendingPathComponent("Pets/Hoshi/Poses/dozing.png"), to: sleep)
         try fm.copyItem(at: root.appendingPathComponent("Pets/Hoshi/Poses/running-front.png"), to: stride)
-        spec["motion"] = ["minPause": 0.6]
+        spec["motion"] = ["minPause": 2.3]
         try save()
         check((try? Pet.catalog(in: tmp)) == nil, "check an override against the default maximum")
         spec["motion"] = motion.merging(["peaks": [3]]) { _, new in new }

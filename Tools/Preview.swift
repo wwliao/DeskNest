@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
         let dest = URL(fileURLWithPath: CommandLine.arguments[2])
         let display = CGRect(x: 0, y: 0, width: 1200, height: 800)
         let pets = try Pet.catalog(in: root)
-        // An explicit pet ID overrides only the seven feature demos.
+        // An explicit pet ID overrides only the eight feature demos.
         let hoshi = pets.first { $0.id == "Hoshi" }
         let featured = hoshi ?? pets[0]
         let demoID = CommandLine.arguments.dropFirst(3).first ?? featured.id
@@ -54,18 +54,34 @@ import UniformTypeIdentifiers
                 let file = dest.appendingPathComponent(pet.id + "-" + size.rawValue + ".png")
                 try writePNG(render(book[.neutral]), to: file)
             }
+            if pet.motion.dozing {
+                for size in PetSize.allCases {
+                    nest.resize(size, now: 0)
+                    let sheet = SpriteBook.context(width: 356 * 8, height: 410)!
+                    for col in 0..<8 {
+                        let cell = col == 0 ? Cell.neutral : Cell(Cell.dozeRow, col - 1)
+                        sheet.draw(render(book[cell]), in: CGRect(x: col * 356, y: 0, width: 356, height: 410))
+                    }
+                    let file = dest.appendingPathComponent(pet.id + "-" + size.rawValue + "-Doze.png")
+                    try writePNG(sheet.makeImage()!, to: file)
+                }
+            }
             guard pet == featured else { continue }
             nest.resize(.medium, now: 0)
-            // A fixed seed captures every Relax gesture in one continuous take at 30 Hz.
+            // Use a continuous excerpt around the first wave, including a tilt and a tail sweep.
             var bird = Behavior(pet: pet, mode: .relax, center: nest.model!.center,
-                                size: nest.size.dimensions, now: 0, delay: nil, random: TestRandom(seed: 9444))
-            let frames = (0..<(21 * 30)).map { tick -> Cell in
-                bird.tick(now: Double(tick) / 30, cursor: .zero, screens: [display])
+                                size: nest.size.dimensions, now: 0, delay: nil, random: TestRandom(seed: 761))
+            let ticks = 21 * 30
+            var poses = [Cell]()
+            let clip = relaxSamples(ticks: ticks, next: { time in
+                bird.tick(now: time, cursor: .zero, screens: [display])
                 return bird.cell
-            }
-            let clip = samples(frames[...]) { render(book[$0]) }
-            if pet == hoshi { checkNestLoop(clip.map { frames[$0.0] }, motion: pet.motion) }
-            writeGIF(clip, totalTicks: frames.count, to: dest.appendingPathComponent("DeskNest.gif"))
+            }, render: { cell in
+                poses.append(cell)
+                return render(book[cell])
+            })
+            if pet == hoshi { checkNestLoop(poses, motion: pet.motion) }
+            writeGIF(clip, totalTicks: ticks, to: dest.appendingPathComponent("DeskNest.gif"))
         }
     }
 
@@ -90,11 +106,11 @@ import UniformTypeIdentifiers
 
     // Center a real wave in each clip, cutting at rest so different gesture timings can loop.
     static func relaxSamples(ticks: Int, next: (Double) -> Cell, render: (Cell) -> CGImage) -> [(Int, CGImage)] {
-        let frames = (0..<(35 * 30)).map { next(Double($0) / 30) }
-        guard let wave = frames.firstIndex(of: Cell(3, 0)) else { fatalError("No Relax wave in 35 seconds") }
+        let frames = (0..<(125 * 30)).map { next(Double($0) / 30) }
+        guard let wave = frames.firstIndex(of: Cell(3, 0)) else { fatalError("No Relax wave in 125 seconds") }
         func resting(_ cell: Cell) -> Bool { cell.row == 0 && cell.col >= 4 }
         // Leave a second before the wave and two seconds for both sweeps and recovery.
-        let preferred = wave - 95
+        let preferred = wave - ticks / 2
         let starts = (0...(frames.count - ticks)).filter { i in
             (30...(ticks - 60)).contains(wave - i) && resting(frames[i]) && resting(frames[i + ticks - 1])
         }

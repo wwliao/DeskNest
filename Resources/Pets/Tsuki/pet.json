@@ -5,5 +5,5 @@
   "eyeOffset": 3,
   "tint": "indigo",
   "cardOffset": 0,
-  "motion": { "verticalRun": true }
+  "motion": { "verticalRun": true, "dozing": true }
 }

@@ -133,7 +133,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         }
         if released { sync(save: true) } else { render(cursor) }
     }
-    func jump() { nest.jump(now: now); sync() }
+    func clickBird() { nest.clickBird(now: now); sync() }
     func openMenu(with event: NSEvent, from view: NSView) {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -338,6 +338,25 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
                     nest.clickThrough = false
                 }
             }
+            if pet.motion.dozing {
+                let start = now
+                nest.setMode(.relax, now: start)
+                // A nap is optional even after several minutes in the nest.
+                // Fast-forward until the first deep breath to test its hit mask.
+                for step in 0...(6 * 3600 * 2) {
+                    nest.tick(now: start + Double(step) / 2, cursor: body.center)
+                    if nest.model?.cell == Cell(Cell.dozeRow, 5) { break }
+                }
+                precondition(nest.model?.cell == Cell(Cell.dozeRow, 5))
+                render(body.center)
+                precondition(!panel.ignoresMouseEvents)
+                bird.click()
+                precondition(nest.model?.isJumping == false && nest.atHome)
+                nest.tick(now: now + 0.7, cursor: body.center)
+                precondition(nest.model?.cell == .neutral && nest.model?.center == body.center)
+                bird.click()
+                precondition(nest.model?.isJumping == true)
+            }
             nest.show(false, now: now)
             sync()
             precondition(!panel.isVisible && status.button?.image === hiddenIcon)
@@ -372,6 +391,16 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
             precondition(menu.item(withTitle: tr("Show Nest", "顯示小窩"))?.state == .on)
             buildMenu(contextMenu)
             for source in [menu, contextMenu] {
+                nest.setMode(.relax, now: now)
+                buildMenu(source)
+                let wander = source.item(withTitle: tr("Wander", "漫遊"))!
+                precondition(wander.state == .off && wander.image != nil && wander.toolTip != nil)
+                precondition(NSApp.sendAction(wander.action!, to: wander.target, from: wander))
+                for target in [menu, contextMenu] {
+                    buildMenu(target)
+                    precondition(target.item(withTitle: Mode.wander.label)?.state == .on)
+                    precondition(target.item(withTitle: Mode.relax.label)?.state == .off)
+                }
                 let entry = source.item(withTitle: tr("About DeskNest", "關於 DeskNest"))!
                 let previous = about
                 precondition(NSApp.sendAction(entry.action!, to: entry.target, from: entry))

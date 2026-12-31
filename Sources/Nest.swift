@@ -100,7 +100,8 @@ final class Nest {
     var canMoveNest: Bool { nestVisible && !clickThrough && model?.isReturning == false }
     var rate: Int {
         guard let model, !hidden else { return 0 }
-        return model.activeMode == .relax && !model.isReturning ? 30 : 60
+        let resting = model.activeMode == .relax || model.mode == .wander
+        return resting && !model.isTraveling && !model.isJumping ? 30 : 60
     }
     var preferences: Preferences {
         var snapshot = storage
@@ -119,7 +120,7 @@ final class Nest {
         storage = preferences ?? Preferences()
         if let pet = pets.first(where: { $0.id == storage.selected }) { select(pet, now: now) }
     }
-    func select(_ pet: Pet, now: Double) {
+    func select(_ pet: Pet, now: Double, random: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
         if selected == pet { show(true, now: now); return }
         storage = preferences
         storage.selected = pet.id
@@ -134,7 +135,7 @@ final class Nest {
             atHome = false
         }
         model = Behavior(pet: pet, mode: options.mode, center: center, size: size.dimensions,
-                         now: now, delay: options.autoRelax ? delay : nil)
+                         now: now, delay: options.autoRelax ? delay : nil, random: random)
         if atHome { model?.stayUntilPointerMoves() }
     }
     func setMode(_ mode: Mode, now: Double) { model?.setMode(mode, now: now) }
@@ -170,8 +171,9 @@ final class Nest {
     }
     private func reposition(at point: CGPoint, in screen: CGRect, now: Double) {
         let returning = model?.isReturning == true
+        let automatic = model?.automaticReturn == true
         model?.place(at: point, size: size.dimensions, in: screen, now: now)
-        if returning { runHome(now: now) }
+        if returning { runHome(now: now, automatic: automatic) }
     }
     func show(_ visible: Bool, now: Double) {
         guard let mode = model?.mode, visible == hidden else { return }
@@ -203,7 +205,7 @@ final class Nest {
         atHome = true
         model?.land(at: perch, cursor: cursor, now: now)
     }
-    func jump(now: Double) { model?.jump(now: now) }
+    func clickBird(now: Double) { model?.clickBird(now: now) }
     private func dock(now: Double) {
         atHome = true
         model?.place(at: perch, size: size.dimensions, in: home.screen, now: now)
@@ -213,17 +215,20 @@ final class Nest {
         nestVisible = true
         hidden = false
         if model?.isReturning != true { runHome(now: now) }
+        model?.requestLongRest(now: now)
     }
-    private func runHome(now: Double) {
+    private func runHome(now: Double, automatic: Bool = false) {
         guard let position = model?.center else { return }
         if position.distance(to: perch) < 1 { dock(now: now); return }
         atHome = false
-        model?.runHome(to: perch, now: now)
+        model?.runHome(to: perch, now: now, automatic: automatic)
     }
     func tick(now: Double, cursor: CGPoint) {
         guard !hidden, let previous = model?.center else { return }
+        if !nestVisible && model?.automaticReturn == true { model?.setMode(.wander, now: now) }
         let returning = model?.isReturning == true
-        model?.tick(now: now, cursor: cursor, screens: screens)
+        let visiblePerch = nestVisible && model?.mode == .wander ? perch : nil
+        model?.tick(now: now, cursor: cursor, screens: screens, perch: visiblePerch, inNest: atHome && nestVisible)
         if returning { atHome = model?.isReturning == false }
         else if model?.center != previous { atHome = false }
     }

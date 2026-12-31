@@ -89,7 +89,7 @@ final class Perch: NSPanel {
 @MainActor final class BirdView: DragView {
     private weak var displayedBook: SpriteBook?
     private(set) var displayed: Cell?
-    override func click() { controller?.jump() }
+    override func click() { controller?.clickBird() }
 
     private let feathers = CALayer()
     private let body = CALayer()

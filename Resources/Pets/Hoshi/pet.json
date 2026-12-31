@@ -5,7 +5,7 @@
   "eyeOffset": 3,
   "tint": "purple",
   "cardOffset": 12,
-  "motion": { "verticalRun": true },
+  "motion": { "verticalRun": true, "dozing": true },
   "tail": {
     "count": 5,
     "strips": {

@@ -7,9 +7,7 @@
   "cardOffset": 0,
   "motion": {
     "verticalRun": true,
-    "enterLeft": 1,
-    "enterRight": 2,
-    "exit": 0,
+    "dozing": true,
     "lead": 0,
     "trail": 0,
     "peaks": [
@@ -17,13 +15,34 @@
       2
     ],
     "leadTime": 0.1,
-    "trailTime": 0.11,
-    "minPause": 0.28,
-    "maxPause": 0.53
+    "trailTime": 0.11
   },
   "tail": {
     "count": 16,
     "strips": {
+      "sway": [
+        {"image": 10, "rect": [0, 7, 192, 201]},
+        {"image": 10, "rect": [4, 6, 184, 202]},
+        {"image": 10, "rect": [9, 6, 174, 202]},
+        {"image": 10, "rect": [13, 5, 166, 203]},
+        {"image": 10, "rect": [18, 4, 156, 204]},
+        {"image": 10, "rect": [22, 4, 148, 204]},
+        {"image": 10, "rect": [26, 3, 140, 205]},
+        {"image": 10, "rect": [31, 2, 130, 206]},
+        {"image": 10, "rect": [35, 1, 122, 207]},
+        {"image": 10, "rect": [40, 1, 112, 207]},
+        null,
+        {"image": 13, "rect": [40, 1, 112, 207]},
+        {"image": 13, "rect": [35, 1, 122, 207]},
+        {"image": 13, "rect": [31, 2, 130, 206]},
+        {"image": 13, "rect": [26, 3, 140, 205]},
+        {"image": 13, "rect": [22, 4, 148, 204]},
+        {"image": 13, "rect": [18, 4, 156, 204]},
+        {"image": 13, "rect": [13, 5, 166, 203]},
+        {"image": 13, "rect": [9, 6, 174, 202]},
+        {"image": 13, "rect": [4, 6, 184, 202]},
+        {"image": 13, "rect": [0, 7, 192, 201]}
+      ],
       "look-row-9": [
         null,
         null,

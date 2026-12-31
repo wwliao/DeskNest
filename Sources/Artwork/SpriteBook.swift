@@ -58,6 +58,9 @@ final class SpriteBook {
         if pet.motion.verticalRun {
             strips.append(("running-front", Cell.frontRunRow, 8))
         }
+        if pet.motion.dozing {
+            strips.append(("dozing", Cell.dozeRow, 7))
+        }
         for strip in strips {
             let url = folder.appendingPathComponent("Poses/\(strip.name).png")
             let sheet = try Self.png(url)

@@ -24,9 +24,10 @@ enum ReadmeMedia {
     }
 
     static func writeDemos(pet: Pet, book: SpriteBook, nest: (back: CGImage, front: CGImage), to directory: URL) {
-        for mode in Mode.allCases {
+        for mode in Mode.allCases where mode != .wander {
             demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
         }
+        wander(pet: pet, book: book, layers: nest, to: directory.appendingPathComponent("Wander.gif"))
         clickToJump(pet: pet, book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
         nestDemos(pet: pet, book: book, layers: nest, to: directory)
     }
@@ -51,7 +52,7 @@ enum ReadmeMedia {
         let size = PetSize.medium.dimensions
         let start = CGPoint(x: mode == .follow ? 138 : screen.midX, y: 106)
         var bird = Behavior(pet: pet, mode: mode, center: start, size: size,
-                            now: 0, delay: nil, random: TestRandom(seed: 122))
+                            now: 0, delay: nil, random: TestRandom(seed: 2042))
         let ticks: Int
         var samples = [(Int, CGImage)]()
         var seen = Set<Cell>()
@@ -64,7 +65,7 @@ enum ReadmeMedia {
         }
 
         if mode == .relax {
-            ticks = 195
+            ticks = 480
             samples = Preview.relaxSamples(ticks: ticks, next: { time in
                 bird.tick(now: time, cursor: .zero, screens: [screen])
                 return bird.cell
@@ -85,9 +86,52 @@ enum ReadmeMedia {
         switch mode {
         case .observe: precondition((0..<16).allSatisfy { seen.contains(.gaze($0)) })
         case .follow: precondition(seen.contains(Cell(1, 0)) && seen.contains(Cell(4, 2)))
+        case .wander: preconditionFailure("Wander uses a visible nest")
         case .relax: precondition((0..<4).allSatisfy { seen.contains(Cell(3, $0)) })
         }
         Preview.writeGIF(samples, totalTicks: ticks, to: file)
+    }
+
+    // Keep complete trips and the nod into and out of sleep, cutting only
+    // long waits. Start on the perch and loop back to the same landing.
+    private static func wander(pet: Pet, book: SpriteBook, layers: (back: CGImage, front: CGImage), to file: URL) {
+        let size = PetSize.medium.dimensions
+        let home = Home(on: screen)
+        let perch = home.perch(size: size)
+        var bird = Behavior(pet: pet, mode: .wander, center: perch, size: size, now: 0, random: TestRandom(seed: 4))
+        var frames = [(cell: Cell, body: CGRect, perched: Bool)]()
+        var keep = IndexSet()
+        var returned = false
+        for tick in 0..<(600 * 30) {
+            let returning = bird.isReturning
+            bird.tick(now: Double(tick) / 30, cursor: CGPoint(x: -300, y: 0), screens: [screen],
+                      perch: perch, inNest: bird.center == perch)
+            frames.append((bird.cell, bird.alignedBodyFrame, bird.center == perch))
+            if bird.isTraveling { keep.insert(integersIn: max(0, tick - 32)...(tick + 32)) }
+            if returning && !bird.isReturning { returned = true; break }
+        }
+        precondition(returned)
+        if let first = frames.firstIndex(where: { $0.cell.row == Cell.dozeRow && $0.perched }),
+           let last = frames[first...].firstIndex(where: { $0.cell.row != Cell.dozeRow }) {
+            keep.insert(integersIn: max(0, first - 110)...min(first + 135, last))
+            keep.insert(integersIn: max(first, last - 53)...(last + 34))
+        }
+        var samples = [(Int, CGImage)]()
+        var previous: (cell: Cell, body: CGRect, perched: Bool)?
+        var ticks = 0
+        for i in frames.indices where keep.contains(i) || i < 18 {
+            let pose = frames[i]
+            if previous?.cell != pose.cell || previous?.body != pose.body {
+                let frame = demoFrame()
+                frame.draw(layers.back, in: home.frame)
+                book[pose.cell].draw(in: pose.body, on: frame, screen: screen)
+                if pose.perched { frame.draw(layers.front, in: home.frame) }
+                samples.append((ticks, frame.makeImage()!))
+                previous = pose
+            }
+            ticks += 1
+        }
+        Preview.writeGIF(samples, totalTicks: ticks + 20, to: file)
     }
 
     private static func clickToJump(pet: Pet, book: SpriteBook, to file: URL) {
@@ -109,7 +153,7 @@ enum ReadmeMedia {
             if tick == click {
                 let point = CGPoint(x: pointer.x - bounds.minX, y: pointer.y - bounds.minY)
                 precondition(book[nest.model!.cell].contains(point, size: bounds.size))
-                nest.jump(now: time)
+                nest.clickBird(now: time)
             }
             nest.tick(now: time, cursor: pointer)
             let bird = nest.model!
