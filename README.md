@@ -7,12 +7,11 @@
   <a href="#building-from-source">Build from source</a>
 </p>
 
-DeskNest brings **one pet at a time** to your desktop. Pick Hoshi, Tsuki or Yaya
-and watch your bird follow the pointer, explore the desktop on its own
-or curl up for a nap in a nest you can move.
+Choose Hoshi, Tsuki or Yaya to keep you company on your Mac. Your pet can
+follow the pointer, explore the desktop or take a nap in a nest you can move.
 
-DeskNest lives in the menu bar. All artwork is included. You can use the
-app in English or Traditional Chinese.
+DeskNest runs in the menu bar and shows **one pet at a time**.
+It works offline in English and Traditional Chinese.
 
 ## Meet the pets
 
@@ -28,9 +27,8 @@ The first and third words gave the pair their names.
 | <img src="docs/images/Tsuki.png" width="600" alt="Tsuki standing and running to the left, showing her short reddish-brown tail"> | **Tsuki** · Female Black Paradise Flycatcher<br>[*Terpsiphone atrocaudata atrocaudata*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=321833CB5701C5D9)<br><br>Tsuki shares Hoshi’s turquoise eye rings. Her short reddish-brown tail peeks out beneath her chestnut wing. |
 | <img src="docs/images/Yaya.png" width="600" alt="Yaya standing and running to the left, showing his gold-tipped tail"> | **Yaya** · Male Moluccan Eclectus<br>[*Eclectus roratus vosmaeri*](https://avibase.bsc-eoc.org/species.jsp?avibaseid=EF6B3AAA)<br><br>Yaya’s subspecies is known as Vosmaer’s Eclectus. His orange bill stands out against his green feathers. When he runs, red and blue feathers show beneath his wings. In Relax, he faces forward as his gold-tipped tail sways from side to side. |
 
-To switch companions, click the portrait in the menu bar and choose
-**Switch Pet**. Each bird remembers its size, position, mode and preferences
-for Auto Relax and Click Through.
+Choose **Switch Pet** from the menu bar. DeskNest remembers each pet’s
+size, position, mode and settings for Auto Relax and Click Through.
 
 <p align="center">
   <img src="docs/images/DeskNest.gif" width="267" alt="Hoshi sways his tail, waves a wing and looks around from the nest">
@@ -38,37 +36,35 @@ for Auto Relax and Click Through.
 
 ## Features
 
-All pets share the same features. The animations below use Hoshi as an example.
-
-Choose **Observe**, **Follow**, **Relax** or **Wander** from the menu bar.
-You can make your pet jump or send it back to the nest in any mode.
+All three pets share the same four modes and controls. The examples show Hoshi.
+Click the menu bar portrait or right-click your pet to open the menu.
 
 | Feature | Hoshi in action |
 | --- | :---: |
 | **Observe**<br>Your pet stays in place and turns its head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Hoshi tracks a circling pointer while his feet stay planted"> |
-| **Follow**<br>Move the pointer and your pet runs or hops toward it. Pause on another display to bring your pet across. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>Your pet looks around as if watching an insect fly by or crawl near its feet. Between glances, it may sway its tail, tilt its head or wave. You might even catch a tiny hop. Moving the pointer leaves it undisturbed. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi looks both ways, sways his tail and waves"> |
-| **Wander**<br>Your pet explores nearby spots first, then gradually ventures farther. It favors the edges of the screen, pauses to relax and sometimes returns to the nest for a nap. The preview shortens the pauses. | <img src="docs/images/Wander.gif" width="400" alt="Hoshi nods off in the nest, wakes up, hops across the desktop and returns"> |
-| **Sleep**<br>During Relax, Auto Relax or a pause in Wander, your pet may close its eyes briefly or nod off. It sleeps deeply only in the nest. The preview shows all three from left to right, with shorter naps. | <img src="docs/images/Sleep.gif" width="400" alt="Hoshi rests upright on the left, nods and peeks in the middle, and breathes slowly in the nest on the right"> |
-| **Click to Wake or Jump**<br>Click your sleeping pet to wake it in place. Once it’s awake, click again to make it jump. If your pet is returning to the nest, wait for it to land before clicking. | <img src="docs/images/ClickToJump.gif" width="400" alt="The first click wakes Hoshi. The second makes him jump and land in the same spot."> |
-| **Return to Nest**<br>Your pet runs back to the nest and hops in. It faces forward when moving straight up or down. The nest stays in place until your pet lands. Drag your pet to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
+| **Follow**<br>Your pet runs or hops toward the pointer. With the default settings, it follows you to another display after about a second. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
+| **Relax**<br>Your pet looks around as if watching a tiny insect. It may tilt its head, wave or take a little hop. Moving the pointer won’t disturb it. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi looks both ways, sways his tail and waves"> |
+| **Wander**<br>Your pet explores nearby spots first, then wanders farther. It likes the edges of the screen and sometimes heads home for a nap. The preview shortens the pauses. | <img src="docs/images/Wander.gif" width="400" alt="Hoshi wakes in the nest, hops out to explore and returns"> |
+| **Sleep**<br>During Relax, Auto Relax or a pause in Wander, your pet may close its eyes or nod off. Deep sleep happens only in the nest. The preview shortens longer naps. | <img src="docs/images/Sleep.gif" width="400" alt="Hoshi rests upright on the left, nods and peeks in the middle, and breathes slowly in the nest on the right"> |
+| **Click to Wake or Jump**<br>Click a sleeping pet to wake it in place. Click an awake pet to make it jump. | <img src="docs/images/ClickToJump.gif" width="400" alt="The first click wakes Hoshi. The second makes him jump and land in the same spot."> |
+| **Return to Nest**<br>Your pet runs home and hops in. It faces forward when moving straight up or down. Until it lands, the nest stays put and your pet ignores clicks. Drag your pet to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
 | **Drag Your Pet**<br>Drag your pet to a new spot or drop it into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Hoshi into the nest, then drags the rim to move them together"> |
 | **Drag the Nest**<br>Slide the empty nest under your pet’s feet. When you let go, your pet settles into the nest. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Hoshi’s feet. He settles in on release and rides along as the nest moves again."> |
 
-**Auto Relax** is a menu toggle for Observe and Follow. By default, your pet
-switches to Relax after the pointer stays still for 5.5 seconds. Move the
-pointer to resume the selected mode, even during a nap. Adjust the delay
-in Settings.
+**Auto Relax** lets your pet rest after the pointer stays still for 5.5 seconds
+by default. Move the pointer to resume Observe or Follow, even during a nap.
+Change the delay in **Settings** or turn Auto Relax off in the menu bar.
 
-**Click Through** lets clicks pass through your pet and the nest. Turn it
-off in the menu bar to click your pet or drag either one across displays.
+**Click Through** lets you click what’s behind your pet and the nest.
+Turn it off in the menu bar to interact with them again.
 
-In **Wander**, your pet may glance at the pointer when it comes close.
-After you drag your pet, it pauses and starts exploring near the new spot.
-Choose **Return to Nest** for a longer stay.
+In **Wander**, your pet may glance at the pointer as it passes. Drag your pet
+to start exploring a new area, or choose **Return to Nest** for a longer stay.
 
-All pets share one nest. DeskNest remembers where you put it. Hiding the
-nest leaves your pet in place and stops automatic returns until you show it again.
+All pets share one nest. Drag the rim to move it, even to another display.
+DeskNest remembers where you put it.
+Uncheck **Show Nest** to hide it and stop automatic returns. **Return to Nest**
+brings both your pet and the nest back into view.
 
 ## Requirements
 
@@ -77,14 +73,18 @@ macOS 13 or later on a Mac with Apple silicon or an Intel processor.
 ## Installation
 
 1. Open the [latest release](https://github.com/wwliao/DeskNest/releases/latest)
-   and download `DeskNest-Mac-<version>.zip` under **Assets**.
+   and download `DeskNest-Mac-1.2.0.zip` under **Assets**.
 2. Unzip the download and drag `DeskNest.app` into **Applications**.
-3. Open DeskNest, choose a language and a bird, then click **Start DeskNest**.
+3. Open DeskNest. On first launch, choose a language and a pet, then click
+   **Start DeskNest**.
 
 DeskNest is signed locally and has not been notarized by Apple.
-If macOS blocks the first launch, see the [installation guide](docs/Installation.txt)
-for help interpreting the alert and deciding whether to use **Open Anyway**.
-The Mac ZIP includes the same guide as `README.txt` in English and Traditional Chinese.
+If macOS blocks the first launch, the [installation guide](docs/Installation.txt)
+explains when to use **Open Anyway**. The ZIP includes this guide in English and
+Traditional Chinese as `README.txt`.
+
+Look for your pet’s portrait in the menu bar. DeskNest has no Dock icon.
+To start it automatically, turn on **Launch at Login** in **Settings**.
 
 ## Privacy
 

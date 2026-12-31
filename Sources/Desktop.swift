@@ -209,8 +209,10 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         if let pet = nest.selected {
             panel.title = pet.name
             bird.setAccessibilityLabel(pet.name)
-            bird.setAccessibilityHelp(tr("Click to jump. Drag to move, or drop into the nest. Right-click for the menu.",
-                                         "點一下跳躍，拖曳可移動，拖到小窩放開即可回巢。按右鍵開啟選單。"))
+            bird.setAccessibilityHelp(tr(
+                "If your pet is asleep, click to wake it. If it’s awake, click to make it jump. " +
+                "Drag to move, or drop into the nest. Right-click for the menu.",
+                "睡著時，點一下就能喚醒牠。醒著時，點一下就會跳。拖曳可移動，拖到小窩放開即可回巢。按右鍵開啟選單。"))
             status.button?.image = nest.hidden ? hiddenIcon : books[pet]?.menuBarIcon
             status.button?.toolTip = "DeskNest · " + pet.name + (nest.hidden ? tr(" (hidden)", "（已隱藏）") : "")
         } else {
@@ -386,6 +388,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         let contextMenu = NSMenu()
         for choice in Language.allCases {
             language.choice = choice
+            let help = bird.accessibilityHelp() ?? ""
+            precondition(help.contains(tr("to wake", "喚醒")) && help.contains(tr("jump", "跳")))
             buildMenu(menu)
             precondition(menu.item(withTitle: tr("Return to Nest", "回巢")) != nil)
             precondition(menu.item(withTitle: tr("Show Nest", "顯示小窩"))?.state == .on)
