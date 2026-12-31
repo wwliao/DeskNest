@@ -1,6 +1,6 @@
 ---
 name: desknest-pet-art
-description: DeskNest pet registration, palette and contour edits, feet and ankles, separate tails, size changes, blurry or clipped poses and menu portraits.
+description: DeskNest pet registration, palette and contour edits, feet and ankles, sleep poses, separate tails, size changes, blurry or clipped poses and menu portraits.
 ---
 
 # Work on pet artwork
@@ -11,6 +11,7 @@ Start with a [reference](references/pose-review.md#establish-a-reference) for ea
 
 - [Colors and contours](references/pose-review.md#color-and-contour-changes) for fills, ink and alpha.
 - [Feet and takeoff](references/pose-review.md#feet-and-takeoff) for broken ankles, toe placement or sliding. For a bird floating in the nest, check [perch alignment](../desknest-nest-art/SKILL.md#nest-and-perch).
+- [Sleep poses](../desknest-motion/SKILL.md#sleep-and-waking) for nods, crouching, toe coverage and breathing.
 - [Separate tails](references/pose-review.md#separate-tails) for layer alignment and clipping. Check [tail motion](../desknest-motion/SKILL.md#tail-motion) for timing and direction.
 
 Finish with the [visual checks](references/pose-review.md#visual-checks) and [verification](../desknest-verify/SKILL.md).

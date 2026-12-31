@@ -5,9 +5,21 @@ description: DeskNest tests, app builds, artwork and README previews, packaging 
 
 # Verify DeskNest
 
-For changes confined to developer docs, skills or their helpers, follow the [documentation checks](../../../AGENTS.md#finish-the-change) and stop there. For app changes, use the [build commands](../../../DEVELOPMENT.md).
+## Developer docs and helpers
+
+Follow the [documentation checks](../../../AGENTS.md#finish-the-change).
+For [studio.swift](../desknest-create-pet/scripts/studio.swift) plan or inventory changes,
+copy [Tsuki’s poses](../../../Resources/Pets/Tsuki/Poses) into a temporary revision
+and test both [plans](../desknest-create-pet/references/production.md#start-a-revision).
+
+1. With `--vertical-run --dozing`, inventory must accept the complete set and reject it when `dozing.png` is missing.
+2. Regenerate the plan with only `--vertical-run`. Inventory must accept the remaining set and reject the restored strip.
+
+Stop here if only developer docs, skills or helpers changed.
 
 ## Code and assets
+
+Use the [build commands](../../../DEVELOPMENT.md) from the project root.
 
 1. For a regression test, show that it catches the original defect and passes with the fix. Match the same view and zoom for visual comparisons.
 2. Run `./test.sh`. It compiles a subset of the app. If a shared Swift file moved or was added, check the explicit source lists in [test.sh](../../../test.sh) and [preview.sh](../../../preview.sh).
@@ -17,11 +29,11 @@ For changes confined to developer docs, skills or their helpers, follow the [doc
 
 ## Visual changes
 
-Run `./preview.sh` with the current build. Inspect each affected pet at every size in `build/preview-images/`. These stills show neutral poses. `dist/DeskNest.gif` samples Relax.
+Follow [README previews](../../../DEVELOPMENT.md#readme-previews) to render the current build. Inspect the neutral pose and any sleep sheet at every affected size. For [Wander](../desknest-motion/SKILL.md#wander) or [sleep](../desknest-motion/SKILL.md#sleep-and-waking) timing, replay the full sequence. The GIFs show excerpts.
 
 For a specific action, replay the affected transition with the actual sprite book and motion engine. Check the [pose sequence](../desknest-pet-art/references/pose-review.md#visual-checks) and label the pet and travel direction in previews. For palette edits, include the [color comparison](../desknest-pet-art/references/pose-review.md#color-and-contour-changes).
 
-For published images, follow the [README preview workflow](../../../DEVELOPMENT.md#readme-previews) or the [social preview checks](../desknest-nest-art/SKILL.md#github-social-preview).
+For the GitHub banner, follow the separate [social preview checks](../desknest-nest-art/SKILL.md#github-social-preview).
 
 ## Distribution
 

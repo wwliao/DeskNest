@@ -34,6 +34,10 @@ Check headings 0, 4, 8 and 12 against up, right, down and left. Inspect intermed
 
 The extended sheet has no front stride. Row 7 is a work animation. With only the sheet, omit `motion.verticalRun` and `running-front.png` so vertical returns use one hop. If separate front artwork is available, check its [footwork](../desknest-pet-art/references/pose-review.md#feet-and-takeoff) before enabling it. Verify the chosen [return route](../desknest-motion/SKILL.md#return-to-nest) after registration.
 
+## Sleep poses
+
+The extended sheet has no dozing strip. With only the sheet, omit `motion.dozing` and `dozing.png`. Verify a brief rest using the pet’s closed-eye idle pose. If the artist supplies [sleep poses](../../../DEVELOPMENT.md#sleep-poses), check [both gestures](../desknest-motion/SKILL.md#sleep-and-waking) before enabling them.
+
 ## Decide how to render the pet
 
 The checker's percentages include tails and other moving parts. Use them to find suspect poses. Measure torso stability separately in the [pose review](../desknest-pet-art/references/pose-review.md).

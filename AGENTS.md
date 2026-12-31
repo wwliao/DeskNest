@@ -10,7 +10,7 @@ Keep file import and asset management out of the user interface.
 
 Read the matching skills before editing. Reproduce reported defects in the exact transition or view that failed. Run commands from the DeskNest root.
 
-- [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, Follow, jumps, Return to Nest routes, tail movement and Relax timing.
+- [Motion](.agents/skills/desknest-motion/SKILL.md) for gaze, Follow, Wander, jumps, return routes, tail movement, Relax and sleep timing.
 - [Session state](.agents/skills/desknest-session/SKILL.md) for selection, preferences, display changes, visibility, nest movement and return locks or cancellation.
 - [Interface](.agents/skills/desknest-ui/SKILL.md) for menus, windows, localization, pointer handling and Launch at Login.
 - [Create a pet](.agents/skills/desknest-create-pet/SKILL.md) from a brief or reference image.

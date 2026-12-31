@@ -9,7 +9,7 @@ Route an existing `spritesheet-extended.png` to [sheet import](../desknest-impor
 
 ## Plan the character
 
-1. Choose an unused ID following [Pet settings](../../../DEVELOPMENT.md#pet-settings). Plan a front run for new artwork unless the design calls for a single hop on vertical returns.
+1. Choose an unused ID following [Pet settings](../../../DEVELOPMENT.md#pet-settings). Plan a front run unless the bird should hop on vertical returns. Plan [sleep poses](../../../DEVELOPMENT.md#sleep-poses) and a separate tail for [Relax sway](../../../DEVELOPMENT.md#relax-sway) independently.
 2. [Create a work folder and plan](references/production.md#start-a-revision) or resume the requested revision. Record the species, personality, reference images, colors, markings, expression and left-right differences. Identify details that must stay visible at Small.
 3. Show the target size, [pose sequence](references/production.md#draw-the-poses) and file list. Resolve any missing design choices that would change the drawing. For a planning request, stop here.
 
@@ -23,7 +23,7 @@ Wait for the owner to approve the appearance, proportions and perch position. Sa
 
 Reuse the approved face and proportions. Follow the [pose sequence and reuse guidance](references/production.md#draw-the-poses). Make a short prototype with a blink, both side runs, a jump, a tilt, the four cardinal looks and **all four wave frames**. For a planned front run, show a complete stride into the jump with the nest directly below the bird. Run the [prototype checks](references/production.md#check-the-frames) and show the owner a timed preview at Medium.
 
-In the Relax preview, place an occasional wave at a randomly chosen pause between completed blinks, glances or tilts. Start and end in neutral. Include at least one full wave so the owner can judge the transition. Leave the app scheduler unchanged.
+Choose a continuous Relax excerpt with a complete wave from neutral and back. Keep the app scheduler unchanged. Preview each planned [sleep gesture](../desknest-motion/SKILL.md#sleep-and-waking) and [tail sweep](../desknest-motion/SKILL.md#tail-motion) before approval.
 
 Wait for approval of the movement and transitions. Record the approved preview and timing in `approval.motion`. If the base design changes, revisit both approvals. If only a gesture changes, review that transition again.
 

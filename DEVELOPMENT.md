@@ -5,9 +5,9 @@ development copy before rebuilding. No external assets or packages are required.
 
 | Command | Result |
 | --- | --- |
-| `./test.sh` | Check the catalog, PNGs, gaze, travel, relaxation, switching, saved positions and nest state |
+| `./test.sh` | Check the catalog, PNGs, all four modes, sleep and waking, switching, saved positions and nest state |
 | `./build.sh` | Build and locally sign the universal executable under `build/DeskNest.app` |
-| `./preview.sh` | Render the size previews, full-body portraits, feature demos and `dist/DeskNest.gif` |
+| `./preview.sh` | Render [size and sleep previews, pet portraits and feature demos](#readme-previews) |
 | `./package.sh` | Verify and package the app and source separately |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --check-bundle` | Check version labels, licenses and artwork without a window server |
 | `build/DeskNest.app/Contents/MacOS/DeskNest --smoke-test` | Check panels, picker and menus in a logged-in graphical session, then quit without saving preferences |
@@ -18,8 +18,9 @@ For the checks required by each change, see [Verification](.agents/skills/deskne
 ## Project map
 
 - `Sources/Catalog.swift` holds language settings and translated labels.
-- `Sources/Behavior.swift` controls the single active animation. The selected mode is distinct from a temporary Relax interval.
-- [Wander.swift](Sources/Wander.swift) chooses stops and rest times. The first exploration step is at most 1.5 frame widths. Each completed stop adds 0.35 up to 3.25, capped at 28% of the display width. Returns use the existing route to the perch.
+- [Behavior.swift](Sources/Behavior.swift) runs the selected mode. Auto Relax temporarily changes `activeMode` in Observe and Follow. Wander uses the same resting gestures between trips.
+- [Wander.swift](Sources/Wander.swift) chooses stops, departure times and when to return. Each completed stop expands the search around the bird up to a limit based on its size and display width. A return uses the existing route to the perch.
+- [Checks.swift](Tests/Checks.swift) replays Relax gestures and Auto Relax transitions. [WanderChecks.swift](Tests/WanderChecks.swift) covers exploration, returns, sleep poses and waking.
 - `Sources/Nest.swift` stores a profile per stable pet ID and one active ID. A missing pet coordinate denotes a perched bird. The shared nest center defaults to the lower right of the main display. `Home` leaves room for a Large bird and derives the perch from the nest frame.
 - `Sources/Desktop.swift` creates the bird and two nest layers. `Sprites.swift` handles dragging. Both nest layers check `Nest.canMoveNest` through the controller, and the model rejects moves during a return. `Menus.swift` and `Views.swift` implement the bilingual controls.
 - `Sources/About.swift` reads the release version and the two bundled licenses. The About window shows `CFBundleShortVersionString`. Keep the build number in `CFBundleVersion` for distribution.
@@ -40,14 +41,14 @@ anywhere on the rim. Both drops and Return to Nest use `Behavior.land`.
 
 Add one self-contained folder under [Resources/Pets](Resources/Pets). Use
 [Tsuki](Resources/Pets/Tsuki/pet.json) for a single body layer,
-[Yaya](Resources/Pets/Yaya/pet.json) for occasional tail poses or
+[Yaya](Resources/Pets/Yaya/pet.json) for a tail that shares artwork between turns and sways or
 [Hoshi](Resources/Pets/Hoshi/pet.json) for a tail that extends past the body.
 
 | Path relative to the pet folder | What to ship |
 | --- | --- |
 | `pet.json` | DeskNest identity, picker settings, motion and optional tail placements |
 | `portrait.png` | Square transparent headshot, at least 40 pixels per side for a 20 pt menu item |
-| `Poses/` | Eight base strips from [SpriteBook.strips](Sources/Artwork/SpriteBook.swift) plus `running-front.png` and `dozing.png` when [enabled](#pet-settings) |
+| `Poses/` | Eight base strips from [SpriteBook.strips](Sources/Artwork/SpriteBook.swift) plus optional [front runs](#pet-settings) and [sleep poses](#sleep-poses) |
 | `tail.png` | Optional horizontal strip of pre-drawn tail poses behind the body |
 
 Use a transparent 336 × 364 pixel tile for each body frame. This corresponds
@@ -56,8 +57,8 @@ Align the torso and feet before export. Keep the origin and body scale fixed
 when a wing or tail extends. Save final colors, contours and both travel
 directions. The loader slices each strip without scaling. It reuses the first
 idle frame for neutral. The base set has 50 drawings and 51 body keys.
-With the front run it has 58 drawings and 59 body keys. Dozing adds seven drawings and keys. Each tail variant
-adds a key to the same frame table and reuses the body image and hit mask.
+Each optional body frame adds one drawing and one key. Each tail variant
+adds a key and reuses the body image and hit mask.
 
 ### Pet settings
 
@@ -71,38 +72,33 @@ the card drawing and its shadow together.
 Measure the eye line downward from the top of the logical body. Set
 `eyeOffset` to 104 minus that measurement.
 
-Use `"motion": {}` for a standard three-frame tilt and a vertical hop.
-Override only the fields that differ from the [shared defaults](Sources/Artwork/Pet.swift).
-Column numbers in `tilt.png` start at zero. Times are in seconds.
+Use `"motion": {}` for a standard three-frame tilt, a vertical hop and
+brief closed-eye rests. Override only the fields that differ from the
+[MotionProfile defaults](Sources/Artwork/Pet.swift). A tilt can follow a scan.
+Map `lead`, each entry in `peaks` and `trail` to zero-based columns in
+`tilt.png`. Set `leadTime`, `minPause`, `maxPause` and `trailTime` in seconds.
 
-| Action | Default settings |
-| --- | --- |
-| Glance | Start and end in neutral. Use adjacent gaze headings to track a moving target. Reserve `tilt.png` for a separate tilt after the scan. |
-| Tilt | Play `lead` (0), one of `peaks` (`[1]`), then `trail` (2). |
-| Timing | `leadTime` is 0.12 and `trailTime` is 0.13. Hold the peak between `minPause` (1.2) and `maxPause` (2.2). |
-
-For front-facing runs on vertical returns, set `motion.verticalRun` to
-`true` and ship eight frames in `Poses/running-front.png`. Omit the flag
-and strip for pets that hop the entire vertical route. Both variants use
-`jumping.png` for the hop. See [Return to Nest](.agents/skills/desknest-motion/SKILL.md#return-to-nest)
+For front-facing runs on vertical returns and Wander trips, set
+`motion.verticalRun` to `true` and ship eight frames in
+`Poses/running-front.png`. Omit the flag and strip for pets that hop
+the entire vertical return. Both variants use `jumping.png` for the hop.
+See [Return to Nest](.agents/skills/desknest-motion/SKILL.md#return-to-nest)
 for route selection and timing.
 
-Set `motion.dozing` to `true` to enable `Poses/dozing.png`. Its seven
-closed-eye frames show three increasing head dips (0–2), the deepest
-nod (3), a partial crouch (4) and two low, forward-facing breathing
-poses (5–6). Light dozing alternates a downward nod with
-an upright recovery and a half-open glance. Deep sleep skips the quick
-nod and keeps the bill centered through each breath.
-Keep the toes planted as the belly gradually covers them. Keep the feet
-still through both breaths and tuck the tail. Without this strip and flag,
-the bird uses its own idle frames for closed-eye rests in all three
-behaviors. See the [motion checks](Tests/WanderChecks.swift).
+### Sleep poses
 
-In uninterrupted Relax and Auto Relax, allow 75–135 seconds after a
-rest before the next eligible blink. A doze becomes possible after one
-minute and a nest nap after three. With all three available, the odds
-are 50% brief rest, 28% doze and 22% nap. Wander makes one attempt per
-stop (20% on the desktop, 65% in the nest) if time permits.
+Every pet uses its own `idle.png` for brief rests. To add nodding and nest
+naps, set `motion.dozing` to `true` and ship `Poses/dozing.png`. Arrange
+seven closed-eye frames from left to right. Columns 0–2 lower the head,
+3 is the deepest nod, 4 is a partial crouch and 5–6 form the breathing pair.
+The two gestures take different paths through the strip. Check both in
+[sleep playback](.agents/skills/desknest-motion/SKILL.md#sleep-and-waking).
+
+For timing and probabilities, see `RelaxMotion` in [Behavior.swift](Sources/Behavior.swift).
+In Relax and Auto Relax, longer rests become possible over time. The bird
+can still rest briefly. Wander considers a rest once per stop and checks
+how much time remains before departure.
+Only a bird perched in a visible nest can take a deep nap.
 
 ### Separate tails
 
@@ -123,8 +119,8 @@ For `running-left` and `running-right`, supply four placements if the tail
 repeats on the second step. Supply all eight when the steps differ.
 The body strip always has eight frames.
 
-The front run always hides the separate tail. [TailPlan](Sources/Artwork/Tail.swift)
-rejects `running-front` as a tail key even when the body strip is enabled.
+Front runs and sleep poses hide the separate tail. [TailPlan](Sources/Artwork/Tail.swift)
+rejects `running-front` and `dozing` as tail keys even when the body strips are enabled.
 
 Tail rectangles use logical units from the **bottom left** of the body.
 The default `[0, 0, 192, 208]` aligns a body-sized overlay. A rectangle
@@ -142,15 +138,15 @@ supply these overrides in `tail.strips`.
 
 - `follow-hop` covers all five jump frames.
 - `landing-left` and `landing-right` each cover jump columns 1–3. The name
-  describes the bird’s travel direction toward the perch.
+  describes the direction of travel. Wander reuses them for sideways hops,
+  including the hop out of the nest.
 
 #### Relax sway
 
 `tail.strips.sway` uses the neutral body. Supply 21 placements from far left
 to far right. Match the center entry to the resting tail, using `null` for
-a tucked tail. Each sweep takes 2.8 seconds. Allow at least 1.5 seconds
-before the next scan. See [tail motion](.agents/skills/desknest-motion/SKILL.md#tail-motion)
-for playback checks.
+a tucked tail. See [tail motion](.agents/skills/desknest-motion/SKILL.md#tail-motion)
+for timing and playback checks.
 
 ## Illustration and sources
 
@@ -168,13 +164,18 @@ Small icons use a simplified weave.
 
 ## README previews
 
-Run `./preview.sh` to render the README animations with Hoshi. A catalog
+Run `./preview.sh` after building. In `build/preview-images/`, each pet
+has a neutral pose at each size. Pets with [sleep poses](#sleep-poses)
+also have a `<pet>-<size>-Doze.png` sheet with neutral followed by the
+seven poses. These sheets include the nest rim.
+
+The README animations feature Hoshi by default. A catalog
 without Hoshi uses the first pet in picker order. Pass a pet ID, for example
 `./preview.sh Yaya`, to change only the eight feature demos. Each run
-replaces the generated files in `dist/`.
+replaces the demos in `dist/`. Run the default command again after a
+pet-specific preview before copying Hoshi’s demos into the README.
 
-After [visual verification](.agents/skills/desknest-verify/SKILL.md#visual-changes),
-review the affected outputs in `dist/` against [README.md](README.md).
+Review the affected outputs in `dist/` against [README.md](README.md).
 
 - `DeskNest.gif` shows 21 continuous seconds of Hoshi in the nest. Both
   this loop and `Relax.gif` use excerpts around a wave. For frequency
@@ -189,9 +190,9 @@ review the affected outputs in `dist/` against [README.md](README.md).
   complete Relax wave. In the nest loop, watch for a short pause facing
   forward between a scan and a head tilt, then a longer hold at the peak.
   In Click to Jump, check that he lands where he started.
-- In Wander, check the nod, breathing, wake-up, hop out and return. Long
-  pauses are cut from the preview. Review each `*-Doze.png` sheet in
-  `build/preview-images/` at all three sizes.
+- In `Wander.gif`, check the descent into a nest nap, breathing, wake-up,
+  hop out and return. The demo cuts long pauses. Use the
+  [Wander checks](.agents/skills/desknest-motion/SKILL.md#wander) for timing and range.
 - In Return to Nest, check the side run, hop and landing. In both drag demos,
   the feet should stay visible until the first release, then remain behind
   the rim throughout the second drag.

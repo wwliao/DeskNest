@@ -1,6 +1,6 @@
 ---
 name: desknest-session
-description: DeskNest selection, saved preferences, reset, display changes, visibility, nest position and Return to Nest locks, cancellation or restoration.
+description: DeskNest selection, saved preferences, reset, display changes, visibility, nest position, Wander and Return to Nest locks, cancellation or restoration.
 ---
 
 # Change session state
@@ -11,7 +11,7 @@ Start with empty DeskNest preferences in an isolated test. The chooser should ap
 
 ## Save and switch pets
 
-Decide what should survive switching pets and relaunching. In [Nest.swift](../../../Sources/Nest.swift), put individual settings in `PetOptions` and shared settings in `Preferences`. Keep temporary visibility on the live session.
+Decide what should survive switching pets and relaunching. In [Nest.swift](../../../Sources/Nest.swift), put individual settings in `PetOptions` and shared settings in `Preferences`. Keep the bird’s temporary visibility on the live session. Save nest visibility in shared preferences.
 
 Save the selected folder ID as a string. Check that changing a display name preserves its profile and that a missing ID opens the picker. Capture `Nest.preferences` before replacing the active model. Follow [SessionTests.swift](../../../Tests/SessionTests.swift) to give the pets different settings, switch back and forth, then recreate the session from the saved snapshot. Check each setting after both transitions. In particular, change the shared delay while one pet has Auto Relax disabled. Switching pets must preserve that switch and the shared delay.
 
@@ -28,6 +28,23 @@ Drag the nest across displays with a perched bird and with an empty nest. Only a
 ## Change visibility
 
 Hide the nest and verify that the bird stays put. Hide the bird too, then invoke Return to Nest. Both should reappear immediately. The bird should return from its current position to the saved nest.
+
+## Wander
+
+Use [checkWanderSession](../../../Tests/WanderChecks.swift) as a fixture for these transitions.
+
+- Switch pets or restore a snapshot away from the nest. Preserve Wander and
+  the saved position. Start a fresh exploration there. Leave pending trips
+  and sleep timers out of preferences.
+- Hide the nest during an automatic return. On the next tick the bird
+  should stop in place. Keep the nest hidden and check that the bird
+  explores without returning. Changing modes also cancels an automatic return.
+- Choose Return to Nest during an automatic return. The route should
+  continue as a manual return. A subsequent mode change must let it finish.
+- Compare the departure deadlines in [WanderMotion.settle](../../../Sources/Wander.swift).
+  Return to Nest should schedule a longer stay than an automatic return,
+  even when already perched. Measure the deadline separately from the
+  final gesture and look toward the next stop.
 
 ## Return to Nest
 

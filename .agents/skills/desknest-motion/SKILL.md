@@ -5,7 +5,7 @@ description: DeskNest gaze, Follow travel, Wander, dozing, jumps, Return to Nest
 
 # Change pet motion
 
-Reproduce the transition in [Tests/Checks.swift](../../../Tests/Checks.swift) with explicit timestamps, cursor positions and visible screen frames in points. Drive [Behavior.tick](../../../Sources/Behavior.swift) for isolated motion and `Nest.tick` for a full return. Use the existing seeded `TestRandom` for gestures so a failing sequence can be replayed.
+Reproduce the transition with explicit timestamps, cursor positions and visible screen frames in points. Use [Behavior.tick](../../../Sources/Behavior.swift) for individual gestures and [Nest.tick](../../../Sources/Nest.swift) for session transitions. For desktop timing, advance by `1 / Double(nest.rate)` while the clock is running. Record the [TestRandom](../../../Tools/TestRandom.swift) seed for replay.
 
 ## Gaze and travel
 
@@ -40,7 +40,7 @@ Move the pointer by one point. Check that the chosen behavior resumes on that ti
 
 ## Relax gestures
 
-Sample durations when scheduling each gesture. Set the tilt columns and durations in the manifest. Verify each configured peak appears between the lead and trail poses. Check the seeded five-minute sequence for varied glance holds and occasional double blinks and tilts. Look for an open frame between paired blinks and a complete turn, hold and return. After a long pause, resume without replaying missed gestures.
+Sample durations when scheduling each gesture. Set the tilt columns and durations in the manifest. Verify each configured peak appears between the lead and trail poses. Check the [seeded five-minute sequence](../../../Tests/Checks.swift) for varied glance holds and occasional double blinks and tilts. Look for an open frame between paired blinks and a complete turn, hold and return. After a long pause, resume without replaying missed gestures.
 
 Replay both directions at 30 Hz. Check that the first and last gaze
 poses are sustained looks. Enter and leave a scan directly from neutral,
@@ -61,26 +61,50 @@ Auto Relax should yield to the pointer. Check that a nap postpones a hop.
 
 Check that each wave starts and ends in neutral and completes both sweeps without interrupting another gesture. Move the pointer while the wing is raised in Auto Relax. Observe and Follow must resume on that tick. In manual Relax the wave should finish.
 
-## Wander and naps
+## Wander
 
-Run [WanderChecks.swift](../../../Tests/WanderChecks.swift) through the test suite.
-Watch the Wander preview with the actual sprite book. Check the pause facing
-each destination, the hop over the rim and the landing behind it. On a left
-hop, Hoshi’s feathers must stay on the right until tucked. Reverse this
-check for a right hop.
+Replay [WanderChecks.swift](../../../Tests/WanderChecks.swift) at each size.
+Measure each trip from one stop to the next. Count a hop followed by a
+run as one trip. Exclude returns to the perch from the
+[local range limit](../../../Sources/Wander.swift).
 
-Review every size in the generated `*-Doze.png` sheets. Compare the closed
-eyes, bill, crest, shoulders and planted feet through the deepest nod.
-Compare dozing and sleeping on the same background without the rim.
-During a doze the body stays upright, the toes remain visible and the
-head dips, rebounds and occasionally peeks. In a nest nap the bird
-keeps its bill centered and breathes without a repeated nod. Only
-the deep crouch should spread the wings and breast into a wide oval.
-Check the transition back to standing for sudden changes in beak width
-or crest size. Review the same frames without the rim. Belly feathers should gradually
-cover both feet, with just the toe tips visible at the deepest crouch.
-Breathing must leave the toes in place. Click during a nod or nap, check
-that the bird wakes in place, then click again after its eyes open to jump.
-Hide the nest during a nap and check that the bird stands up
-at the same point. In Auto Relax, move the pointer mid-nod and check for
-an immediate gaze or Follow step.
+- Start at the nest, then drag the bird to a new spot. Both starts should
+  allow a pause and a short first trip. Later stops may reach farther.
+  Check that canceling a plan leaves the range unchanged.
+- Move the pointer near the destination before takeoff. The bird should
+  abandon that spot. A glance at a nearby pointer must leave Wander active.
+- Watch the bird face its destination, hop over the rim and land behind
+  it on return. On a left hop, Hoshi’s feathers should stay on the right
+  until tucked. Reverse this check for a right hop.
+
+Check [Wander session state](../desknest-session/SKILL.md#wander) for
+return locks, interruptions and saved positions.
+
+## Sleep and waking
+
+For frequency changes, replay uninterrupted sessions on the desktop
+and in the nest. Use the same pets, seeds and durations before and after.
+Count brief rests, dozes and deep naps separately. Report time asleep as
+a share of the session. Exclude blinks and count a peek between nods as
+part of the same doze.
+
+Use the twenty-minute Relax replay in [WanderChecks.swift](../../../Tests/WanderChecks.swift)
+to check the awake interval and a brief rest after a deep nap. In Wander,
+check at most one rest per stop and let the gesture finish before departure.
+A pet without [sleep poses](../../../DEVELOPMENT.md#sleep-poses) should
+use only its own idle frames for brief rests.
+
+For artwork changes, inspect each size in the [sleep previews](../../../DEVELOPMENT.md#readme-previews).
+Replay the same poses without the rim to expose both feet.
+
+- During a doze, keep the body upright and toes visible. Watch the head
+  dip and rebound. The eyes should occasionally open halfway.
+- During a nest nap, keep the bill centered as the body widens into an
+  oval. The belly should gradually cover both feet down to the toe tips.
+  During breathing, the toes stay planted and the head stops nodding.
+- On waking, check for sudden changes in bill width or crest size.
+  Hide the nest during a nap and check that the bird stands up in place.
+
+Check [clicks during sleep](../desknest-ui/SKILL.md#pointer-handling).
+In Auto Relax, move the pointer mid-nod and check for an immediate
+return to Observe or Follow.
