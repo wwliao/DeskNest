@@ -171,7 +171,7 @@ seven poses. These sheets include the nest rim.
 
 The README animations feature Hoshi by default. A catalog
 without Hoshi uses the first pet in picker order. Pass a pet ID, for example
-`./preview.sh Yaya`, to change only the eight feature demos. Each run
+`./preview.sh Yaya`, to change only the feature demos. Each run
 replaces the demos in `dist/`. Run the default command again after a
 pet-specific preview before copying Hoshi’s demos into the README.
 
@@ -189,10 +189,14 @@ Review the affected outputs in `dist/` against [README.md](README.md).
 - In the mode demos, check Hoshi’s gaze, Follow direction changes and a
   complete Relax wave. In the nest loop, watch for a short pause facing
   forward between a scan and a head tilt, then a longer hold at the peak.
-  In Click to Jump, check that he lands where he started.
 - In `Wander.gif`, check the descent into a nest nap, breathing, wake-up,
   hop out and return. The demo cuts long pauses. Use the
   [Wander checks](.agents/skills/desknest-motion/SKILL.md#wander) for timing and range.
+- In `Sleep.gif`, compare the brief rest, nod and nest nap from left to
+  right. Check that Hoshi peeks after nodding and stays low behind the rim
+  while breathing. The loop skips repeated nods and breaths.
+- In `ClickToJump.gif`, the first click should wake Hoshi in place.
+  The second should make him jump and land where he started.
 - In Return to Nest, check the side run, hop and landing. In both drag demos,
   the feet should stay visible until the first release, then remain behind
   the rim throughout the second drag.

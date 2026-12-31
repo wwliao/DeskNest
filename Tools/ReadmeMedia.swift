@@ -28,6 +28,7 @@ enum ReadmeMedia {
             demo(mode, pet: pet, book: book, to: directory.appendingPathComponent(mode.rawValue + ".gif"))
         }
         wander(pet: pet, book: book, layers: nest, to: directory.appendingPathComponent("Wander.gif"))
+        sleep(pet: pet, book: book, layers: nest, to: directory.appendingPathComponent("Sleep.gif"))
         clickToJump(pet: pet, book: book, to: directory.appendingPathComponent("ClickToJump.gif"))
         nestDemos(pet: pet, book: book, layers: nest, to: directory)
     }
@@ -134,32 +135,112 @@ enum ReadmeMedia {
         Preview.writeGIF(samples, totalTicks: ticks + 20, to: file)
     }
 
+    // Compare complete rests at desktop speed, skipping repeated nods and breaths.
+    private static func sleep(pet: Pet, book: SpriteBook, layers: (back: CGImage, front: CGImage), to file: URL) {
+        let size = PetSize.medium.dimensions
+        let home = Home(on: screen, center: CGPoint(x: 392, y: 50))
+        let perch = home.perch(size: size)
+        var bird = Behavior(pet: pet, mode: .relax, center: perch, size: size, now: 0, random: TestRandom(seed: 3))
+        let frames = (0..<(1200 * 30)).map { tick -> Cell in
+            bird.tick(now: Double(tick) / 30, cursor: .zero, screens: [screen], perch: perch, inNest: true)
+            return bird.cell
+        }
+        let rests = frames.split { cell in
+            cell.row != Cell.dozeRow && !(cell.row == 0 && (1...3).contains(cell.col))
+        }.filter { $0.count > 60 && $0.endIndex < frames.endIndex }
+        guard let brief = rests.first(where: { !$0.contains { $0.row == Cell.dozeRow } }) else {
+            preconditionFailure("Missing brief rest in Relax")
+        }
+        var clips = [Array(brief)]
+        if pet.motion.dozing {
+            let upright = Cell(Cell.dozeRow, 0), breath = Cell(Cell.dozeRow, 5)
+            guard let nod = rests.first(where: { $0.contains(Cell(Cell.dozeRow, 3)) }),
+                  let peek = nod.firstIndex(of: Cell(0, 3)),
+                  let settled = nod[peek...].firstIndex(of: upright),
+                  let rise = nod.lastIndex(of: upright),
+                  let nap = rests.first(where: { $0.contains(breath) }) else {
+                preconditionFailure("Missing nod or nest nap in Relax")
+            }
+            let breaths = nap.indices.filter { frames[$0] == breath && frames[$0 - 1] != breath }
+            precondition(breaths.count >= 3)
+            clips.append(Array(nod[..<min(settled + 30, rise)]) + Array(nod[rise...]))
+            clips.append(Array(nap[..<breaths[2]]) + Array(nap[breaths.last!...]))
+        }
+
+        let ticks = clips.map(\.count).max()! + 45
+        var samples = [(Int, CGImage)]()
+        var previous = [Cell]()
+        for tick in 0..<ticks {
+            let i = tick - 18
+            let cells = clips.map { $0.indices.contains(i) ? $0[i] : .neutral }
+            if cells == previous { continue }
+            let frame = demoFrame()
+            if pet.motion.dozing { frame.draw(layers.back, in: home.frame) }
+            for (index, cell) in cells.enumerated() {
+                let x = screen.midX + CGFloat(index - cells.count / 2) * (perch.x - screen.midX)
+                let bounds = CGRect(x: x - size.width / 2, y: perch.y - size.height / 2,
+                                    width: size.width, height: size.height)
+                book[cell].draw(in: bounds, on: frame, screen: screen)
+            }
+            if pet.motion.dozing { frame.draw(layers.front, in: home.frame) }
+            samples.append((tick, frame.makeImage()!))
+            previous = cells
+        }
+        Preview.writeGIF(samples, totalTicks: ticks, to: file)
+    }
+
     private static func clickToJump(pet: Pet, book: SpriteBook, to file: URL) {
         let nest = Nest(preferences: nil, pets: [pet], screens: [screen], now: 0)
         let center = CGPoint(x: screen.midX, y: 106)
-        nest.select(pet, now: 0)
+        nest.select(pet, now: 0, random: TestRandom(seed: 3))
         nest.drag(to: center, cursor: center, now: 0)
         nest.setMode(.relax, now: 0)
         let bounds = nest.model!.bodyFrame
         let start = CGPoint(x: center.x + 116, y: center.y - 38)
         let target = CGPoint(x: center.x + 10, y: center.y - 21)
-        let click = 24
+        // Start with the eyes closing. Wait for a nod if the pet has sleep poses.
+        var opening = [Cell]()
+        var elapsed = 0
+        while elapsed < 1200 * 30 {
+            nest.tick(now: Double(elapsed) / 30, cursor: start)
+            elapsed += 1
+            let cell = nest.model!.cell
+            if cell == Cell(0, 1) || cell == Cell(0, 2) || cell.row == Cell.dozeRow {
+                opening.append(cell)
+            } else {
+                opening.removeAll(keepingCapacity: true)
+            }
+            if pet.motion.dozing ? cell == Cell(Cell.dozeRow, 3) : opening.count >= 50 { break }
+        }
+        precondition(elapsed < 1200 * 30, "Missing sleep before click")
+        let wake = opening.count + 5
+        let jump = wake + 48
         var samples: [(Int, CGImage)] = []
         var poses = Set<Cell>()
-        for tick in 0...54 {
-            let time = Double(tick) / 30
+        var previous: Cell?
+        for tick in -18...(jump + 30) {
+            let time = Double(elapsed + tick - opening.count) / 30
+            let click = tick < (wake + jump) / 2 ? wake : jump
             let distance = min(1, max(0, Double(abs(tick - click) - 3) / 17))
             let pointer = target.toward(start, by: (1 - cos(.pi * distance)) / 2)
             if tick == click {
                 let point = CGPoint(x: pointer.x - bounds.minX, y: pointer.y - bounds.minY)
                 precondition(book[nest.model!.cell].contains(point, size: bounds.size))
                 nest.clickBird(now: time)
+                precondition(nest.model!.isJumping == (tick == jump))
             }
-            nest.tick(now: time, cursor: pointer)
-            let bird = nest.model!
-            if bird.isJumping { poses.insert(bird.cell) }
+            let cell: Cell
+            if tick < opening.count {
+                cell = tick < 0 ? .neutral : opening[tick]
+            } else {
+                nest.tick(now: time, cursor: pointer)
+                cell = nest.model!.cell
+                if nest.model!.isJumping { poses.insert(cell) }
+            }
+            if tick < wake - 20 && previous == cell { continue }
+            previous = cell
             let frame = demoFrame()
-            book[bird.cell].draw(in: bounds, on: frame, screen: screen)
+            book[cell].draw(in: bounds, on: frame, screen: screen)
             // Mark the click at the contact point as the pointer moves away.
             if (0..<10).contains(tick - click) {
                 let progress = CGFloat(tick - click) / 10
@@ -170,11 +251,11 @@ enum ReadmeMedia {
                                               width: radius * 2, height: radius * 2))
             }
             drawPointer(pointer, in: frame)
-            samples.append((tick, frame.makeImage()!))
+            samples.append((tick + 18, frame.makeImage()!))
         }
         precondition(poses == Set((0..<5).map { Cell(4, $0) }))
         precondition(nest.model!.center == center && nest.model!.cell == .neutral)
-        Preview.writeGIF(samples, totalTicks: 84, to: file)
+        Preview.writeGIF(samples, totalTicks: jump + 78, to: file)
     }
 
     private static func nestDemos(pet: Pet, book: SpriteBook, layers: (back: CGImage, front: CGImage), to directory: URL) {

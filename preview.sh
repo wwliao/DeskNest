@@ -7,7 +7,7 @@ xcrun swiftc -swift-version 5 -module-cache-path "$CACHE" Sources/{Behavior,Wand
   Sources/Artwork/*.swift Tools/{TestRandom,Preview,ReadmeMedia}.swift -o build/preview
 root="$PWD/build/DeskNest.app/Contents/Resources"
 build/preview "$root" "$PWD/build/preview-images" "$@"
-cp build/preview-images/{DeskNest,Observe,Follow,Relax,Wander,ClickToJump,ReturnToNest,DragNest,NestUnderBird}.gif \
+cp build/preview-images/{DeskNest,Observe,Follow,Relax,Wander,Sleep,ClickToJump,ReturnToNest,DragNest,NestUnderBird}.gif \
   dist/
 for folder in Resources/Pets/*/; do
     cp "build/preview-images/$(basename "$folder").png" dist/

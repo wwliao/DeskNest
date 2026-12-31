@@ -38,31 +38,37 @@ for Auto Relax and Click Through.
 
 ## Features
 
-Choose Observe, Follow, Relax or Wander from the menu bar. Each bird can jump and
-return to the nest in any mode.
+All pets share the same features. The animations below use Hoshi as an example.
+
+Choose **Observe**, **Follow**, **Relax** or **Wander** from the menu bar.
+You can make your pet jump or send it back to the nest in any mode.
 
 | Feature | Hoshi in action |
 | --- | :---: |
-| **Observe**<br>Hoshi stays put and turns his head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Hoshi tracks a circling pointer while his feet stay planted"> |
-| **Follow**<br>He runs or hops toward the pointer. Pause on another display to bring him across. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
-| **Relax**<br>Hoshi watches an imaginary insect fly or crawl by his feet. Between looks he often faces forward and slowly sways his tail. He occasionally tilts his head for a second or two, waves less often and rarely hops in place. Even after a long rest he may just close his eyes for a few seconds. Longer naps happen only in the nest. Moving the pointer leaves him undisturbed. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi looks both ways, sways his tail and waves"> |
-| **Wander**<br>Hoshi explores nearby spots first, then ventures farther with each stop. He favors the edges of his display, sometimes glances at a nearby pointer and comes home for a nap. This preview shortens the pauses. | <img src="docs/images/Wander.gif" width="400" alt="Hoshi nods off in the nest, wakes up, hops across the desktop and returns"> |
-| **Click to Jump**<br>With **Click Through** off, click an awake bird to make it jump in place. A click wakes a dozing bird. Wait for it to land before clicking during a return. | <img src="docs/images/ClickToJump.gif" width="400" alt="A click makes Hoshi spread his wings, jump and land in the same spot"> |
-| **Return to Nest**<br>He runs toward the nest and hops in. He faces forward when running up or down the screen. The nest stays locked in place until he lands. Drag him to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
-| **Drag the Bird**<br>Drop your bird into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Hoshi into the nest, then drags the rim to move them together"> |
-| **Drag the Nest**<br>Slide the empty nest under your bird’s feet. Your bird settles into the nest when you let go. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Hoshi’s feet. He settles in on release and rides along as the nest moves again."> |
+| **Observe**<br>Your pet stays in place and turns its head in 16 directions to watch the pointer. | <img src="docs/images/Observe.gif" width="400" alt="Hoshi tracks a circling pointer while his feet stay planted"> |
+| **Follow**<br>Move the pointer and your pet runs or hops toward it. Pause on another display to bring your pet across. | <img src="docs/images/Follow.gif" width="400" alt="Hoshi runs to the right, then hops back as the pointer moves left"> |
+| **Relax**<br>Your pet looks around as if watching an insect fly by or crawl near its feet. Between glances, it may sway its tail, tilt its head or wave. You might even catch a tiny hop. Moving the pointer leaves it undisturbed. | <img src="docs/images/Relax.gif" width="400" alt="Hoshi looks both ways, sways his tail and waves"> |
+| **Wander**<br>Your pet explores nearby spots first, then gradually ventures farther. It favors the edges of the screen, pauses to relax and sometimes returns to the nest for a nap. The preview shortens the pauses. | <img src="docs/images/Wander.gif" width="400" alt="Hoshi nods off in the nest, wakes up, hops across the desktop and returns"> |
+| **Sleep**<br>During Relax, Auto Relax or a pause in Wander, your pet may close its eyes briefly or nod off. It sleeps deeply only in the nest. The preview shows all three from left to right, with shorter naps. | <img src="docs/images/Sleep.gif" width="400" alt="Hoshi rests upright on the left, nods and peeks in the middle, and breathes slowly in the nest on the right"> |
+| **Click to Wake or Jump**<br>Click your sleeping pet to wake it in place. Once it’s awake, click again to make it jump. If your pet is returning to the nest, wait for it to land before clicking. | <img src="docs/images/ClickToJump.gif" width="400" alt="The first click wakes Hoshi. The second makes him jump and land in the same spot."> |
+| **Return to Nest**<br>Your pet runs back to the nest and hops in. It faces forward when moving straight up or down. The nest stays in place until your pet lands. Drag your pet to cancel the return. | <img src="docs/images/ReturnToNest.gif" width="400" alt="Hoshi runs to the right, spreads his wings and lands in the nest"> |
+| **Drag Your Pet**<br>Drag your pet to a new spot or drop it into the nest. Once it settles in, drag the rim to move them together. | <img src="docs/images/DragNest.gif" width="400" alt="The pointer drops Hoshi into the nest, then drags the rim to move them together"> |
+| **Drag the Nest**<br>Slide the empty nest under your pet’s feet. When you let go, your pet settles into the nest. | <img src="docs/images/NestUnderBird.gif" width="400" alt="The nest slides under Hoshi’s feet. He settles in on release and rides along as the nest moves again."> |
 
-**Auto Relax** is a separate menu toggle for Observe and Follow. By default,
-your bird rests after the pointer stays still for 5.5 seconds. Move the
-pointer to resume the selected mode, even during a nap. You can adjust the delay in Settings.
+**Auto Relax** is a menu toggle for Observe and Follow. By default, your pet
+switches to Relax after the pointer stays still for 5.5 seconds. Move the
+pointer to resume the selected mode, even during a nap. Adjust the delay
+in Settings.
 
-With **Click Through** off, you can drag your bird or the nest to another
-spot or display. In Wander, dragging your bird gives it a break at the new
-spot. He starts exploring close to where you drop him. Choose Return to Nest for a longer stay. Hide the nest to keep your
-bird exploring its current display without returning home.
+**Click Through** lets clicks pass through your pet and the nest. Turn it
+off in the menu bar to click your pet or drag either one across displays.
 
-All three birds share the nest, and DeskNest remembers where
-you put it. Hiding the nest leaves the bird in place.
+In **Wander**, your pet may glance at the pointer when it comes close.
+After you drag your pet, it pauses and starts exploring near the new spot.
+Choose **Return to Nest** for a longer stay.
+
+All pets share one nest. DeskNest remembers where you put it. Hiding the
+nest leaves your pet in place and stops automatic returns until you show it again.
 
 ## Requirements
 

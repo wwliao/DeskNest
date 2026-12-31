@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
         let dest = URL(fileURLWithPath: CommandLine.arguments[2])
         let display = CGRect(x: 0, y: 0, width: 1200, height: 800)
         let pets = try Pet.catalog(in: root)
-        // An explicit pet ID overrides only the eight feature demos.
+        // An explicit pet ID overrides only the feature demos.
         let hoshi = pets.first { $0.id == "Hoshi" }
         let featured = hoshi ?? pets[0]
         let demoID = CommandLine.arguments.dropFirst(3).first ?? featured.id
