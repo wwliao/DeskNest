@@ -99,9 +99,9 @@ To start it automatically, turn on **Launch at Login** in **Settings**.
 
 ## Privacy
 
-DeskNest works offline without a ChatGPT account. It uses the pointer
-position on your Mac to animate your bird and stores your preferences
-locally. It does not collect personal data or send analytics.
+DeskNest runs offline and saves your preferences on your Mac. It uses the
+pointer’s position to animate your pet. It does not collect personal data
+or send analytics.
 
 ## Building from source
 
