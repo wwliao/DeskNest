@@ -13,6 +13,17 @@ follow the pointer, explore the desktop or take a nap in a nest you can move.
 DeskNest runs in the menu bar and shows **one pet at a time**.
 It works offline in English and Traditional Chinese.
 
+## See DeskNest in action
+
+<p align="center">
+  <a href="https://youtu.be/rTb6vZDh6_8"><img src="docs/images/DeskNest-Video.jpg" width="100%" alt="Watch Hoshi explore a Mac desktop in the English DeskNest demo on YouTube"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://youtu.be/rTb6vZDh6_8">▶ Watch in English</a></strong> ·
+  <a href="https://youtu.be/aXnhq1T1zxU">正體中文版</a> · 2:03
+</p>
+
 ## Meet the pets
 
 Tsuki and Hoshi are modeled on the **nominate subspecies** of the Black
